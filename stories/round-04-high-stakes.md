@@ -28,4 +28,13 @@ What do you do, and what do you say to Jordan?
 
 ## Answers
 
-(Waiting for ValeriaVG.)
+### 10. Day three
+
+**To Rex (user):** "Let me put out the fire first, and then we'll run a post-mortem on the incident and see what we can do to prevent it in the future. I'll keep you posted every 30 minutes."
+
+**To Otto (user):** "Let's fix the problem first and then talk about how we could prevent it in the future. I'm pretty sure it wasn't your intention."
+
+**Classic mistake (user):** Fire Otto on the spot and tell Rex "the guy is no longer working here."
+**Delayed consequence (user):** The same thing happens again next week, this time with Bruno, by accident. The system was never fixed.
+
+**Lesson:** Fire first, blame never: the post-mortem is about the system, not the person. Give the CEO a clear rhythm of updates instead of a name.
