@@ -82,7 +82,7 @@ function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch
       </div>
 
       {inProgress && (
-        <button className="btn btn-big" onClick={() => dispatch({ type: 'resume' })} autoFocus>
+        <button className="btn btn-big" onClick={() => dispatch({ type: 'resume' })}>
           Continue episode {inProgress.number}
         </button>
       )}
@@ -108,7 +108,6 @@ function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch
               <button
                 className={primary ? 'btn' : 'btn btn-quiet'}
                 onClick={() => dispatch({ type: 'start', episode: ep.id })}
-                autoFocus={primary}
               >
                 {done ? 'Play again' : ep.number === 1 ? 'Start your first day' : 'Start'}
               </button>
@@ -139,7 +138,7 @@ function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Disp
         <h2 className="side-heading">Channels</h2>
         <ul>
           {world.channels
-            .filter((c) => !c.dm)
+            .filter((c) => !c.dm && (c.joins ?? 1) <= currentEpisode(state).number)
             .map((c) => (
               <ChannelLink key={c.id} id={c.id} label={`# ${c.name}`} state={state} dispatch={dispatch} />
             ))}
@@ -147,7 +146,7 @@ function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Disp
         <h2 className="side-heading">Direct messages</h2>
         <ul>
           {world.channels
-            .filter((c) => c.dm)
+            .filter((c) => c.dm && (c.joins ?? 1) <= currentEpisode(state).number)
             .map((c) => {
               const p = person(c.dm!)
               return (
@@ -281,7 +280,6 @@ function Chat({ state, channelId }: { state: GameState; channelId: string }) {
             {person(typer).name} is typing
           </p>
         )}
-        <div ref={end} />
       </div>
     </section>
   )
@@ -371,13 +369,14 @@ function Meeting({ state }: { state: GameState }) {
   const m = state.meeting!
   const lines = m.lines
   const last = lines[lines.length - 1]
-  const end = useRef<HTMLDivElement>(null)
+  const log = useRef<HTMLDivElement>(null)
+  // Keep the latest line in view, also when the choices appear and squeeze the transcript.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' })
-  }, [lines.length])
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [lines.length, state.phase])
 
   return (
-    <section className="meeting" aria-label={s.title}>
+    <section className={`meeting${state.phase === 'choose' ? ' choosing' : ''}`} aria-label={s.title}>
       <header className="chat-header">
         <span className="live-dot" aria-hidden="true" />
         <h2>{s.title}</h2>
@@ -396,7 +395,7 @@ function Meeting({ state }: { state: GameState }) {
           )
         })}
       </div>
-      <div className="transcript" role="log" aria-live="polite" aria-label="Transcript">
+      <div className="transcript" ref={log} role="log" aria-live="polite" aria-label="Transcript">
         {lines.map((l, i) =>
           l.narrate ? (
             <p key={i} className="narration">
@@ -408,7 +407,6 @@ function Meeting({ state }: { state: GameState }) {
             </p>
           ),
         )}
-        <div ref={end} />
       </div>
     </section>
   )
@@ -571,7 +569,7 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
 
       <div className="debrief-actions">
         {nextEp && (
-          <button className="btn btn-big" onClick={() => dispatch({ type: 'start', episode: nextEp.id })} autoFocus>
+          <button className="btn btn-big" onClick={() => dispatch({ type: 'start', episode: nextEp.id })}>
             Play episode {nextEp.number}: {nextEp.title}
           </button>
         )}

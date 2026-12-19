@@ -15,6 +15,8 @@ export interface Person {
   accessory?: Accessory
   /** Starting eNPS score (0-10). Only team members have one. */
   score?: number
+  /** The episode this person joins the team in. Defaults to 1. */
+  joins?: number
 }
 
 export interface Comment {
@@ -53,6 +55,8 @@ export interface Choice {
   comments?: Comment[]
   flags?: string[]
   reactions?: Beat[]
+  /** Team members who leave because of this choice. They drop out of the team and its eNPS for good. */
+  leaves?: string[]
   /** What gets posted as your message. Defaults to `text` in the scene's channel; false posts nothing. */
   post?: false | { channel?: string; text?: string }
   why: string
@@ -68,12 +72,17 @@ export interface Scene extends Conditions {
   messages: Beat[]
   choices?: Choice[]
   lesson?: string
+  /** For scenes without choices: what the scene itself changes when it plays. */
+  effects?: Effects
+  people?: Record<string, number>
 }
 
 export interface Channel {
   id: string
   name: string
   dm?: string
+  /** The episode this channel appears in. Defaults to 1. */
+  joins?: number
 }
 
 export type EndingKey = 'perfect' | 'good' | 'mixed' | 'bad'

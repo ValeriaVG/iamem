@@ -16,10 +16,16 @@ export function getEpisode(id: string): Episode {
 export const START_STATS: Stats = { delivery: 5, boss: 5, energy: 6 }
 export const MAX_STAT = 10
 
-/** Everyone with a score is on your team and answers the pulse survey. */
-export const team = Object.entries(world.cast)
-  .filter(([, p]) => typeof p.score === 'number')
-  .map(([id]) => id)
+function clamp(n: number) {
+  return Math.max(0, Math.min(MAX_STAT, n))
+}
+
+/** Everyone with a score who has joined by this episode is on your team and answers the pulse survey. */
+export function teamFor(episodeNumber: number) {
+  return Object.entries(world.cast)
+    .filter(([, p]) => typeof p.score === 'number' && (p.joins ?? 1) <= episodeNumber)
+    .map(([id]) => id)
+}
 
 export interface MeetingLine {
   from: string
@@ -127,8 +133,18 @@ export function enps(scores: Record<string, number>) {
   }
 }
 
-function startScores(): Record<string, number> {
-  return Object.fromEntries(team.map((id) => [id, world.cast[id].score!]))
+function startScores(episodeNumber = 1): Record<string, number> {
+  return Object.fromEntries(teamFor(episodeNumber).map((id) => [id, world.cast[id].score!]))
+}
+
+/** Scores after a choice or scene: team-wide trust, individual changes, and anyone who left. */
+function applyPeople(scores: Record<string, number>, trust = 0, people: Record<string, number> = {}, leaves: string[] = []) {
+  const next: Record<string, number> = {}
+  for (const [id, v] of Object.entries(scores)) {
+    if (leaves.includes(id)) continue
+    next[id] = clamp(v + trust + (people[id] ?? 0))
+  }
+  return next
 }
 
 function hash(text: string) {
@@ -140,7 +156,7 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
   const said = new Set(state.pendingComments.map((c) => c.by))
   // Pick a different filler for each person, so two people never post the exact same comment.
   const used = new Set<string>()
-  const fillers = team
+  const fillers = Object.keys(state.scores)
     .filter((id) => !said.has(id))
     .map((id) => {
       const pool = world.survey_fillers?.[bucket(state.scores[id])] ?? []
@@ -222,14 +238,18 @@ export function initialState(): GameState {
 /** A fresh state for an episode, carrying the team over from the previous episode if it was finished. */
 function stateFor(episodeId: string): GameState {
   const ep = getEpisode(episodeId)
-  const base = { ...initialState(), screen: 'play' as const, episodeId: ep.id }
+  const fresh = startScores(ep.number)
+  const base = { ...initialState(), screen: 'play' as const, episodeId: ep.id, scores: fresh }
   const previous = episodes.find((e) => e.number === ep.number - 1)
   const carried = previous && loadProgress()[previous.id]
   if (!carried) {
-    const scores = { ...base.scores, ...ep.start_scores }
+    const scores = { ...fresh, ...ep.start_scores }
     return { ...base, scores, baseline: { ...base.baseline, enps: enps(scores).enps } }
   }
-  const scores = { ...base.scores, ...carried.scores }
+  // Newcomers start fresh, everyone else carries on, and whoever left stays gone.
+  const scores = Object.fromEntries(
+    Object.entries({ ...fresh, ...carried.scores }).filter(([id]) => !carried.flags.includes(`${id}_left`)),
+  )
   return {
     ...base,
     flags: carried.flags,
@@ -259,9 +279,14 @@ function enterScene(state: GameState, index: number): GameState {
   const s = currentEpisode(state).scenes[index]
   let beats = s.messages.filter((b) => allowed(b, state))
   let next: GameState = { ...state, sceneIndex: index, phase: 'waiting', typing: null, meeting: null }
+  if (s.effects || s.people) {
+    const stats = { ...state.stats }
+    for (const k of Object.keys(stats) as StatKey[]) stats[k] = clamp(stats[k] + (s.effects?.[k] ?? 0))
+    next = { ...next, stats, scores: applyPeople(state.scores, s.effects?.trust, s.people) }
+  }
 
   if (s.type === 'survey') {
-    const result = runSurvey(state, s)
+    const result = runSurvey(next, s)
     next = { ...next, surveys: [...state.surveys, result], pendingComments: [] }
     beats = [...beats, { survey: true }]
   }
@@ -331,10 +356,6 @@ function applyBeat(state: GameState, beat: Beat): GameState {
   return { ...state, typing, channels: { ...state.channels, [channel]: items } }
 }
 
-function clamp(n: number) {
-  return Math.max(0, Math.min(MAX_STAT, n))
-}
-
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'start':
@@ -379,10 +400,9 @@ export function reducer(state: GameState, action: Action): GameState {
       const stats = { ...state.stats }
       for (const k of Object.keys(stats) as StatKey[]) stats[k] = clamp(stats[k] + (effects[k] ?? 0))
 
-      const scores = { ...state.scores }
-      for (const id of team) scores[id] = clamp(scores[id] + (effects.trust ?? 0) + (choice.people?.[id] ?? 0))
-
-      const flags = [...new Set([...state.flags, ...(choice.flags ?? [])])]
+      const scores = applyPeople(state.scores, effects.trust, choice.people, choice.leaves)
+      const left = (choice.leaves ?? []).map((id) => `${id}_left`)
+      const flags = [...new Set([...state.flags, ...(choice.flags ?? []), ...left])]
       const target = (choice.post && choice.post.channel) || state.target
       const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { flags, scores }))
       const mine: Beat[] = choice.post === false ? [] : [{ from: 'you', text: (choice.post && choice.post.text) || choice.text }]
@@ -423,7 +443,7 @@ export function choiceOrder(s: Scene): number[] {
   return order
 }
 
-export const SAVE_KEY = 'iamem-save-v5'
+export const SAVE_KEY = 'iamem-save-v6'
 
 /** Loads a game in progress. You always land on the title screen, with the option to continue. */
 export function load(): GameState {

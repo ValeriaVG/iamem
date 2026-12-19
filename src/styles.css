@@ -566,7 +566,14 @@ button {
   transition: border-color 100ms, background 100ms;
 }
 
-.choice:hover,
+/* Only on devices that really hover: on touch screens :hover sticks to whatever was tapped last. */
+@media (hover: hover) {
+  .choice:hover {
+    border-color: var(--bubblegum);
+    background: #fff1f7;
+  }
+}
+
 .choice:focus-visible {
   border-color: var(--bubblegum);
   background: #fff1f7;
@@ -1065,8 +1072,46 @@ button {
     font-size: 0.9rem;
   }
 
+  /* Tiles are too narrow to hold a bubble above them: centre it over the whole stage instead.
+     The speaking tile's yellow ring still shows who's talking. */
+  .stage {
+    position: relative;
+    gap: 0.75rem;
+  }
+
+  .stage {
+    padding-top: 4rem;
+  }
+
   .tile {
-    width: 150px;
+    position: static;
+    width: 120px;
+    padding: 0.5rem 0.75rem 0.4rem;
+  }
+
+  .tile svg {
+    width: 84px;
+    height: 84px;
+  }
+
+  .transcript {
+    min-height: 5.5rem;
+  }
+
+  /* While you pick an answer, the conversation matters more than the faces. */
+  .meeting.choosing .stage {
+    padding-top: 0.75rem;
+  }
+
+  .meeting.choosing .tile svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .bubble {
+    top: 0.5rem;
+    bottom: auto;
+    max-width: calc(100% - 1.5rem);
   }
 
   .debrief-head {

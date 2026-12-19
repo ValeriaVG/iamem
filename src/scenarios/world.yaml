@@ -5,6 +5,8 @@
 # - score: only team members have one. It's their starting 0-10 answer to "would you recommend this team?".
 #   9-10 are promoters, 7-8 passives, 0-6 detractors. eNPS = % promoters - % detractors.
 #   Episode 2 onwards starts from wherever episode 1 left the scores, if the player has finished it.
+# - joins: the episode someone joins the team in (default 1). Channels can have `joins` too.
+#   People who leave (a choice's `leaves:`) are gone for good, in later episodes too.
 
 company: Snackbox
 
@@ -15,6 +17,7 @@ cast:
   sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
   jordan: { name: Jordan, role: Engineer, hue: 120, face: tall, score: 6 }
   kai: { name: Kai, role: Engineer, hue: 85, face: square, score: 7 }
+  otto: { name: Otto, role: Junior engineer, hue: 5, face: tall, score: 8, joins: 3 }
   morgan: { name: Morgan, role: VP of Engineering, hue: 215, face: square, accessory: tie }
   rex: { name: Rex, role: CEO and founder, hue: 48, face: round, accessory: cap }
   pulse: { name: Pulse, role: Survey bot, hue: 0, face: square, accessory: antenna }
@@ -31,4 +34,7 @@ channels:
   - { id: dm-margo, name: Margo, dm: margo }
   - { id: dm-sam, name: Sam, dm: sam }
   - { id: dm-jordan, name: Jordan, dm: jordan }
+  - { id: incidents, name: incidents, joins: 3 }
+  - { id: dm-otto, name: Otto, dm: otto, joins: 3 }
+  - { id: dm-morgan, name: Morgan, dm: morgan, joins: 3 }
   - { id: pulse, name: Pulse, dm: pulse }

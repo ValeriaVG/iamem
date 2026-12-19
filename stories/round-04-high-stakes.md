@@ -69,3 +69,12 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 - Agree to hide it.
 
 **Lesson:** Kind about the person, firm about the process. Hiding an incident breaks trust; owning it and disclosing it yourself builds it.
+
+## Written by Claude for episode 3 (need ValeriaVG's review)
+
+- Morgan scene, third option (oops): "Oh no. How many? Is it engineering? Is it ME?" - not from the interview.
+- Otto DM, "Yes, that would probably be easiest for everyone." as the fire-Otto mistake from Otto's side.
+- Lessons are built from the answers above but worded by Claude, especially:
+  - morgan-secret: "If it's not decided, I'd prefer not to know. A rumour you can't share just sits on you in every 1:1 - and it's your boss, so say what you need instead of telling them what to do."
+  - dana-offer: "Don't lie, don't spread an undecided rumour, and don't make it about you. Then ask what it would take to keep them - someone telling you about an offer is giving you a chance."
+- Consequences: Kai restores most orders from a read replica; Otto fixes the onboarding doc; hiding the leak gets found by finance via Morgan; humiliating Jordan empties #engineering.

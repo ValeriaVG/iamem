@@ -1,0 +1,304 @@
+# I am EM, episode 3. See 01-first-month.yaml for how episode files work.
+# High stakes, high trust. Otto joins the team (world.yaml, joins: 3).
+# Flags from episode 2 used here: jordan_path. Leaving the team (leaves:) also sets <id>_left, e.g. otto_left.
+
+id: month-three
+number: 3
+title: Month three
+blurb: >-
+  A new junior joins, production loses six hours of orders, your boss tells you a secret you didn't ask for,
+  and someone's cloud bill grew $38,000 overnight. High stakes. Higher trust, hopefully.
+
+# If the player hasn't finished episode 2, the team starts here. Otto starts from world.yaml.
+start_scores: { dana: 7, bruno: 7, sam: 8, jordan: 7, kai: 7 }
+
+endings:
+  perfect: { title: Nobody went under the bus, text: "Otto fixed the onboarding doc. Jordan wrote the best incident post Snackbox has ever seen. Dana is staying, and has something to lead." }
+  good: { title: Bruised, not broken, text: "Some things went sideways. The team still tells you when they do - which is the whole point." }
+  mixed: { title: "#incidents needs its own #incidents", text: "It was a lot. Some of it was you." }
+  bad: { title: Everyone's on LinkedIn, text: "Dana's new company is hiring. Apparently half your team has noticed." }
+
+scenes:
+  - id: otto-joins
+    time: Week 9, Monday 9:30am
+    type: chat
+    channel: general
+    messages:
+      - { from: margo, text: "EVERYONE say hi to Otto!!! our new junior engineer 🎉🎉" }
+      - { react: "👋", by: sam }
+      - { react: "🎉", by: kai }
+      - { from: otto, text: "hi!! so excited to be here. already following the onboarding doc 📖" }
+      - { from: bruno, text: "the onboarding doc is from 2021. good luck" }
+
+  - id: prod-down
+    time: Week 9, Wednesday 2:14pm
+    type: chat
+    channel: incidents
+    messages:
+      - { from: otto, text: "um. is the orders table supposed to be empty?" }
+      - { from: kai, text: "no" }
+      - { from: kai, text: "the onboarding doc's cleanup script points at prod. checking backups" }
+      - { from: kai, text: "last successful backup: 61 days ago 💀" }
+      - { narrate: "Six hours of orders are gone. Customers are already asking where their snacks are." }
+      - { from: rex, text: "Who is this person and why do they have prod access?" }
+    choices:
+      - text: "Let me put out the fire first, and then we'll run a post-mortem on the incident and see what we can do to prevent it in the future. I'll keep you posted every 30 minutes."
+        verdict: great
+        effects: { boss: 1, trust: 1 }
+        people: { otto: 1 }
+        flags: [rex_updates]
+        comments:
+          - { by: kai, text: "Prod went down and the first thing the EM did was NOT look for someone to blame. First time for me." }
+        reactions:
+          - { from: rex, text: "...ok. every 30 min." }
+          - { from: kai, text: "there's a read replica. it might be recent. on it" }
+        why: "Rex asked for a name. You gave a plan and a rhythm of updates instead, which is what actually helps."
+      - text: "Already handled. Otto no longer works here."
+        verdict: ouch
+        effects: { boss: 1, trust: -2 }
+        leaves: [otto]
+        flags: [fired_otto]
+        comments:
+          - { by: kai, text: "New person got fired for following our own onboarding doc. Noted. Not touching anything ever again." }
+          - { by: sam, text: "Scared to make mistakes now. Which means scared to ship." }
+        reactions:
+          - { from: rex, text: "good 👍" }
+          - { narrate: "Otto's account is deactivated by 3pm. The onboarding doc is not." }
+        why: "It feels decisive. But Otto followed your own doc, and the doc and the broken backups are still exactly where they were."
+      - text: "Rex I am SO sorry. This is completely on me. Really, I'm so sorry 🙏🙏"
+        verdict: oops
+        effects: { boss: -1, energy: -2 }
+        flags: [apologised]
+        reactions:
+          - { from: rex, text: "ok. is it fixed?" }
+          - { narrate: "It is not fixed. You were apologising." }
+        why: "Apologising feels responsible, but it fixes nothing, and Rex still doesn't know what's happening or when it'll be back."
+    lesson: "Put out the fire first. Then run a post-mortem about the system, not the person - and keep the CEO posted on a schedule instead of handing them a name. Firing someone doesn't fix the doc, and apologising doesn't fix the database."
+
+  - id: otto-dm
+    time: Week 9, Wednesday 2:21pm
+    type: chat
+    channel: dm-otto
+    unless: fired_otto
+    messages:
+      - { from: otto, text: "I'm so sorry." }
+      - { from: otto, text: "Should I just resign?" }
+    choices:
+      - text: "Let's fix the problem first and then talk about how we could prevent it in the future. I'm pretty sure it wasn't your intention."
+        verdict: great
+        people: { otto: 2 }
+        flags: [otto_ok]
+        comments:
+          - { by: otto, text: "Deleted prod in my first week and my manager's first question was how to stop it happening again. I'm staying forever." }
+        reactions:
+          - { from: otto, text: "it really wasn't 😭" }
+          - { from: otto, text: "I'll write down exactly what I ran. for the post-mortem" }
+        why: "Calm, focused on the fix, and Otto knows nobody thinks they did it on purpose."
+      - text: "Omg no, I'm SO sorry, this is on me, I should have read that doc, are you ok?? I'm so sorry"
+        verdict: oops
+        effects: { energy: -1 }
+        people: { otto: 1 }
+        flags: [apologised]
+        reactions:
+          - { from: otto, text: "no I'M sorry" }
+          - { from: otto, text: "...are we both just sorry now?" }
+        why: "Kind, but now there are two people apologising and nobody fixing anything."
+      - text: "Yes, that would probably be easiest for everyone."
+        verdict: ouch
+        effects: { trust: -2 }
+        leaves: [otto]
+        flags: [fired_otto]
+        reactions:
+          - { narrate: "Otto logs off. The onboarding doc stays exactly the way it was." }
+        why: "Otto did what the doc said. Letting them go leaves the doc and the backups broken for the next person."
+    lesson: "Fix the problem first, then talk about how to prevent it in the future. Nobody deletes prod on purpose in their first week (and if your onboarding doc lets them, that's on the doc)."
+
+  - id: orders-back
+    time: Week 9, Wednesday 7:40pm
+    type: chat
+    channel: incidents
+    messages:
+      - { from: kai, text: "restored from the read replica. we lost 20 minutes of orders, not six hours 🙌" }
+      - { from: margo, text: "KAI 😭🙏 emailing the 14 affected customers now" }
+      - { from: rex, text: "Thanks for the updates every 30 min. That's how I want to hear about fires.", if: rex_updates }
+      - { from: rex, text: "Also please stop apologising and just tell me what's happening", if: apologised }
+      - { from: otto, text: "wrote down everything I ran, step by step, for the post-mortem 📝", unless: fired_otto }
+
+  - id: pulse-week-10
+    time: Week 10, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Rough two weeks, huh. Comments are anonymous, as always." }
+
+  - id: morgan-secret
+    time: Week 11, Monday 4:00pm
+    type: meeting
+    title: 1:1 with Morgan
+    attendees: [morgan]
+    messages:
+      - { from: morgan, text: "Before we wrap up. This stays between us.", mood: neutral }
+      - { from: morgan, text: "There might be layoffs next quarter. Nothing's decided. Don't tell anyone.", mood: meh }
+    choices:
+      - text: "I'd prefer not to know unless a decision is made."
+        verdict: great
+        flags: [prefer_not_to_know]
+        reactions:
+          - { from: morgan, text: "...fair. Forget I said anything.", mood: neutral }
+          - { narrate: "You will not forget. But at least you don't know anything." }
+        why: "An undecided rumour is useless to you and dangerous for your team. Now you don't have to carry it into every 1:1."
+      - text: "Where did you hear that? Let's not talk about it until it's confirmed."
+        verdict: meh
+        effects: { boss: -1 }
+        flags: [knows_secret]
+        reactions:
+          - { from: morgan, text: "I'm... your manager. But sure.", mood: meh }
+        why: "Right instinct, wrong direction: you're telling your boss what to do. And you heard it anyway."
+      - text: "Oh no. How many? Is it engineering? Is it ME?"
+        verdict: oops
+        effects: { energy: -2 }
+        flags: [knows_secret]
+        reactions:
+          - { from: morgan, text: "Nothing's decided.", mood: meh }
+          - { narrate: "You spend the evening refreshing your CV, which is not the same as nothing being decided." }
+        why: "Now you know a rumour, you're worried, and you still can't tell anyone. The worst of all three."
+    lesson: "If it's not decided, I'd prefer not to know. A rumour you can't share just sits on you in every 1:1 - and it's your boss, so say what you need instead of telling them what to do."
+
+  - id: dana-offer
+    time: Week 11, Wednesday 11:00am
+    type: meeting
+    title: 1:1 with Dana
+    attendees: [dana]
+    messages:
+      - { from: dana, text: "I'll be direct.", mood: neutral }
+      - { from: dana, text: "I have an offer from another company. Are layoffs coming?", mood: meh }
+      - { narrate: "You genuinely don't know. You made sure of that.", if: prefer_not_to_know }
+      - { narrate: "You know about the rumour. Morgan made sure of that.", if: knows_secret }
+    choices:
+      - text: "I'm not aware of a decision to lay anyone off. I'm sorry to hear that you're considering other options. Could you tell me more about what we would need to ensure to keep you here?"
+        verdict: great
+        people: { dana: 2 }
+        flags: [dana_stays]
+        comments:
+          - { by: dana, text: "Told my EM I had an offer. Got asked what I actually want instead of a guilt trip. Still here." }
+        reactions:
+          - { from: dana, text: "...honestly? I want to lead something. Not just review everyone's PRs.", mood: neutral }
+          - { from: dana, text: "And I want to stop hearing about decisions after they're made.", mood: neutral }
+          - { narrate: "It's true. It doesn't feel great, knowing what you know.", if: knows_secret }
+        why: "Honest without spreading a rumour, and then it's about Dana: what would make staying worth it."
+      - text: "Yes, I heard the rumours, but nothing is decided yet. What's the offer? Are they hiring?!"
+        verdict: ouch
+        effects: { trust: -2, boss: -2 }
+        flags: [leaked_layoffs]
+        comments:
+          - { by: dana, text: "Asked about layoffs. Got a 'yes, maybe' and a request for a referral." }
+          - { by: jordan, text: "Heard there might be layoffs?? Nobody will say anything official." }
+        reactions:
+          - { from: dana, text: "...I'll send you the link.", mood: meh }
+          - { narrate: "By Friday, the whole team has heard 'layoffs, maybe'. Two people update their LinkedIn." }
+        why: "You leaked an undecided rumour, scared the whole team, and made Dana's exit about your own."
+      - text: "There are no layoffs, but I'll make it easy for you - you're fired."
+        verdict: ouch
+        effects: { trust: -3 }
+        leaves: [dana]
+        flags: [fired_dana]
+        comments:
+          - { by: kai, text: "Dana asked an honest question and got fired. I'm not asking anything ever." }
+        reactions:
+          - { from: dana, text: "...okay then.", mood: meh }
+          - { narrate: "#general hears about it before lunch. Nobody asks you an honest question for a long time." }
+        why: "Dana was honest with you. Punishing that teaches everyone else to stop being honest."
+    lesson: "Don't lie, don't spread an undecided rumour, and don't make it about you. Then ask what it would take to keep them - someone telling you about an offer is giving you a chance."
+
+  - id: leaked-keys
+    time: Week 12, Sunday 8:12am
+    type: chat
+    channel: dm-jordan
+    messages:
+      - { narrate: "Cloud billing alert: $38,000 spent overnight. Someone is mining crypto on Snackbox's account." }
+      - { from: jordan, text: "I pushed the AWS keys to a public repo by accident. I rotated them already." }
+      - { from: jordan, text: "Can we just... not tell anyone? I'll fix the bill somehow." }
+      - { narrate: "Jordan has been trying so hard to spot problems before anyone else does. This one, Jordan spotted first.", if: jordan_path }
+    choices:
+      - text: "I understand it was an honest mistake, but it's a serious security incident and we can't keep it quiet. Report it yourself: tell security and post it in #incidents. I'll back you up."
+        verdict: great
+        people: { jordan: 1 }
+        flags: [jordan_disclosed]
+        reactions:
+          - { from: jordan, text: "...yeah. ok. writing it now" }
+        why: "Kind about the person, firm about the process. And Jordan gets to own it, which is exactly what senior looks like."
+      - text: "Okay. This stays between us."
+        verdict: ouch
+        people: { jordan: 1 }
+        flags: [hid_leak]
+        reactions:
+          - { from: jordan, text: "thank you thank you thank you 🙏" }
+        why: "It feels kind. But a $38,000 bill doesn't stay between anyone, and now it's a security incident nobody looked into."
+      - text: "Reminder for everyone: Jordan leaked our AWS keys and cost us $38k. Please check what you push. Don't be like Jordan."
+        verdict: ouch
+        effects: { trust: -2 }
+        people: { jordan: -4 }
+        flags: [humiliated_jordan]
+        post: { channel: engineering }
+        reactions:
+          - { narrate: "Nobody posts in #engineering for the rest of the day." }
+        why: "Everyone learns one thing: if you make a mistake, hide it better than Jordan did."
+    lesson: "It was an honest mistake, but it's a serious security incident. Don't hide it and don't humiliate anyone - let them report it and disclose it themselves, and back them up. That builds trust and lets everyone learn."
+
+  - id: jordan-discloses
+    time: Week 12, Sunday 9:05am
+    type: chat
+    channel: incidents
+    if: jordan_disclosed
+    people: { jordan: 1 }
+    effects: { trust: 1 }
+    messages:
+      - { from: jordan, text: "Security incident, my fault. I pushed AWS keys to a public repo last night. Someone used them to run crypto miners: ~$38k." }
+      - { from: jordan, text: "Done: keys rotated, miners shut down, support ticket open to get the charges waived. Next: secret scanning on every repo." }
+      - { from: rex, text: "Thank you for telling us straight away. Most useful message I've read all month." }
+      - { from: kai, text: "adding a pre-commit secret scanner today 🔒" }
+      - { from: dana, text: "Very senior move, Jordan.", unless: dana_left }
+      - { react: "🙏", by: margo }
+
+  - id: leak-found
+    time: Week 12, Tuesday 10:00am
+    type: chat
+    channel: dm-morgan
+    if: hid_leak
+    effects: { boss: -3 }
+    people: { jordan: -2 }
+    messages:
+      - { from: morgan, text: "Finance is asking about a $38,000 cloud bill from Sunday." }
+      - { from: morgan, text: "Jordan says you knew on Sunday morning?" }
+      - { narrate: "Jordan is now in trouble for the leak AND for hiding it. So are you." }
+
+  - id: same-again
+    time: Week 12, Thursday 3:02pm
+    type: chat
+    channel: incidents
+    if: fired_otto
+    effects: { boss: -2, delivery: -2 }
+    messages:
+      - { from: bruno, text: "uh" }
+      - { from: bruno, text: "followed the onboarding doc to set up my new laptop" }
+      - { from: bruno, text: "the orders table is empty again" }
+      - { from: rex, text: "WHO IS IT THIS TIME" }
+      - { narrate: "It's the same doc. And the backups are still broken. Nobody fixed either - you fired the person who found them." }
+
+  - id: doc-fixed
+    time: Week 12, Thursday 3:02pm
+    type: chat
+    channel: engineering
+    unless: fired_otto
+    messages:
+      - { from: otto, text: "PR: removed the prod credentials from the onboarding doc 🙈 and the cleanup script now refuses to run on prod" }
+      - { from: kai, text: "backups fixed too. tested a restore this time. it works 🎉" }
+      - { from: bruno, text: "approved. good PR" }
+      - { from: otto, text: "BRUNO APPROVED MY PR" }
+
+  - id: pulse-week-12
+    time: Week 12, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! You made it through month three. Anonymous, as always." }

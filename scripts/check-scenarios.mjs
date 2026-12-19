@@ -33,7 +33,12 @@ const episodes = files.map((f) => [f, read(new URL(f, dir), f)]).filter(([, ep])
 
 // Flags set anywhere, so conditions can be checked for typos. Later episodes can use earlier flags.
 const setFlags = new Set()
-for (const [, ep] of episodes) for (const s of ep.scenes ?? []) for (const c of s.choices ?? []) for (const f of c.flags ?? []) setFlags.add(f)
+for (const [, ep] of episodes)
+  for (const s of ep.scenes ?? [])
+    for (const c of s.choices ?? []) {
+      for (const f of c.flags ?? []) setFlags.add(f)
+      for (const id of c.leaves ?? []) setFlags.add(`${id}_left`)
+    }
 
 const conditionList = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v])
 const checkConditions = (file, where, item) => {
@@ -69,6 +74,8 @@ for (const [file, ep] of episodes) {
       fail(file, `${where}: unknown channel "${s.channel}"`)
     }
     if (s.choices?.length && !s.lesson) fail(file, `${where}: has choices but no lesson`)
+    for (const k of Object.keys(s.effects ?? {})) if (!stats.has(k)) fail(file, `${where}: unknown effect "${k}"`)
+    for (const id of Object.keys(s.people ?? {})) if (!team.has(id)) fail(file, `${where}: "${id}" isn't on the team`)
     s.messages?.forEach((b) => checkBeat(where, b))
     s.choices?.forEach((c, i) => {
       const w = `${where}, choice ${i + 1}`
@@ -76,6 +83,7 @@ for (const [file, ep] of episodes) {
       if (!c.why) fail(file, `${w}: missing why`)
       for (const k of Object.keys(c.effects ?? {})) if (!stats.has(k)) fail(file, `${w}: unknown effect "${k}"`)
       for (const id of Object.keys(c.people ?? {})) if (!team.has(id)) fail(file, `${w}: "${id}" has no score, so isn't on the team`)
+      for (const id of c.leaves ?? []) if (!team.has(id)) fail(file, `${w}: "${id}" can't leave, they're not on the team`)
       for (const cm of c.comments ?? []) if (!people.has(cm.by)) fail(file, `${w}: unknown comment author "${cm.by}"`)
       if (c.post?.channel && !channels.has(c.post.channel)) fail(file, `${w}: unknown channel "${c.post.channel}"`)
       c.reactions?.forEach((b) => checkBeat(w, b))
