@@ -26,7 +26,7 @@ Setting: messy startup. The previous EM left two weeks ago. Team of five.
 
 **Lesson:** Get in first. Acknowledge, then turn it into fact-finding (scope, timing, data). This defuses the defensive reply.
 
-**Game idea:** the in-game typo version ("I can imagine they'd enjoy a slow app") could be a funny wrong choice: a well-meaning reply that lands as sarcasm at the CEO.
+**Game idea (tried, dropped):** the typo version ("I can imagine they'd enjoy a slow app") felt meh in playtesting. Replaced with an "@here at 9pm" oops: right questions, wrong megaphone.
 
 **The typing engineer (user):** Don't intervene while they're typing. Let them post, then deal with it afterwards.
 

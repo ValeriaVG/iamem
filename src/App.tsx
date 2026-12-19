@@ -273,7 +273,7 @@ function SurveyCard({ result }: { result: SurveyResult }) {
         <span className="enps-label">
           eNPS
           <span className={`enps-change ${change > 0 ? 'up' : change < 0 ? 'down' : ''}`}>
-            {change === 0 ? 'no change' : `${signed(change)} since last week`}
+            {change === 0 ? 'no change' : `${signed(change)} since last survey`}
           </span>
         </span>
       </div>
@@ -298,8 +298,8 @@ function SurveyCard({ result }: { result: SurveyResult }) {
         <p className="no-comments">Nobody left a comment this week. Make of that what you will.</p>
       ) : (
         <ul className="comments">
-          {result.comments.map((c) => (
-            <li key={c}>{c}</li>
+          {result.comments.map((c, i) => (
+            <li key={i}>{c}</li>
           ))}
         </ul>
       )}
@@ -383,13 +383,15 @@ function Composer({
     return () => window.removeEventListener('keydown', onKey)
   }, [state.phase, here, order, dispatch])
 
-  if (state.phase === 'waiting' && s.type !== 'meeting' && viewing !== sceneChannel) {
-    const c = episode.channels.find((x) => x.id === sceneChannel)!
+  // Wandered off to another channel mid-scene: offer a way back.
+  if (!state.meeting && s.type !== 'meeting' && state.phase !== 'done' && viewing !== state.target) {
+    const c = episode.channels.find((x) => x.id === state.target)!
+    const label = c.dm ? c.name : `#${c.name}`
     return (
       <div className="composer nudge">
-        <span>New message from {c.dm ? person(c.dm).name : `#${c.name}`}</span>
+        <span>{state.phase === 'waiting' ? `New message in ${label}` : `${label} is waiting for you`}</span>
         <button className="btn" onClick={() => dispatch({ type: 'open', channel: c.id })} autoFocus>
-          Open {c.dm ? c.name : `#${c.name}`}
+          Back to {label}
         </button>
       </div>
     )

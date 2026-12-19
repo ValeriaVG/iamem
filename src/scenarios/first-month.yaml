@@ -14,7 +14,7 @@
 #     reactions: messages and emoji reactions that follow your choice
 #     why: one or two sentences shown in the debrief
 # - lesson: the takeaway for the scene, from a real EM.
-# - type: survey scenes are the weekly pulse. They show eNPS and the anonymous comments collected since the last one.
+# - type: survey scenes are the pulse survey (every two weeks). They show eNPS and the anonymous comments collected since the last one.
 #
 # eNPS: every cast member with a `score` is on your team. The score (0-10) is how likely they are to recommend
 # the team as a place to work. 9-10 are promoters, 7-8 passives, 0-6 detractors. eNPS = % promoters - % detractors.
@@ -149,16 +149,17 @@ scenes:
           - { from: jordan, text: "I can pull traces from Tuesday's deploy 👍" }
           - { react: "👀", by: dana }
         why: "You got in first, agreed it's a problem, and turned the panic into questions. Jordan's essay was never needed."
-      - text: "Yeah, I can imagine they'd enjoy a slow app. Do we know how many users are affected?"
+      - text: "@here Do we know how many users are affected, and since when? Anyone got traces?"
         verdict: oops
-        effects: { boss: -2 }
+        effects: { boss: -1, energy: -1 }
         comments:
-          - { by: alex, text: "lol the 'enjoy a slow app' typo. at least they're human" }
+          - { by: alex, text: "Got woken up by an @here at 9pm. My phone is on silent forever now." }
         reactions:
-          - { from: rex, text: "excuse me??" }
-          - { from: you, text: "*can't. CAN'T. typo!! 🫠" }
-          - { react: "😬", by: priya }
-        why: "The right idea, one word off. At 9pm, read it twice before you send it."
+          - { narrate: "#engineering is a public channel. You just pinged all 140 people at Snackbox at 9:12pm." }
+          - { react: "😴", by: priya }
+          - { react: "😴", by: alex }
+          - { from: rex, text: "why is sales asking me what's going on" }
+        why: "The right questions, the wrong megaphone. Ask in the thread and tag the people who can help, not the whole company."
       - text: "THE APP IS CRAP?! How did you all let this happen??"
         verdict: ouch
         effects: { boss: 1, trust: -3 }
@@ -184,13 +185,6 @@ scenes:
           - { from: rex, text: "so it IS slow on mobile" }
         why: "Letting them post is fine. Talk to Jordan privately the next morning, not in the thread. But a quick reply from you could have kept the CEO calm, and you stayed silent."
     lesson: "Reply first, agree it's a problem, and turn it into finding out what's happening (who, since when, what data). If someone posts a defensive reply anyway, let it be and talk to them privately. Never take the CEO's side against your team in public."
-
-  - id: pulse-week-1
-    time: Week 1, Friday 5:00pm
-    type: survey
-    channel: pulse
-    messages:
-      - { from: pulse, text: "Beep boop! 📊 Your team's weekly pulse is in. Responses are anonymous." }
 
   - id: sam-quiet
     time: Week 2, Wednesday 11:30am
@@ -240,7 +234,7 @@ scenes:
     type: survey
     channel: pulse
     messages:
-      - { from: pulse, text: "It's Friday! 📊 Here's your weekly pulse." }
+      - { from: pulse, text: "Beep boop! 📊 Your team's pulse for the last two weeks is in. Responses are anonymous." }
 
   - id: pr-fight
     time: Week 3, Monday 10:00am
@@ -286,13 +280,6 @@ scenes:
           - { narrate: "You've achieved something rare: Dana and Alex finally agree. They agree that you're wrong." }
         why: "Imposing your own third option ends the argument by making both of them lose."
     lesson: "Move the conflict out of written threads. Start with a gentle nudge to talk face to face, and offer to facilitate. Don't play judge, and never invent your own option."
-
-  - id: pulse-week-3
-    time: Week 3, Friday 5:00pm
-    type: survey
-    channel: pulse
-    messages:
-      - { from: pulse, text: "📊 Weekly pulse, fresh from the oven." }
 
   - id: vp-demo
     time: Week 4, Wednesday 4:00pm

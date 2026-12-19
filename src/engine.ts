@@ -97,11 +97,20 @@ function hash(text: string) {
 function runSurvey(state: GameState, s: Scene): SurveyResult {
   const result = enps(state.scores)
   const said = new Set(state.pendingComments.map((c) => c.by))
+  // Pick a different filler for each person, so two people never post the exact same comment.
+  const used = new Set<string>()
   const fillers = team
     .filter((id) => !said.has(id))
     .map((id) => {
       const pool = episode.survey_fillers?.[bucket(state.scores[id])] ?? []
-      return pool.length ? pool[hash(s.id + id) % pool.length] : ''
+      const start = hash(s.id + id)
+      for (let k = 0; k < pool.length; k++) {
+        const text = pool[(start + k) % pool.length]
+        if (text && used.has(text)) continue
+        used.add(text)
+        return text
+      }
+      return ''
     })
   // Anonymous: who said what is never stored, and the order is mixed up.
   const comments = [...state.pendingComments.map((c) => c.text), ...fillers]
@@ -199,10 +208,18 @@ function clamp(n: number) {
   return Math.max(0, Math.min(MAX_STAT, n))
 }
 
+/** Open the new scene's channel or join its meeting, so the player doesn't have to click twice. */
+function goTo(state: GameState): GameState {
+  const s = scene(state)
+  if (s.type === 'meeting') return reducer(state, { type: 'join' })
+  if (s.channel && state.phase === 'waiting') return reducer(state, { type: 'open', channel: s.channel })
+  return state
+}
+
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'start':
-      return enterScene({ ...initialState(), screen: 'play' }, 0)
+      return goTo(enterScene({ ...initialState(), screen: 'play' }, 0))
 
     case 'restart':
       return initialState()
@@ -268,7 +285,7 @@ export function reducer(state: GameState, action: Action): GameState {
       if (state.phase !== 'done') return state
       const index = state.sceneIndex + 1
       if (index >= episode.scenes.length) return { ...state, screen: 'debrief', meeting: null }
-      return enterScene(state, index)
+      return goTo(enterScene(state, index))
     }
   }
 }
