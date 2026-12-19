@@ -70,8 +70,7 @@ function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch
       <div className="promise">
         <p className="promise-head">Made-up startup. Real answers.</p>
         <p>
-          Every choice is judged by what actually works with real teams, according to an engineer turned engineering
-          leader.
+          Every choice is judged by what actually works with real teams.
         </p>
       </div>
 

@@ -31,6 +31,16 @@ Your choices carry over: whoever you sidelined in month one remembers it in mont
 
 <p align="center"><img src="docs/screenshots/mobile.png" width="280" alt="The game on a phone: Margo asks when the billing revamp ships, and is relieved you asked what done looks like"></p>
 
+## Or get it wrong
+
+Honestly, the mistakes are the best part. Fire the new junior, leak a rumour, ask the person leaving if their new company is hiring - the game remembers, and so does the team.
+
+| Fire the person who followed your own onboarding doc | Answer an honest question badly |
+| --- | --- |
+| ![Rex asks who deleted prod, you reply "Already handled. Otto no longer works here." Rex says "good", and the narrator notes the onboarding doc is still there](docs/screenshots/bad-fired.png) | ![Dana asks if layoffs are coming, you ask "What's the offer? Are they hiring?!", and Dana replies "...I'll send you the link."](docs/screenshots/bad-hiring.png) |
+| **Hear about it at the next pulse survey** | **Get an ending you'll remember** |
+| ![eNPS of -100 with comments like "New person got fired for following our own onboarding doc. Noted. Not touching anything ever again."](docs/screenshots/bad-survey.png) | ![Debrief titled "Everyone's on LinkedIn", with eNPS at -100](docs/screenshots/bad-debrief.png) |
+
 ## Run it locally
 
 ```sh
