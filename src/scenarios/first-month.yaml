@@ -1,0 +1,341 @@
+# I am EM: episode 1
+#
+# How this file works (for contributors):
+# - cast: everyone who can appear. `hue` (0-360) colors their blob, `face` picks a shape.
+# - scenes: played in order. Each scene happens in a chat channel ("chat") or a meeting room ("meeting").
+# - messages: what happens before you choose. Add `if: some_flag` to show a message only when
+#   an earlier choice set that flag, or `unless: some_flag` to hide it in that case.
+# - choices: what you can do. Each choice has:
+#     verdict: great | meh | oops | ouch   (shown in the debrief, never during play)
+#     effects: delivery, boss (your manager's confidence), energy (yours), and trust (added to every team member's score)
+#     people:  changes to individual team members' scores, e.g. { dana: 2, alex: -1 }
+#     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
+#     flags:   remembered for later scenes (delayed consequences!)
+#     reactions: messages and emoji reactions that follow your choice
+#     why: one or two sentences shown in the debrief
+# - lesson: the takeaway for the scene, from a real EM.
+# - type: survey scenes are the weekly pulse. They show eNPS and the anonymous comments collected since the last one.
+#
+# eNPS: every cast member with a `score` is on your team. The score (0-10) is how likely they are to recommend
+# the team as a place to work. 9-10 are promoters, 7-8 passives, 0-6 detractors. eNPS = % promoters - % detractors.
+
+id: first-month
+title: Your first month
+company: Snackbox
+blurb: >-
+  You just joined Snackbox, a snack subscription startup, as their new engineering manager.
+  The last EM left two weeks ago. Five engineers, one PM, a weekly pulse survey and a lot of unread messages.
+
+cast:
+  priya: { name: Priya, role: Product manager, hue: 330, face: round, accessory: bow }
+  dana: { name: Dana, role: Senior engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
+  alex: { name: Alex, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
+  sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
+  jordan: { name: Jordan, role: Engineer, hue: 120, face: tall, score: 6 }
+  kai: { name: Kai, role: Engineer, hue: 85, face: square, score: 7 }
+  morgan: { name: Morgan, role: VP of Engineering, hue: 215, face: square, accessory: tie }
+  rex: { name: Rex, role: CEO and founder, hue: 48, face: round, accessory: cap }
+  pulse: { name: Pulse, role: Survey bot, hue: 0, face: square, accessory: antenna }
+
+# Used when a team member has nothing specific to say in a survey. Empty text means they skipped the comment box.
+survey_fillers:
+  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", ""]
+  passive: ["Fine.", "ok", "", "", "Busy week."]
+  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last week."]
+
+channels:
+  - { id: general, name: general }
+  - { id: engineering, name: engineering }
+  - { id: dm-priya, name: Priya, dm: priya }
+  - { id: dm-sam, name: Sam, dm: sam }
+  - { id: pulse, name: Pulse, dm: pulse }
+
+scenes:
+  - id: billing-date
+    time: Week 1, Monday 9:04am
+    type: chat
+    channel: dm-priya
+    messages:
+      - { from: priya, text: "SO glad you're here!! 🙏🙏" }
+      - { from: priya, text: "Quick q, when do you think we can ship the billing revamp? Rex keeps asking 😅" }
+    choices:
+      - text: "Happy to be here! Before I guess a date: what's in the billing revamp, and what does done look like for you?"
+        verdict: great
+        effects: { boss: 1, delivery: 1 }
+        reactions:
+          - { from: priya, text: "Oh thank god. Nobody has asked me that in four months." }
+          - { from: priya, text: "I'll send you the doc! (There are three docs. They disagree with each other.)" }
+          - { react: "🙏", by: priya }
+        why: "You can't give a date for something you don't understand yet. Asking what done means is the first step toward a real one."
+      - text: "We'll get it out in 3 days! 💪"
+        verdict: ouch
+        effects: { boss: 1, delivery: -1 }
+        people: { dana: -1, jordan: -1, kai: -1 }
+        comments:
+          - { by: jordan, text: "Heard from Rex that we're shipping billing in 3 days?? First I've heard of it." }
+        flags: [promised_3_days]
+        reactions:
+          - { from: priya, text: "!!!!!!" }
+          - { from: priya, text: "telling Rex RIGHT NOW 🎉" }
+          - { react: "🎉", by: priya }
+        why: "It feels great for about four minutes. You promised a date with no idea what the work is, and your team will find out from Rex."
+      - text: "Let me check with the team and get back to you."
+        verdict: meh
+        effects: {}
+        reactions:
+          - { from: priya, text: "Sure! Rex asks again at 2pm though 🙃" }
+        why: "Better than a made-up date. But you'll go to the team without knowing what done looks like either."
+    lesson: "Don't promise a date for something you don't understand. First ask what it is and what done looks like."
+
+  - id: dana-1on1
+    time: Week 1, Tuesday 2:00pm
+    type: meeting
+    title: 1:1 with Dana
+    attendees: [dana]
+    messages:
+      - { from: dana, text: "So. Welcome.", mood: neutral }
+      - { from: dana, text: "Honestly? Not sure what a manager adds here. We were fine.", mood: meh }
+    choices:
+      - text: "A manager adds whatever's needed at the moment. You've got the tech covered, so that's one less thing on my list. Is there anything you don't enjoy doing that you'd like to hand off to me?"
+        verdict: great
+        effects: { energy: -1 }
+        people: { dana: 3 }
+        comments:
+          - { by: dana, text: "New EM took deploy approvals off my plate. Cautiously optimistic." }
+        flags: [dana_offloaded]
+        reactions:
+          - { from: dana, text: "...", mood: surprised }
+          - { from: dana, text: "Deploy approvals. And the Thursday sync with sales. Take them. Please.", mood: happy }
+        why: "You didn't argue for your job. You offered to take something off their plate, and now you know where the friction is."
+      - text: "I've managed teams of 40 and shipped three products. Trust me, you'll see the difference."
+        verdict: ouch
+        effects: {}
+        people: { dana: -2 }
+        comments:
+          - { by: dana, text: "Our new manager told me about their teams of 40. Twice." }
+        reactions:
+          - { from: dana, text: "Cool.", mood: meh }
+          - { narrate: "Dana's camera is still on. Something behind it has switched off." }
+        why: "Defending yourself and listing your wins doesn't build trust. It only tells them you need to be seen as good."
+      - text: "Well, I'm the manager now, so we'll be doing things my way."
+        verdict: ouch
+        effects: { energy: -1 }
+        people: { dana: -4 }
+        comments:
+          - { by: dana, text: "Apparently we do things 'their way' now." }
+        flags: [dana_cold]
+        reactions:
+          - { from: dana, text: "Got it.", mood: angry }
+          - { narrate: "Dana updates their LinkedIn headline that evening. Just a small change. Nothing to worry about." }
+        why: "Pulling rank in week one turns your most senior engineer into an opponent."
+    lesson: "Watch how they work, what they say and especially what they don't say. Look for friction and complaints. You prove your value by removing friction, not by arguing in a 1:1."
+
+  - id: ceo-slow
+    time: Week 1, Thursday 9:12pm
+    type: chat
+    channel: engineering
+    messages:
+      - { from: rex, text: "why is the app so slow?? customers complaining 😤" }
+      - { typing: jordan }
+    choices:
+      - text: "Yeah, I can't imagine they'd enjoy a slow app. Do we know how many users are affected, and since when? Anyone got traces that would help us get to the bottom of this?"
+        verdict: great
+        effects: { boss: 2, delivery: 1, trust: 1 }
+        people: { jordan: 1 }
+        comments:
+          - { by: jordan, text: "Thursday night could have gone way worse. EM handled Rex well." }
+        reactions:
+          - { from: rex, text: "ok good q. support says ~200 users, started tuesday" }
+          - { from: jordan, text: "I can pull traces from Tuesday's deploy 👍" }
+          - { react: "👀", by: dana }
+        why: "You got in first, agreed it's a problem, and turned the panic into questions. Jordan's essay was never needed."
+      - text: "Yeah, I can imagine they'd enjoy a slow app. Do we know how many users are affected?"
+        verdict: oops
+        effects: { boss: -2 }
+        comments:
+          - { by: alex, text: "lol the 'enjoy a slow app' typo. at least they're human" }
+        reactions:
+          - { from: rex, text: "excuse me??" }
+          - { from: you, text: "*can't. CAN'T. typo!! 🫠" }
+          - { react: "😬", by: priya }
+        why: "The right idea, one word off. At 9pm, read it twice before you send it."
+      - text: "THE APP IS CRAP?! How did you all let this happen??"
+        verdict: ouch
+        effects: { boss: 1, trust: -3 }
+        people: { jordan: -1 }
+        comments:
+          - { by: jordan, text: "Got yelled at in public by my own manager at 9pm. Cool cool cool." }
+          - { by: dana, text: "Management sided with the CEO against us. Noted." }
+        flags: [trashed_team]
+        reactions:
+          - { from: rex, text: "THAT's the energy i want 🔥" }
+          - { from: jordan, text: "..." }
+          - { react: "🫠", by: dana }
+        why: "Rex loved it. Your team will remember it. Taking the CEO's side against your team in public costs trust you won't easily win back."
+      - text: "Say nothing and let Jordan handle it."
+        post: false
+        verdict: meh
+        effects: { boss: -1 }
+        people: { jordan: -2 }
+        comments:
+          - { by: jordan, text: "Nobody had my back on Thursday." }
+        reactions:
+          - { from: jordan, text: "Actually the app is NOT slow. p95 is within SLO if you exclude mobile, and also nobody has given us time for perf work since Q2, and also" }
+          - { from: rex, text: "so it IS slow on mobile" }
+        why: "Letting them post is fine. Talk to Jordan privately the next morning, not in the thread. But a quick reply from you could have kept the CEO calm, and you stayed silent."
+    lesson: "Reply first, agree it's a problem, and turn it into finding out what's happening (who, since when, what data). If someone posts a defensive reply anyway, let it be and talk to them privately. Never take the CEO's side against your team in public."
+
+  - id: pulse-week-1
+    time: Week 1, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "Beep boop! 📊 Your team's weekly pulse is in. Responses are anonymous." }
+
+  - id: sam-quiet
+    time: Week 2, Wednesday 11:30am
+    type: chat
+    channel: dm-sam
+    messages:
+      - { narrate: "Sam has been late to standup three times this week. Camera off all week. PRs have gotten smaller. Nobody has said anything, but the team has noticed." }
+    choices:
+      - text: "Hey Sam! I've noticed you seem a bit less engaged lately. Is it something personal, or something I could help with? Either is totally fine."
+        verdict: great
+        effects: {}
+        people: { sam: 3 }
+        comments:
+          - { by: sam, text: "Grateful for a manager who actually asks." }
+        reactions:
+          - { from: sam, text: "oh. um. yeah" }
+          - { from: sam, text: "my dad's been in the hospital. didn't want to make it a thing" }
+          - { from: sam, text: "honestly thursday night freaked me out a bit too", if: trashed_team }
+          - { from: sam, text: "thanks for asking tbh" }
+        why: "You described what you saw without judging it, then asked. Sam got room to answer honestly."
+      - text: "Post in #general: \"Quick reminder, team: cameras on in meetings please! @Sam 👀\""
+        post: { channel: general, text: "Quick reminder, team: cameras on in meetings please! @Sam 👀" }
+        verdict: ouch
+        effects: { trust: -1 }
+        people: { sam: -4 }
+        comments:
+          - { by: sam, text: "Some of us are going through things." }
+          - { by: alex, text: "Public callouts in #general? Really?" }
+        flags: [called_out_sam]
+        reactions:
+          - { narrate: "Sam does not reply. Sam's status changes to 🏠" }
+          - { narrate: "Alex sends you a DM that just says: yikes" }
+        why: "Calling someone out in public \"to set an example\" only teaches the team that it isn't safe to struggle here."
+      - text: "Hey Sam, your PRs have gotten really small lately. Everything ok with your output?"
+        verdict: oops
+        effects: {}
+        people: { sam: -1 }
+        comments:
+          - { by: sam, text: "Apparently small PRs are bad now? Confused." }
+        reactions:
+          - { from: sam, text: "...small PRs are good practice? Dana told us to do that" }
+        why: "Small PRs are a good thing! You picked the one signal that wasn't a problem."
+    lesson: "Name what you noticed without judging it, then ask: is it personal, or something I can help with? Do it privately, and don't mistake good habits (like small PRs) for warning signs."
+
+  - id: pulse-week-2
+    time: Week 2, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "It's Friday! 📊 Here's your weekly pulse." }
+
+  - id: pr-fight
+    time: Week 3, Monday 10:00am
+    type: chat
+    channel: engineering
+    messages:
+      - { from: alex, text: "As I said in comment 58, getUserBillingInfo is misleading." }
+      - { from: dana, text: "As I said in comment 59, it is not." }
+      - { from: alex, text: "As I said in comment 60," }
+      - { from: priya, text: "hiii quick q, why is billing stuck? 🙏 (PR #412 has 63 comments??)" }
+    choices:
+      - text: "@Dana @Alex this thread seems to be going in circles. Might be faster to jump on a call? Happy to facilitate if you'd like."
+        verdict: great
+        effects: { delivery: 2, energy: -1 }
+        people: { alex: 3, dana: 1 }
+        comments:
+          - { by: alex, text: "Finally felt heard on the design stuff." }
+        reactions:
+          - { from: dana, text: "fine." }
+          - { from: alex, text: "fine." }
+          - { narrate: "The call takes 20 minutes. It was never about naming. Alex felt overruled in last month's design review. PR #412 merges at 3:14pm." }
+        why: "Arguments in written threads go in circles. Moving them to a call and offering to facilitate, instead of judging, resolves what's actually behind the argument."
+      - text: "Dana's right. Going with Dana's naming, merging now."
+        verdict: ouch
+        effects: { delivery: 1 }
+        people: { alex: -3, dana: 1 }
+        comments:
+          - { by: alex, text: "Decisions here get made by whoever's most senior. Not sure my input matters." }
+        flags: [alex_sidelined]
+        reactions:
+          - { react: "😶", by: alex }
+          - { narrate: "The PR merges. Alex stops leaving comments on PRs. On all PRs." }
+        why: "Fast, but you settled a name and not the actual problem. Now Alex has a second reason to feel overruled."
+      - text: "Let's call it fetchBillingDataV2Final. Decision made."
+        verdict: ouch
+        effects: {}
+        people: { alex: -2, dana: -2 }
+        comments:
+          - { by: kai, text: "fetchBillingDataV2Final. That's it. That's the comment." }
+        reactions:
+          - { react: "💀", by: dana }
+          - { react: "💀", by: alex }
+          - { narrate: "You've achieved something rare: Dana and Alex finally agree. They agree that you're wrong." }
+        why: "Imposing your own third option ends the argument by making both of them lose."
+    lesson: "Move the conflict out of written threads. Start with a gentle nudge to talk face to face, and offer to facilitate. Don't play judge, and never invent your own option."
+
+  - id: pulse-week-3
+    time: Week 3, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Weekly pulse, fresh from the oven." }
+
+  - id: vp-demo
+    time: Week 4, Wednesday 4:00pm
+    type: meeting
+    title: 1:1 with Morgan
+    attendees: [morgan]
+    messages:
+      - { from: morgan, text: "Board meeting on Friday.", mood: neutral }
+      - { from: morgan, text: "Priya mentioned you promised billing in 3 days. That was three weeks ago.", mood: meh, if: promised_3_days }
+      - { from: morgan, text: "Can we demo billing even if it's not really done? Just make it look done.", mood: neutral }
+    choices:
+      - text: "Help me understand what the board needs to see. If it's progress, we can demo the parts that really work and show the plan for the rest. If we fake it, they'll ask when customers get it, and we'll be stuck."
+        verdict: great
+        effects: { boss: 2, trust: 1 }
+        comments:
+          - { by: kai, text: "Good to know we're demoing real stuff, not smoke and mirrors." }
+        reactions:
+          - { from: morgan, text: "...They mostly want to know we're not stuck.", mood: surprised }
+          - { from: morgan, text: "A real demo of checkout plus a plan works. Thank you.", mood: happy }
+        why: "You asked why before you said yes or no. The real need was smaller than the request, and you could actually deliver it."
+      - text: "Say yes, then tell the team: \"Billing needs to LOOK done by Friday. Honestly, if we were faster we wouldn't be here.\""
+        post: { text: "Sure, I'll get the team on it." }
+        verdict: ouch
+        effects: { boss: 1, energy: -2, trust: -3 }
+        comments:
+          - { by: jordan, text: "Told we're 'too slow' while being asked to fake a demo. Updating my CV." }
+        reactions:
+          - { from: morgan, text: "Great.", mood: happy }
+          - { narrate: "In #engineering, Jordan reacts with 😐. Dana reacts with nothing at all, which is worse." }
+        why: "You passed the pressure straight down, then blamed the team for it."
+      - text: "No. We don't do fake demos."
+        verdict: meh
+        effects: { boss: -2, trust: 1 }
+        comments:
+          - { by: dana, text: "Heard our EM pushed back on a fake demo. Respect." }
+        reactions:
+          - { from: morgan, text: "Noted.", mood: angry }
+        why: "You were right about the fake demo but didn't ask why it was needed. Morgan still has a board meeting and nothing to show."
+    lesson: "Ask why. Then offer alternatives or lay out the risks. Don't just say yes, don't just say no, and never pass the pressure down to the team as is."
+
+  - id: pulse-week-4
+    time: Week 4, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Your one-month pulse! Big moment. No pressure. (Some pressure.)" }
