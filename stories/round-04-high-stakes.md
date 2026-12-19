@@ -1,0 +1,31 @@
+# Round 4: High stakes, high trust (episode 3, not yet answered)
+
+Loosely inspired by real industry incidents (details changed): GitLab's 2017 accidental production database deletion with broken backups, the widely shared "junior deleted prod on day one by following the onboarding doc" story, and cloud keys leaked to public repos and abused for crypto mining.
+
+Kept clear of The Phoenix Project / The Unicorn Project: no holiday launch, no billing outage, no hero engineer working through the night.
+
+## 10. Day three
+
+Otto, a new junior in their first week, follows the onboarding doc and runs a cleanup script. The doc points to the production database. Then it turns out the nightly backups have been failing for two months. Six hours of orders are gone.
+
+Rex: "Who is this person and why do they have prod access?"
+Otto DMs you: "I'm so sorry. Should I just resign?"
+
+What do you say to Otto, to Rex and to the team, now and afterwards?
+
+## 11. The secret
+
+Morgan, confidentially: "There might be layoffs next quarter. Nothing's decided. Don't tell anyone."
+Two days later, Dana: "I'll be direct. I have an offer from another company. Are layoffs coming?"
+
+What do you say?
+
+## 12. The fix
+
+Sunday morning, a cloud billing alert: $38,000 spent overnight. Jordan (now trying hard to be proactive and senior) DMs you: "I pushed the AWS keys to a public repo by accident. I rotated them already. Can we just... not tell anyone? I'll fix the bill somehow."
+
+What do you do, and what do you say to Jordan?
+
+## Answers
+
+(Waiting for ValeriaVG.)

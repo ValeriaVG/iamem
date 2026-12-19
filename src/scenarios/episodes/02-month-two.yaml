@@ -15,7 +15,7 @@ endings:
   perfect: { title: "Bus factor: five", text: "Bruno took a whole week off. Nothing broke. Jordan ran the incident review, and Margo believes your dates now." }
   good: { title: Mostly under control, text: "Fewer fires than last month. A couple were yours, and you put them out yourself." }
   mixed: { title: Month three can't be worse, text: "(It can.)" }
-  bad: { title: Bruno is the team now, text: "Everyone else is quietly updating their CVs." }
+  bad: { title: Bruno is the team now, text: "Everyone else is updating their CVs." }
 
 scenes:
   - id: export-ask

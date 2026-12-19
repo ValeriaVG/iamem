@@ -29,6 +29,8 @@ An open-source web game that teaches engineering management. The situations are 
 
 - Lessons (`lesson:`) and README copy follow ValeriaVG's voice: plain and direct, dry self-deprecating humour, asides in parentheses, a spaced hyphen ( - ) as the dash, British spelling (organisation, prioritise, judgement), no emoji in her own prose. Keep lessons close to her own words from `stories/`.
 - Character dialogue can be as cartoonish and emoji-heavy as the character is.
+- Avoid words that read as AI-written, like "quietly" and "silently". Say what happens instead.
+- Don't borrow plots from The Phoenix Project / The Unicorn Project. Base new situations on real industry patterns, with details changed.
 
 ## Conventions
 
