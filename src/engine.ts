@@ -304,7 +304,7 @@ export function choiceOrder(s: Scene): number[] {
   return order
 }
 
-export const SAVE_KEY = 'iamem-save-v3'
+export const SAVE_KEY = 'iamem-save-v4'
 
 export function load(): GameState {
   try {

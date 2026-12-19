@@ -10,7 +10,7 @@
 
 **Game note (changed after playtesting):** small PRs are good, so they shouldn't be a warning sign at all. The signs are now PRs sitting half-finished for days and not volunteering for anything. The trap choice is chasing the PRs instead of asking about the person.
 
-## 5. Two engineers, one PR: Dana vs Alex, 63 comments about "naming conventions"
+## 5. Two engineers, one PR: Dana vs Bruno, 63 comments about "naming conventions"
 
 **Answer:** First, gently suggest they "get a room" (talk face to face): "The thread seems to be going in circles, perhaps it would be more efficient to jump on a call? Let me know if you'd like me to facilitate." If that doesn't work, call them into a meeting and facilitate the "fight."
 

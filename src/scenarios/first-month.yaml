@@ -8,7 +8,7 @@
 # - choices: what you can do. Each choice has:
 #     verdict: great | meh | oops | ouch   (shown in the debrief, never during play)
 #     effects: delivery, boss (your manager's confidence), energy (yours), and trust (added to every team member's score)
-#     people:  changes to individual team members' scores, e.g. { dana: 2, alex: -1 }
+#     people:  changes to individual team members' scores, e.g. { dana: 2, bruno: -1 }
 #     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
 #     flags:   remembered for later scenes (delayed consequences!)
 #     reactions: messages and emoji reactions that follow your choice
@@ -29,7 +29,7 @@ blurb: >-
 cast:
   margo: { name: Margo, role: Product manager, hue: 330, face: round, accessory: bow }
   dana: { name: Dana, role: Senior engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
-  alex: { name: Alex, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
+  bruno: { name: Bruno, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
   sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
   jordan: { name: Jordan, role: Engineer, hue: 120, face: tall, score: 6 }
   kai: { name: Kai, role: Engineer, hue: 85, face: square, score: 7 }
@@ -153,11 +153,11 @@ scenes:
         verdict: oops
         effects: { boss: -1, energy: -1 }
         comments:
-          - { by: alex, text: "Got woken up by an @here at 9pm. My phone is on silent forever now." }
+          - { by: bruno, text: "Got woken up by an @here at 9pm. My phone is on silent forever now." }
         reactions:
           - { narrate: "#engineering is a public channel. You just pinged all 140 people at Snackbox at 9:12pm." }
           - { react: "😴", by: margo }
-          - { react: "😴", by: alex }
+          - { react: "😴", by: bruno }
           - { from: rex, text: "why is sales asking me what's going on" }
         why: "The right questions, the wrong megaphone. Ask in the thread and tag the people who can help, not the whole company."
       - text: "THE APP IS CRAP?! How did you all let this happen??"
@@ -212,11 +212,11 @@ scenes:
         people: { sam: -4 }
         comments:
           - { by: sam, text: "Some of us are going through things." }
-          - { by: alex, text: "Public callouts in #general? Really?" }
+          - { by: bruno, text: "Public callouts in #general? Really?" }
         flags: [called_out_sam]
         reactions:
           - { narrate: "Sam does not reply. Sam's status changes to 🏠" }
-          - { narrate: "Alex sends you a DM that just says: yikes" }
+          - { narrate: "Bruno sends you a DM that just says: yikes" }
         why: "Calling someone out in public \"to set an example\" only teaches the team that it isn't safe to struggle here."
       - text: "Hey Sam, I see two of your PRs have been open for days. Can you get them merged by Friday?"
         verdict: oops
@@ -242,43 +242,43 @@ scenes:
     type: chat
     channel: engineering
     messages:
-      - { from: alex, text: "As I said in comment 58, getUserBillingInfo is misleading." }
+      - { from: bruno, text: "As I said in comment 58, getUserBillingInfo is misleading." }
       - { from: dana, text: "As I said in comment 59, it is not." }
-      - { from: alex, text: "As I said in comment 60," }
+      - { from: bruno, text: "As I said in comment 60," }
       - { from: margo, text: "hiii quick q, why is billing stuck? 🙏 (PR #412 has 63 comments??)" }
     choices:
-      - text: "@Dana @Alex this thread seems to be going in circles. Might be faster to jump on a call? Happy to facilitate if you'd like."
+      - text: "@Dana @Bruno this thread seems to be going in circles. Might be faster to jump on a call? Happy to facilitate if you'd like."
         verdict: great
         effects: { delivery: 2, energy: -1 }
-        people: { alex: 3, dana: 1 }
+        people: { bruno: 3, dana: 1 }
         comments:
-          - { by: alex, text: "Finally felt heard on the design stuff." }
+          - { by: bruno, text: "Finally felt heard on the design stuff." }
         reactions:
           - { from: dana, text: "fine." }
-          - { from: alex, text: "fine." }
-          - { narrate: "The call takes 20 minutes. It was never about naming. Alex felt overruled in last month's design review. PR #412 merges at 3:14pm." }
+          - { from: bruno, text: "fine." }
+          - { narrate: "The call takes 20 minutes. It was never about naming. Bruno felt overruled in last month's design review. PR #412 merges at 3:14pm." }
         why: "Arguments in written threads go in circles. Moving them to a call and offering to facilitate, instead of judging, resolves what's actually behind the argument."
       - text: "Dana's right. Going with Dana's naming, merging now."
         verdict: ouch
         effects: { delivery: 1 }
-        people: { alex: -3, dana: 1 }
+        people: { bruno: -3, dana: 1 }
         comments:
-          - { by: alex, text: "Decisions here get made by whoever's most senior. Not sure my input matters." }
-        flags: [alex_sidelined]
+          - { by: bruno, text: "Decisions here get made by whoever's most senior. Not sure my input matters." }
+        flags: [bruno_sidelined]
         reactions:
-          - { react: "😶", by: alex }
-          - { narrate: "The PR merges. Alex stops leaving comments on PRs. On all PRs." }
-        why: "Fast, but you settled a name and not the actual problem. Now Alex has a second reason to feel overruled."
+          - { react: "😶", by: bruno }
+          - { narrate: "The PR merges. Bruno stops leaving comments on PRs. On all PRs." }
+        why: "Fast, but you settled a name and not the actual problem. Now Bruno has a second reason to feel overruled."
       - text: "Let's call it fetchBillingDataV2Final. Decision made."
         verdict: ouch
         effects: {}
-        people: { alex: -2, dana: -2 }
+        people: { bruno: -2, dana: -2 }
         comments:
           - { by: kai, text: "fetchBillingDataV2Final. That's it. That's the comment." }
         reactions:
           - { react: "💀", by: dana }
-          - { react: "💀", by: alex }
-          - { narrate: "You've achieved something rare: Dana and Alex finally agree. They agree that you're wrong." }
+          - { react: "💀", by: bruno }
+          - { narrate: "You've achieved something rare: Dana and Bruno finally agree. They agree that you're wrong." }
         why: "Imposing your own third option ends the argument by making both of them lose."
     lesson: "When a thread goes in circles, gently suggest they get a room - a call, face to face - and offer to facilitate. If that doesn't work, facilitate the fight yourself. What you don't do is pick a side or, even better, come up with a name of your own."
 
