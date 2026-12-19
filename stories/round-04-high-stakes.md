@@ -42,4 +42,8 @@ What do you do, and what do you say to Jordan?
 
 ### 11. The secret
 
-**To Morgan (user):** Ask where the information came from, and ask Morgan not to talk about it unless it's confirmed.
+Morgan is the VP of Engineering, your boss (not Margo, the PM).
+
+**To Morgan (user):** "I'd prefer not to know unless a decision is made."
+
+**Semi-wrong option (user):** Asking Morgan where the information came from and telling Morgan not to talk about it unless it's confirmed. Reasonable instinct, but it's your boss, so it lands as telling your boss what to do.
