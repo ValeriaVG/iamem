@@ -62,4 +62,8 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 
 **To Jordan (user):** "I understand it was an honest mistake, but it's a serious security incident, and it's best that we follow the process and go through a transparent post-mortem. That builds trust and lets us all learn from the mistake."
 
+**Classic mistakes (user), equally bad:**
+- Publicly humiliate Jordan.
+- Agree to hide it.
+
 **Lesson:** Kind about the person, firm about the process. Hiding an incident breaks trust; a transparent post-mortem builds it.
