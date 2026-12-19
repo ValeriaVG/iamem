@@ -576,9 +576,12 @@ function Footer() {
       </p>
       <p className="ai-note">
         The answers come from ValeriaVG's experience leading engineering teams. The writing and code were made together
-        with Claude, an AI by Anthropic.{' '}
+        with Claude, an AI by Anthropic.
+      </p>
+      <p className="repo-note">
+        Free and open source. Got a story from your own team?{' '}
         <a href={REPO} target="_blank" rel="noopener noreferrer">
-          Open source on GitHub
+          Add it on GitHub
         </a>
       </p>
     </footer>

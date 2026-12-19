@@ -1023,6 +1023,10 @@ button {
   max-width: 34rem;
 }
 
+.repo-note {
+  margin-top: 0.5rem;
+}
+
 .footer a {
   color: var(--grape);
   text-decoration-color: var(--bubblegum);
