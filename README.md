@@ -26,7 +26,7 @@ Got a story from your own time as a manager? Turning it into a scene doesn't nee
 
 ## Made with AI
 
-Snackbox, its people and the situations are made up. The answers, and the judgment about what works, come from ValeriaVG's experience managing real engineering teams. The game design, writing and code were made together with [Claude](https://claude.ai), an AI assistant by Anthropic, with ValeriaVG directing and playtesting.
+Snackbox, its people and the situations are made up. The answers, and the judgment about what works, come from [ValeriaVG](https://valeriavg.dev/)'s experience leading real engineering teams. The game design, writing and code were made together with [Claude](https://claude.ai), an AI assistant by Anthropic, with ValeriaVG directing and playtesting.
 
 ## License
 

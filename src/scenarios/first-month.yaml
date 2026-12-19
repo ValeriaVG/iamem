@@ -1,7 +1,7 @@
 # I am EM: episode 1
 #
 # How this file works (for contributors):
-# - cast: everyone who can appear. `hue` (0-360) colors their blob, `face` picks a shape.
+# - cast: everyone who can appear. `hue` (0-360) colours their blob, `face` picks a shape.
 # - scenes: played in order. Each scene happens in a chat channel ("chat") or a meeting room ("meeting").
 # - messages: what happens before you choose. Add `if: some_flag` to show a message only when
 #   an earlier choice set that flag, or `unless: some_flag` to hide it in that case.
@@ -85,7 +85,7 @@ scenes:
         reactions:
           - { from: margo, text: "Sure! Rex asks again at 2pm though 🙃" }
         why: "Better than a made-up date. But you'll go to the team without knowing what done looks like either."
-    lesson: "Don't promise a date for something you don't understand. First ask what it is and what done looks like."
+    lesson: "Before I give any date, I ask what the thing actually is and what done looks like. Promising something with no context is how you end up explaining yourself in week four."
 
   - id: dana-1on1
     time: Week 1, Tuesday 2:00pm
@@ -128,7 +128,7 @@ scenes:
           - { from: dana, text: "Got it.", mood: angry }
           - { narrate: "Dana updates their LinkedIn headline that evening. Just a small change. Nothing to worry about." }
         why: "Pulling rank in week one turns your most senior engineer into an opponent."
-    lesson: "Watch how they work, what they say and especially what they don't say. Look for friction and complaints. You prove your value by removing friction, not by arguing in a 1:1."
+    lesson: "Watch how they work, what they say and, most importantly, what they don't say. Hunt for frictions and complaints. A manager adds whatever is needed at the moment - and sometimes that's taking the boring stuff off someone's plate."
 
   - id: ceo-slow
     time: Week 1, Thursday 9:12pm
@@ -184,7 +184,7 @@ scenes:
           - { from: jordan, text: "Actually the app is NOT slow. p95 is within SLO if you exclude mobile, and also nobody has given us time for perf work since Q2, and also" }
           - { from: rex, text: "so it IS slow on mobile" }
         why: "Letting them post is fine. Talk to Jordan privately the next morning, not in the thread. But a quick reply from you could have kept the CEO calm, and you stayed silent."
-    lesson: "Reply first, agree it's a problem, and turn it into finding out what's happening (who, since when, what data). If someone posts a defensive reply anyway, let it be and talk to them privately. Never take the CEO's side against your team in public."
+    lesson: "Get in first, acknowledge it (nobody enjoys a slow app) and turn it into questions: how many users, since when, any traces? If someone posts a defensive essay anyway - let them, and deal with it afterwards, in private. And never trash your team in public to look tough."
 
   - id: sam-quiet
     time: Week 2, Wednesday 11:30am
@@ -227,7 +227,7 @@ scenes:
         reactions:
           - { from: sam, text: "...small PRs are good practice? Dana told us to do that" }
         why: "Small PRs are a good thing! You picked the one signal that wasn't a problem."
-    lesson: "Name what you noticed without judging it, then ask: is it personal, or something I can help with? Do it privately, and don't mistake good habits (like small PRs) for warning signs."
+    lesson: "Say what you noticed and ask if it's something personal or something you could help with. Privately. (And small PRs are a good thing - don't go hunting for problems that aren't there.)"
 
   - id: pulse-week-2
     time: Week 2, Friday 5:00pm
@@ -279,7 +279,7 @@ scenes:
           - { react: "💀", by: alex }
           - { narrate: "You've achieved something rare: Dana and Alex finally agree. They agree that you're wrong." }
         why: "Imposing your own third option ends the argument by making both of them lose."
-    lesson: "Move the conflict out of written threads. Start with a gentle nudge to talk face to face, and offer to facilitate. Don't play judge, and never invent your own option."
+    lesson: "When a thread goes in circles, gently suggest they get a room - a call, face to face - and offer to facilitate. If that doesn't work, facilitate the fight yourself. What you don't do is pick a side or, even better, come up with a name of your own."
 
   - id: vp-demo
     time: Week 4, Wednesday 4:00pm
@@ -318,7 +318,7 @@ scenes:
         reactions:
           - { from: morgan, text: "Noted.", mood: angry }
         why: "You were right about the fake demo but didn't ask why it was needed. Morgan still has a board meeting and nothing to show."
-    lesson: "Ask why. Then offer alternatives or lay out the risks. Don't just say yes, don't just say no, and never pass the pressure down to the team as is."
+    lesson: "Ask for the why, then offer alternatives or outline the risks. The classic mistake is saying okay and passing it to the team as is (bonus points for telling them it's because they're too slow)."
 
   - id: pulse-week-4
     time: Week 4, Friday 5:00pm

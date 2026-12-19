@@ -23,6 +23,11 @@ An open-source web game that teaches engineering management. The situations are 
 - Choices should move specific people's scores (`people:`) and leave anonymous `comments:` for the next pulse survey. That's what makes the eNPS feel real.
 - Playtest feedback so far: the pacing is good; character names shouldn't feel AI-generated (Priya was renamed Margo); avoid jokes that hinge on a single typo; pulse surveys every two weeks, not weekly; never make the player click twice to reach the next scene.
 
+## Voice
+
+- Lessons (`lesson:`) and README copy follow ValeriaVG's voice: plain and direct, dry self-deprecating humour, asides in parentheses, a spaced hyphen ( - ) as the dash, British spelling (organisation, prioritise, judgement), no emoji in her own prose. Keep lessons close to her own words from `stories/`.
+- Character dialogue can be as cartoonish and emoji-heavy as the character is.
+
 ## Conventions
 
 - AI involvement is disclosed openly: keep the footer "Made by ValeriaVG & Claude with 💜" and the "Made with AI" section of the README.

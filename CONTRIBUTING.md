@@ -48,7 +48,7 @@ npm run dev     # play it
 
 ## Guidelines
 
-- **Anonymize everything.** No real names, companies or details someone could recognize.
+- **Anonymise everything.** No real names, companies or details someone could recognise.
 - **Kind, not cruel.** Mistakes should be funny because they're relatable, not because someone gets humiliated.
 - **No single right answer for everything.** If a choice helps delivery but costs trust, show that tradeoff.
 - **Keep it short.** Chat messages are a sentence or two. Players read a lot of them.
