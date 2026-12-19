@@ -42,7 +42,7 @@ Same team at Snackbox, month two.
 - Deny and gaslight: "I never said I promised."
 - Throw the team under the bus: "The team promised they'd do it! I'll make sure there are consequences!"
 
-## Lessons written by Claude (need ValeriaVG's review)
+## Lessons written by Claude (approved by ValeriaVG on 2026-12-19)
 
 These scenes in episode 2 weren't in the interview, so their lessons are Claude's extrapolation:
 - `sam-pairing`: "When someone tells you a teammate is hard to work with, thank them and protect them right away. Then deal with the actual problem, not just the seating plan."
