@@ -39,3 +39,7 @@ What do you do, and what do you say to Jordan?
 **Delayed consequence (user):** The same thing happens again next week, this time with Bruno, by accident. The system was never fixed.
 
 **Lesson:** Fire first, blame never: the post-mortem is about the system, not the person. Give the CEO a clear rhythm of updates instead of a name.
+
+### 11. The secret
+
+**To Morgan (user):** Ask where the information came from, and ask Morgan not to talk about it unless it's confirmed.
