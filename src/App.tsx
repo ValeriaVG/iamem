@@ -450,7 +450,7 @@ function Debrief({ state, onRestart }: { state: GameState; onRestart: () => void
       : greats >= total - 2
         ? { title: 'Solid start', text: 'A few bumps, but the team is starting to trust you. Dana let you into the deploy channel.', mood: 'happy' as Mood }
         : greats >= 2
-          ? { title: 'Learning on the job', text: 'Some things landed, some really did not. Month two is a fresh start.', mood: 'surprised' as Mood }
+          ? { title: 'Learning on the job', text: "Some pieces fit, some really didn't. Just an N-dimensional puzzle, no biggie. Month two is a fresh start.", mood: 'surprised' as Mood }
           : { title: 'The team made a new group chat', text: "You're not in it.", mood: 'meh' as Mood }
 
   return (
