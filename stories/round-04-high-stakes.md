@@ -60,10 +60,12 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 
 ### 12. The fix
 
-**To Jordan (user):** "I understand it was an honest mistake, but it's a serious security incident, and it's best that we follow the process and go through a transparent post-mortem. That builds trust and lets us all learn from the mistake."
+**To Jordan (user, revised):** Instead of another post-mortem, Jordan reports and discloses the incident themselves. Draft wording: "I understand it was an honest mistake, but it's a serious security incident and we can't keep it quiet. Report it yourself: tell security and post it in #incidents. I'll back you up."
+
+**Why (user):** too many post-mortems in this episode. Owning the disclosure is also the senior behaviour Jordan is growing towards since episode 2.
 
 **Classic mistakes (user), equally bad:**
 - Publicly humiliate Jordan.
 - Agree to hide it.
 
-**Lesson:** Kind about the person, firm about the process. Hiding an incident breaks trust; a transparent post-mortem builds it.
+**Lesson:** Kind about the person, firm about the process. Hiding an incident breaks trust; owning it and disclosing it yourself builds it.
