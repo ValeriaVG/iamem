@@ -1,54 +1,37 @@
-# I am EM: episode 1
+# I am EM, episode 1. The cast and channels live in ../world.yaml.
 #
-# How this file works (for contributors):
-# - cast: everyone who can appear. `hue` (0-360) colours their blob, `face` picks a shape.
-# - scenes: played in order. Each scene happens in a chat channel ("chat") or a meeting room ("meeting").
-# - messages: what happens before you choose. Add `if: some_flag` to show a message only when
-#   an earlier choice set that flag, or `unless: some_flag` to hide it in that case.
+# How an episode file works (for contributors):
+# - scenes: played in order. type is chat (in a channel), meeting (a 1:1 or group call) or survey (the pulse).
+# - Conditions decide whether a scene or a message shows up. They work on scenes, messages and reactions:
+#     if: some_flag            only when an earlier choice set this flag (or a list: all of them)
+#     if_any: [a, b]           when at least one is true
+#     unless: some_flag        hide when the flag is set (or a list: hide if any is set)
+#   A condition can also check a score, e.g. "bruno<7" or "dana>=9".
+# - messages: what happens before you choose. A chat scene with no choices just plays out.
 # - choices: what you can do. Each choice has:
 #     verdict: great | meh | oops | ouch   (shown in the debrief, never during play)
 #     effects: delivery, boss (your manager's confidence), energy (yours), and trust (added to every team member's score)
 #     people:  changes to individual team members' scores, e.g. { dana: 2, bruno: -1 }
 #     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
-#     flags:   remembered for later scenes (delayed consequences!)
+#     flags:   remembered for later scenes and later episodes (delayed consequences!)
+#     post:    what gets posted as your message (defaults to text; false posts nothing; channel: posts elsewhere)
 #     reactions: messages and emoji reactions that follow your choice
 #     why: one or two sentences shown in the debrief
-# - lesson: the takeaway for the scene, from a real EM.
-# - type: survey scenes are the pulse survey (every two weeks). They show eNPS and the anonymous comments collected since the last one.
-#
-# eNPS: every cast member with a `score` is on your team. The score (0-10) is how likely they are to recommend
-# the team as a place to work. 9-10 are promoters, 7-8 passives, 0-6 detractors. eNPS = % promoters - % detractors.
+# - lesson: the takeaway for the scene, in ValeriaVG's words.
+# - endings: what the debrief says, by how many situations you nailed (perfect, good, mixed, bad).
 
 id: first-month
+number: 1
 title: Your first month
-company: Snackbox
 blurb: >-
   You just joined Snackbox, a snack subscription startup, as their new engineering manager.
   The last EM left two weeks ago. Five engineers, one PM, a pulse survey every other Friday and a lot of unread messages.
 
-cast:
-  margo: { name: Margo, role: Product manager, hue: 330, face: round, accessory: bow }
-  dana: { name: Dana, role: Senior engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
-  bruno: { name: Bruno, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
-  sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
-  jordan: { name: Jordan, role: Engineer, hue: 120, face: tall, score: 6 }
-  kai: { name: Kai, role: Engineer, hue: 85, face: square, score: 7 }
-  morgan: { name: Morgan, role: VP of Engineering, hue: 215, face: square, accessory: tie }
-  rex: { name: Rex, role: CEO and founder, hue: 48, face: round, accessory: cap }
-  pulse: { name: Pulse, role: Survey bot, hue: 0, face: square, accessory: antenna }
-
-# Used when a team member has nothing specific to say in a survey. Empty text means they skipped the comment box.
-survey_fillers:
-  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", ""]
-  passive: ["Fine.", "ok", "", "", "Busy week."]
-  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last week."]
-
-channels:
-  - { id: general, name: general }
-  - { id: engineering, name: engineering }
-  - { id: dm-margo, name: Margo, dm: margo }
-  - { id: dm-sam, name: Sam, dm: sam }
-  - { id: pulse, name: Pulse, dm: pulse }
+endings:
+  perfect: { title: Clockwork, text: "One month in, and the team runs like clockwork. Margo from product says she can feel the relief." }
+  good: { title: Solid start, text: "A few bumps, but the team is starting to trust you. Dana let you into the deploy channel." }
+  mixed: { title: Learning on the job, text: "Some pieces fit, some really didn't. Just an N-dimensional puzzle, no biggie. Month two is a fresh start." }
+  bad: { title: The team made a new group chat, text: "You're not in it." }
 
 scenes:
   - id: billing-date

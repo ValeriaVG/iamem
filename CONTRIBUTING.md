@@ -14,7 +14,7 @@ We'll turn it into a scene.
 
 ## Write a scene yourself
 
-Scenes live in `src/scenarios/*.yaml`, and the top of `first-month.yaml` explains every field. A scene looks like this:
+Episodes live in `src/scenarios/episodes/`, and the cast and channels in `src/scenarios/world.yaml`. The top of `01-first-month.yaml` explains every field, including conditions like `if: some_flag` or `if_any: [some_flag, "bruno<7"]` that make scenes and messages depend on earlier choices, even from earlier episodes. A scene looks like this:
 
 ```yaml
 - id: ceo-slow

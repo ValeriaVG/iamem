@@ -17,7 +17,9 @@ An open-source web game that teaches engineering management. The situations are 
 
 ## Writing scenes
 
-- Scenes live in `src/scenarios/*.yaml`. The file header documents every field.
+- The cast, channels and survey fillers live in `src/scenarios/world.yaml`; each episode is a file in `src/scenarios/episodes/`. The header of `01-first-month.yaml` documents every field, including conditions (`if`, `if_any`, `unless`, score checks like `"bruno<7"`).
+- Flags and team scores carry over from the previous episode if the player finished it; `start_scores` covers players who start an episode directly.
+- A mistake scene should only happen if the player actually made the mistake earlier (branch on a flag), never be forced on them.
 - Tone: cute and funny. Mistakes are funny because they're relatable, never cruel.
 - Quote `why` and `lesson` values: an unquoted colon breaks the YAML.
 - Choices should move specific people's scores (`people:`) and leave anonymous `comments:` for the next pulse survey. That's what makes the eNPS feel real.

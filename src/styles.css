@@ -173,6 +173,61 @@ button {
   color: var(--grape);
 }
 
+.btn-quiet {
+  background: #fff;
+  color: var(--ink);
+}
+
+.episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  width: min(100%, 44rem);
+  margin-top: 0.5rem;
+  text-align: left;
+}
+
+.episode-card {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.episode-card h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.4rem;
+  color: var(--grape);
+}
+
+.episode-number,
+.episode-note {
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.episode-blurb {
+  font-size: 0.95rem;
+}
+
+.episode-card .btn {
+  justify-self: start;
+  margin-top: 0.4rem;
+}
+
+.debrief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
 .fine {
   font-size: 0.875rem;
   color: var(--muted);
@@ -757,9 +812,7 @@ button {
   background: var(--ouch);
 }
 
-.debrief > .btn {
-  align-self: center;
-}
+
 
 /* ---------- Pulse survey ---------- */
 

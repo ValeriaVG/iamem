@@ -1,0 +1,34 @@
+# I am EM: the world every episode shares.
+#
+# - cast: everyone who can appear. `hue` (0-360) colours their blob, `face` picks a shape (round, tall, square),
+#   `accessory` is optional (bow, glasses, headphones, beanie, tie, cap, antenna).
+# - score: only team members have one. It's their starting 0-10 answer to "would you recommend this team?".
+#   9-10 are promoters, 7-8 passives, 0-6 detractors. eNPS = % promoters - % detractors.
+#   Episode 2 onwards starts from wherever episode 1 left the scores, if the player has finished it.
+
+company: Snackbox
+
+cast:
+  margo: { name: Margo, role: Product manager, hue: 330, face: round, accessory: bow }
+  dana: { name: Dana, role: Senior engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
+  bruno: { name: Bruno, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
+  sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
+  jordan: { name: Jordan, role: Engineer, hue: 120, face: tall, score: 6 }
+  kai: { name: Kai, role: Engineer, hue: 85, face: square, score: 7 }
+  morgan: { name: Morgan, role: VP of Engineering, hue: 215, face: square, accessory: tie }
+  rex: { name: Rex, role: CEO and founder, hue: 48, face: round, accessory: cap }
+  pulse: { name: Pulse, role: Survey bot, hue: 0, face: square, accessory: antenna }
+
+# Used when a team member has nothing specific to say in a survey. Empty text means they skipped the comment box.
+survey_fillers:
+  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", ""]
+  passive: ["Fine.", "ok", "", "", "Busy week."]
+  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last week."]
+
+channels:
+  - { id: general, name: general }
+  - { id: engineering, name: engineering }
+  - { id: dm-margo, name: Margo, dm: margo }
+  - { id: dm-sam, name: Sam, dm: sam }
+  - { id: dm-jordan, name: Jordan, dm: jordan }
+  - { id: pulse, name: Pulse, dm: pulse }

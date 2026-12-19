@@ -1,14 +1,23 @@
 import { parse } from 'yaml'
-import episodeSource from './scenarios/first-month.yaml?raw'
-import type { Beat, Comment, Episode, Item, Mood, Scene, Stats, StatKey, SurveyResult } from './types'
+import worldSource from './scenarios/world.yaml?raw'
+import type { Beat, Comment, Conditions, Episode, Item, Mood, Scene, Stats, StatKey, SurveyResult, World } from './types'
 
-export const episode = parse(episodeSource) as Episode
+export const world = parse(worldSource) as World
+
+const episodeSources = import.meta.glob('./scenarios/episodes/*.yaml', { query: '?raw', import: 'default', eager: true })
+export const episodes = Object.values(episodeSources)
+  .map((src) => parse(src as string) as Episode)
+  .sort((a, b) => a.number - b.number)
+
+export function getEpisode(id: string): Episode {
+  return episodes.find((e) => e.id === id) ?? episodes[0]
+}
 
 export const START_STATS: Stats = { delivery: 5, boss: 5, energy: 6 }
 export const MAX_STAT = 10
 
 /** Everyone with a score is on your team and answers the pulse survey. */
-export const team = Object.entries(episode.cast)
+export const team = Object.entries(world.cast)
   .filter(([, p]) => typeof p.score === 'number')
   .map(([id]) => id)
 
@@ -20,6 +29,9 @@ export interface MeetingLine {
 
 export interface GameState {
   screen: 'title' | 'play' | 'debrief'
+  episodeId: string
+  /** eNPS when the episode started, and what to call that moment in the debrief. */
+  baseline: { enps: number; label: string }
   sceneIndex: number
   /** waiting: the scene is announced; reveal: messages arriving; choose: your turn; react: replies arriving; done: continue */
   phase: 'waiting' | 'reveal' | 'choose' | 'react' | 'done'
@@ -43,7 +55,8 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: 'start' }
+  | { type: 'start'; episode: string }
+  | { type: 'resume' }
   | { type: 'open'; channel: string }
   | { type: 'join' }
   | { type: 'tick' }
@@ -51,23 +64,49 @@ export type Action =
   | { type: 'next' }
   | { type: 'restart' }
 
-export function scene(state: GameState): Scene {
-  return episode.scenes[state.sceneIndex]
+export function currentEpisode(state: GameState): Episode {
+  return getEpisode(state.episodeId)
 }
 
-function visible(beat: Beat, flags: string[]) {
-  if (beat.if && !flags.includes(beat.if)) return false
-  if (beat.unless && flags.includes(beat.unless)) return false
+export function scene(state: GameState): Scene {
+  return currentEpisode(state).scenes[state.sceneIndex]
+}
+
+// ---------- Conditions ----------
+
+type Facts = Pick<GameState, 'flags' | 'scores'>
+
+/** A flag name, or a score check like "bruno<7". */
+function holds(condition: string, facts: Facts) {
+  const m = condition.match(/^(\w+)\s*(<=|>=|<|>|=)\s*(\d+)$/)
+  if (!m) return facts.flags.includes(condition)
+  const value = facts.scores[m[1]]
+  if (value === undefined) return false
+  const n = Number(m[3])
+  switch (m[2]) {
+    case '<':
+      return value < n
+    case '<=':
+      return value <= n
+    case '>':
+      return value > n
+    case '>=':
+      return value >= n
+    default:
+      return value === n
+  }
+}
+
+const list = (v?: string | string[]) => (v === undefined ? [] : Array.isArray(v) ? v : [v])
+
+export function allowed(c: Conditions, facts: Facts) {
+  if (!list(c.if).every((x) => holds(x, facts))) return false
+  if (c.if_any && !c.if_any.some((x) => holds(x, facts))) return false
+  if (list(c.unless).some((x) => holds(x, facts))) return false
   return true
 }
 
-function emptyChannels(): Record<string, Item[]> {
-  return Object.fromEntries(episode.channels.map((c) => [c.id, []]))
-}
-
-function startScores(): Record<string, number> {
-  return Object.fromEntries(team.map((id) => [id, episode.cast[id].score!]))
-}
+// ---------- eNPS ----------
 
 export function bucket(score: number): 'promoter' | 'passive' | 'detractor' {
   if (score >= 9) return 'promoter'
@@ -88,7 +127,9 @@ export function enps(scores: Record<string, number>) {
   }
 }
 
-export const baselineEnps = enps(startScores()).enps
+function startScores(): Record<string, number> {
+  return Object.fromEntries(team.map((id) => [id, world.cast[id].score!]))
+}
 
 function hash(text: string) {
   return [...text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
@@ -102,7 +143,7 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
   const fillers = team
     .filter((id) => !said.has(id))
     .map((id) => {
-      const pool = episode.survey_fillers?.[bucket(state.scores[id])] ?? []
+      const pool = world.survey_fillers?.[bucket(state.scores[id])] ?? []
       const start = hash(s.id + id)
       for (let k = 0; k < pool.length; k++) {
         const text = pool[(start + k) % pool.length]
@@ -116,17 +157,54 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
   const comments = [...state.pendingComments.map((c) => c.text), ...fillers]
     .filter(Boolean)
     .sort((a, b) => hash(s.id + a) - hash(s.id + b))
-  const previous = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : baselineEnps
+  const previous = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
   return { week: s.time, previous, comments, ...result }
 }
 
+// ---------- Progress between episodes ----------
+
+const PROGRESS_KEY = 'iamem-progress-v1'
+
+interface Progress {
+  flags: string[]
+  scores: Record<string, number>
+  stats: Stats
+}
+
+export function loadProgress(): Record<string, Progress> {
+  try {
+    return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+function saveProgress(state: GameState) {
+  try {
+    const all = loadProgress()
+    all[state.episodeId] = { flags: state.flags, scores: state.scores, stats: state.stats }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(all))
+  } catch {
+    /* storage can be full or disabled; the game still works */
+  }
+}
+
+// ---------- State ----------
+
+function emptyChannels(): Record<string, Item[]> {
+  return Object.fromEntries(world.channels.map((c) => [c.id, []]))
+}
+
 export function initialState(): GameState {
+  const scores = startScores()
   return {
     screen: 'title',
+    episodeId: episodes[0].id,
+    baseline: { enps: enps(scores).enps, label: 'Before you' },
     sceneIndex: 0,
     phase: 'waiting',
     stats: { ...START_STATS },
-    scores: startScores(),
+    scores,
     pendingComments: [],
     surveys: [],
     flags: [],
@@ -141,10 +219,45 @@ export function initialState(): GameState {
   }
 }
 
+/** A fresh state for an episode, carrying the team over from the previous episode if it was finished. */
+function stateFor(episodeId: string): GameState {
+  const ep = getEpisode(episodeId)
+  const base = { ...initialState(), screen: 'play' as const, episodeId: ep.id }
+  const previous = episodes.find((e) => e.number === ep.number - 1)
+  const carried = previous && loadProgress()[previous.id]
+  if (!carried) {
+    const scores = { ...base.scores, ...ep.start_scores }
+    return { ...base, scores, baseline: { ...base.baseline, enps: enps(scores).enps } }
+  }
+  const scores = { ...base.scores, ...carried.scores }
+  return {
+    ...base,
+    flags: carried.flags,
+    scores,
+    // A new month: your energy recovers, your reputation doesn't.
+    stats: { ...carried.stats, energy: START_STATS.energy },
+    baseline: { enps: enps(scores).enps, label: `End of ep. ${previous.number}` },
+  }
+}
+
+/** The next scene whose conditions hold, starting at `from`. */
+function findScene(state: GameState, from: number): number {
+  const scenes = currentEpisode(state).scenes
+  let i = from
+  while (i < scenes.length && !allowed(scenes[i], state)) i++
+  return i
+}
+
+/** The scene that will play after the current one, if any (skipping scenes whose conditions don't hold). */
+export function upcoming(state: GameState): Scene | null {
+  const scenes = currentEpisode(state).scenes
+  return scenes[findScene(state, state.sceneIndex + 1)] ?? null
+}
+
 /** Announce a scene: put a time divider in its channel and mark it unread. */
 function enterScene(state: GameState, index: number): GameState {
-  const s = episode.scenes[index]
-  let beats = s.messages.filter((b) => visible(b, state.flags))
+  const s = currentEpisode(state).scenes[index]
+  let beats = s.messages.filter((b) => allowed(b, state))
   let next: GameState = { ...state, sceneIndex: index, phase: 'waiting', typing: null, meeting: null }
 
   if (s.type === 'survey') {
@@ -154,13 +267,27 @@ function enterScene(state: GameState, index: number): GameState {
   }
   next.queue = beats
 
-  if ((s.type === 'chat' || s.type === 'survey') && s.channel) {
+  if (s.type !== 'meeting' && s.channel) {
     next.target = s.channel
     next.channels = { ...state.channels, [s.channel]: [...state.channels[s.channel], { kind: 'time', text: s.time }] }
     next.unread = { ...state.unread, [s.channel]: beats.filter((b) => b.from || b.narrate || b.survey).length }
     if (state.active === s.channel) return { ...next, unread: { ...next.unread, [s.channel]: 0 }, phase: 'reveal' }
   }
   return next
+}
+
+/** Go to the next scene that applies and open it straight away, or finish the episode. */
+function advance(state: GameState, from: number): GameState {
+  const index = findScene(state, from)
+  if (index >= currentEpisode(state).scenes.length) {
+    saveProgress(state)
+    return { ...state, screen: 'debrief', meeting: null }
+  }
+  const entered = enterScene(state, index)
+  const s = scene(entered)
+  if (s.type === 'meeting') return reducer(entered, { type: 'join' })
+  if (s.channel && entered.phase === 'waiting') return reducer(entered, { type: 'open', channel: s.channel })
+  return entered
 }
 
 function applyBeat(state: GameState, beat: Beat): GameState {
@@ -208,18 +335,13 @@ function clamp(n: number) {
   return Math.max(0, Math.min(MAX_STAT, n))
 }
 
-/** Open the new scene's channel or join its meeting, so the player doesn't have to click twice. */
-function goTo(state: GameState): GameState {
-  const s = scene(state)
-  if (s.type === 'meeting') return reducer(state, { type: 'join' })
-  if (s.channel && state.phase === 'waiting') return reducer(state, { type: 'open', channel: s.channel })
-  return state
-}
-
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'start':
-      return goTo(enterScene({ ...initialState(), screen: 'play' }, 0))
+      return advance(stateFor(action.episode), 0)
+
+    case 'resume':
+      return { ...state, screen: 'play' }
 
     case 'restart':
       return initialState()
@@ -262,7 +384,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
       const flags = [...new Set([...state.flags, ...(choice.flags ?? [])])]
       const target = (choice.post && choice.post.channel) || state.target
-      const reactions = (choice.reactions ?? []).filter((b) => visible(b, flags))
+      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { flags, scores }))
       const mine: Beat[] = choice.post === false ? [] : [{ from: 'you', text: (choice.post && choice.post.text) || choice.text }]
       const next: GameState = {
         ...state,
@@ -283,12 +405,9 @@ export function reducer(state: GameState, action: Action): GameState {
       return mine.reduce(applyBeat, settled)
     }
 
-    case 'next': {
+    case 'next':
       if (state.phase !== 'done') return state
-      const index = state.sceneIndex + 1
-      if (index >= episode.scenes.length) return { ...state, screen: 'debrief', meeting: null }
-      return goTo(enterScene(state, index))
-    }
+      return advance(state, state.sceneIndex + 1)
   }
 }
 
@@ -304,19 +423,26 @@ export function choiceOrder(s: Scene): number[] {
   return order
 }
 
-export const SAVE_KEY = 'iamem-save-v4'
+export const SAVE_KEY = 'iamem-save-v5'
 
+/** Loads a game in progress. You always land on the title screen, with the option to continue. */
 export function load(): GameState {
   try {
     const raw = localStorage.getItem(SAVE_KEY)
     if (raw) {
       const s = JSON.parse(raw) as GameState
-      if (s.sceneIndex < episode.scenes.length) return s
+      // A finished episode isn't something to continue; its result is already in the progress store.
+      if (s.screen !== 'debrief' && episodes.some((e) => e.id === s.episodeId)) return { ...s, screen: 'title' }
     }
   } catch {
     /* a broken save just means a fresh start */
   }
   return initialState()
+}
+
+/** True when there's a game in progress to pick up from the title screen. */
+export function canResume(state: GameState) {
+  return state.sceneIndex > 0 || Object.keys(state.picks).length > 0 || state.phase !== 'waiting'
 }
 
 export function save(state: GameState) {

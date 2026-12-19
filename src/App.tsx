@@ -1,14 +1,29 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { Blob } from './components/Blob'
-import { baselineEnps, choiceOrder, episode, load, MAX_STAT, reducer, save, scene, type GameState } from './engine'
-import type { Item, Mood, Person, StatKey, SurveyResult, Verdict } from './types'
+import {
+  canResume,
+  choiceOrder,
+  currentEpisode,
+  episodes,
+  load,
+  loadProgress,
+  MAX_STAT,
+  reducer,
+  save,
+  scene,
+  upcoming,
+  world,
+  type Action,
+  type GameState,
+} from './engine'
+import type { EndingKey, Item, Mood, Person, StatKey, SurveyResult, Verdict } from './types'
 
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const YOU: Person = { name: 'You', role: 'Engineering manager', hue: 200, face: 'round' }
 
 function person(id: string): Person {
-  return id === 'you' ? YOU : episode.cast[id]
+  return id === 'you' ? YOU : world.cast[id]
 }
 
 function yourMood(energy: number): Mood {
@@ -34,25 +49,30 @@ export default function App() {
     return () => clearTimeout(t)
   }, [state.phase, state.queue])
 
-  if (state.screen === 'title') return <Title onStart={() => dispatch({ type: 'start' })} />
-  if (state.screen === 'debrief') return <Debrief state={state} onRestart={() => dispatch({ type: 'restart' })} />
+  if (state.screen === 'title') return <Title state={state} dispatch={dispatch} />
+  if (state.screen === 'debrief') return <Debrief state={state} dispatch={dispatch} />
   return <Workspace state={state} dispatch={dispatch} />
 }
 
-function Title({ onStart }: { onStart: () => void }) {
+function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch<Action> }) {
   const moods: Mood[] = ['happy', 'neutral', 'surprised', 'meh', 'happy', 'angry', 'neutral']
+  const finished = loadProgress()
+  const resumable = canResume(state)
+  const inProgress = resumable ? currentEpisode(state) : null
+  const firstUnplayed = episodes.find((e) => !finished[e.id]) ?? episodes[0]
   return (
     <main className="title-screen">
       <div className="cast-line" aria-hidden="true">
-        {Object.values(episode.cast).map((p, i) => (
-          <div className="cast-member" key={p.name} style={{ animationDelay: `${i * 90}ms` }}>
-            <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={moods[i % moods.length]} size={84} />
-          </div>
-        ))}
+        {Object.values(world.cast)
+          .filter((p) => p.name !== 'Pulse')
+          .map((p, i) => (
+            <div className="cast-member" key={p.name} style={{ animationDelay: `${i * 90}ms` }}>
+              <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={moods[i % moods.length]} size={84} />
+            </div>
+          ))}
       </div>
       <h1 className="logo">I am EM</h1>
       <p className="tagline">A management simulator. Your team is cute. Your inbox is not.</p>
-      <p className="blurb">{episode.blurb}</p>
       <div className="promise">
         <p className="promise-head">Made-up startup. Real answers.</p>
         <p>
@@ -60,24 +80,57 @@ function Title({ onStart }: { onStart: () => void }) {
           leader.
         </p>
       </div>
-      <button className="btn btn-big" onClick={onStart} autoFocus>
-        Start your first day
-      </button>
+
+      {inProgress && (
+        <button className="btn btn-big" onClick={() => dispatch({ type: 'resume' })} autoFocus>
+          Continue episode {inProgress.number}
+        </button>
+      )}
+
+      <ol className="episodes" aria-label="Episodes">
+        {episodes.map((ep) => {
+          const done = !!finished[ep.id]
+          const previous = episodes.find((e) => e.number === ep.number - 1)
+          const note = done
+            ? 'Played ✓'
+            : previous && !finished[previous.id]
+              ? `Plays best after episode ${previous.number}`
+              : ep.number === 1
+                ? 'Start here'
+                : `Continues from episode ${previous?.number}`
+          const primary = !inProgress && ep.id === firstUnplayed.id
+          return (
+            <li key={ep.id} className="episode-card">
+              <p className="episode-number">Episode {ep.number}</p>
+              <h2>{ep.title}</h2>
+              <p className="episode-blurb">{ep.blurb}</p>
+              <p className="episode-note">{note}</p>
+              <button
+                className={primary ? 'btn' : 'btn btn-quiet'}
+                onClick={() => dispatch({ type: 'start', episode: ep.id })}
+                autoFocus={primary}
+              >
+                {done ? 'Play again' : ep.number === 1 ? 'Start your first day' : 'Start'}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
       <Footer />
     </main>
   )
 }
 
-function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Dispatch<import('./engine').Action> }) {
+function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Dispatch<Action> }) {
   const s = scene(state)
   const inMeeting = s.type === 'meeting'
   const sceneChannel = s.channel
-  const channel = episode.channels.find((c) => c.id === state.active)!
+  const channel = world.channels.find((c) => c.id === state.active)!
 
   return (
     <div className="app">
       <header className="topbar">
-        <span className="workspace">{episode.company}</span>
+        <span className="workspace">{world.company}</span>
         <span className="clock">{s.time}</span>
         <Energy value={state.stats.energy} />
       </header>
@@ -85,7 +138,7 @@ function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Disp
       <nav className="sidebar" aria-label="Channels">
         <h2 className="side-heading">Channels</h2>
         <ul>
-          {episode.channels
+          {world.channels
             .filter((c) => !c.dm)
             .map((c) => (
               <ChannelLink key={c.id} id={c.id} label={`# ${c.name}`} state={state} dispatch={dispatch} />
@@ -93,7 +146,7 @@ function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Disp
         </ul>
         <h2 className="side-heading">Direct messages</h2>
         <ul>
-          {episode.channels
+          {world.channels
             .filter((c) => c.dm)
             .map((c) => {
               const p = person(c.dm!)
@@ -149,7 +202,7 @@ function ChannelLink({
   label: string
   icon?: React.ReactNode
   state: GameState
-  dispatch: React.Dispatch<import('./engine').Action>
+  dispatch: React.Dispatch<Action>
 }) {
   const unread = state.unread[id] ?? 0
   const current = state.active === id && scene(state).type !== 'meeting'
@@ -189,7 +242,7 @@ function Energy({ value }: { value: number }) {
 function Chat({ state, channelId }: { state: GameState; channelId: string }) {
   const items = state.channels[channelId]
   const end = useRef<HTMLDivElement>(null)
-  const c = episode.channels.find((x) => x.id === channelId)!
+  const c = world.channels.find((x) => x.id === channelId)!
   const dm = c.dm ? person(c.dm) : null
   const upcoming = state.target === channelId ? state.queue[0] : undefined
   const typer =
@@ -368,7 +421,7 @@ function Composer({
   viewing,
 }: {
   state: GameState
-  dispatch: React.Dispatch<import('./engine').Action>
+  dispatch: React.Dispatch<Action>
   sceneChannel?: string
   viewing: string
 }) {
@@ -376,8 +429,8 @@ function Composer({
   const order = choiceOrder(s)
   const choices = s.choices ?? []
   const here = !!state.meeting || viewing === sceneChannel || viewing === state.target
-  const isLast = state.sceneIndex === episode.scenes.length - 1
-  const nextScene = episode.scenes[state.sceneIndex + 1]
+  const nextScene = upcoming(state)
+  const isLast = !nextScene
 
   useEffect(() => {
     if (state.phase !== 'choose' || !here) return
@@ -391,7 +444,7 @@ function Composer({
 
   // Wandered off to another channel mid-scene: offer a way back.
   if (!state.meeting && s.type !== 'meeting' && state.phase !== 'done' && viewing !== state.target) {
-    const c = episode.channels.find((x) => x.id === state.target)!
+    const c = world.channels.find((x) => x.id === state.target)!
     const label = c.dm ? c.name : `#${c.name}`
     return (
       <div className="composer nudge">
@@ -419,7 +472,7 @@ function Composer({
   if (state.phase === 'done') {
     return (
       <div className="composer nudge">
-        <span>{isLast ? "That's your first month." : `Next: ${nextScene.time}`}</span>
+        <span>{isLast ? `That's the end of episode ${currentEpisode(state).number}.` : `Next: ${nextScene.time}`}</span>
         <button className="btn" onClick={() => dispatch({ type: 'next' })} autoFocus>
           {isLast ? 'See how you did' : 'Continue'}
         </button>
@@ -438,20 +491,21 @@ const statLabel: Record<StatKey, string> = {
   energy: 'Your energy',
 }
 
-function Debrief({ state, onRestart }: { state: GameState; onRestart: () => void }) {
-  const played = episode.scenes.filter((s) => s.choices?.length && s.id in state.picks)
+const endingMood: Record<EndingKey, Mood> = { perfect: 'happy', good: 'happy', mixed: 'surprised', bad: 'meh' }
+
+function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispatch<Action> }) {
+  const ep = currentEpisode(state)
+  const nextEp = episodes.find((e) => e.number === ep.number + 1)
+  const played = ep.scenes.filter((s) => s.choices?.length && s.id in state.picks)
   const greats = played.filter((s) => s.choices![state.picks[s.id]].verdict === 'great').length
   const total = played.length
-  const finalEnps = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : baselineEnps
-  const trend = [{ week: 'Before you', enps: baselineEnps }, ...state.surveys.map((r) => ({ week: r.week.split(',')[0], enps: r.enps }))]
-  const ending =
-    greats === total
-      ? { title: 'Clockwork', text: 'One month in, and the team runs like clockwork. Margo from product says she can feel the relief.', mood: 'happy' as Mood }
-      : greats >= total - 2
-        ? { title: 'Solid start', text: 'A few bumps, but the team is starting to trust you. Dana let you into the deploy channel.', mood: 'happy' as Mood }
-        : greats >= 2
-          ? { title: 'Learning on the job', text: "Some pieces fit, some really didn't. Just an N-dimensional puzzle, no biggie. Month two is a fresh start.", mood: 'surprised' as Mood }
-          : { title: 'The team made a new group chat', text: "You're not in it.", mood: 'meh' as Mood }
+  const finalEnps = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
+  const trend = [
+    { week: state.baseline.label, enps: state.baseline.enps },
+    ...state.surveys.map((r) => ({ week: r.week.split(',')[0], enps: r.enps })),
+  ]
+  const key: EndingKey = greats === total ? 'perfect' : greats >= total - 2 ? 'good' : greats >= 2 ? 'mixed' : 'bad'
+  const ending = { ...ep.endings[key], mood: endingMood[key] }
 
   return (
     <main className="debrief">
@@ -469,7 +523,7 @@ function Debrief({ state, onRestart }: { state: GameState; onRestart: () => void
       <section className="enps-trend" aria-label="Team eNPS by week">
         <div>
           <p className="enps-number">{signed(finalEnps)}</p>
-          <p className="enps-label">Team eNPS after one month</p>
+          <p className="enps-label">Team eNPS after episode {ep.number}</p>
         </div>
         <ol className="trend">
           {trend.map((t) => (
@@ -515,9 +569,16 @@ function Debrief({ state, onRestart }: { state: GameState; onRestart: () => void
         })}
       </ol>
 
-      <button className="btn btn-big" onClick={onRestart}>
-        Play again
-      </button>
+      <div className="debrief-actions">
+        {nextEp && (
+          <button className="btn btn-big" onClick={() => dispatch({ type: 'start', episode: nextEp.id })} autoFocus>
+            Play episode {nextEp.number}: {nextEp.title}
+          </button>
+        )}
+        <button className={nextEp ? 'btn btn-quiet' : 'btn btn-big'} onClick={() => dispatch({ type: 'restart' })}>
+          Back to episodes
+        </button>
+      </div>
       <Footer />
     </main>
   )

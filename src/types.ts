@@ -22,8 +22,18 @@ export interface Comment {
   text: string
 }
 
+/** Shows something only when earlier choices (flags) or scores allow it. A condition is a flag name or a score check like "bruno<7". */
+export interface Conditions {
+  /** All of these must be true. */
+  if?: string | string[]
+  /** At least one of these must be true. */
+  if_any?: string[]
+  /** Hidden if any of these is true. */
+  unless?: string | string[]
+}
+
 /** One step of a script: a message, a narration, an emoji reaction or a typing indicator. */
-export interface Beat {
+export interface Beat extends Conditions {
   from?: string
   text?: string
   mood?: Mood
@@ -33,8 +43,6 @@ export interface Beat {
   typing?: string
   /** Internal: where the survey card goes. */
   survey?: boolean
-  if?: string
-  unless?: string
 }
 
 export interface Choice {
@@ -50,7 +58,7 @@ export interface Choice {
   why: string
 }
 
-export interface Scene {
+export interface Scene extends Conditions {
   id: string
   time: string
   type: 'chat' | 'meeting' | 'survey'
@@ -68,14 +76,24 @@ export interface Channel {
   dm?: string
 }
 
+export type EndingKey = 'perfect' | 'good' | 'mixed' | 'bad'
+
 export interface Episode {
   id: string
+  number: number
   title: string
-  company: string
   blurb: string
+  scenes: Scene[]
+  endings: Record<EndingKey, { title: string; text: string }>
+  /** Team scores to start with when the previous episode wasn't played. */
+  start_scores?: Record<string, number>
+}
+
+/** Shared by every episode: the company, its people and its channels. */
+export interface World {
+  company: string
   cast: Record<string, Person>
   channels: Channel[]
-  scenes: Scene[]
   survey_fillers?: Record<'promoter' | 'passive' | 'detractor', string[]>
 }
 

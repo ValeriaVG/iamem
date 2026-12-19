@@ -1,0 +1,341 @@
+# I am EM, episode 2. See 01-first-month.yaml for how episode files work.
+# Flags and scores carry over from episode 1 if the player finished it (e.g. bruno_sidelined from the naming fight).
+
+id: month-two
+number: 2
+title: Month two
+blurb: >-
+  You survived month one. Now the conversations get harder: a brilliant engineer nobody wants to pair with,
+  a promotion ask, and a date you maybe shouldn't have promised.
+
+# If the player hasn't finished episode 1, the team starts here: an average first month.
+start_scores: { dana: 7, bruno: 7, sam: 8, jordan: 6, kai: 7 }
+
+endings:
+  perfect: { title: "Bus factor: five", text: "Bruno took a whole week off. Nothing broke. Jordan ran the incident review, and Margo believes your dates now." }
+  good: { title: Mostly under control, text: "Fewer fires than last month. A couple were yours, and you put them out yourself." }
+  mixed: { title: Month three can't be worse, text: "(It can.)" }
+  bad: { title: Bruno is the team now, text: "Everyone else is quietly updating their CVs." }
+
+scenes:
+  - id: export-ask
+    time: Week 5, Monday 10:02am
+    type: chat
+    channel: dm-margo
+    messages:
+      - { from: margo, text: "hiii 🙏 customers keep asking about the billing export" }
+      - { from: margo, text: "Rex wants to tell them Friday. Can we do Friday?? 🥺" }
+    choices:
+      - text: "Let me check with the team today and come back with a date I can stand behind. Is Friday a real deadline, or a wish?"
+        verdict: great
+        effects: { boss: 1, delivery: 1, trust: 1 }
+        flags: [export_checked]
+        comments:
+          - { by: kai, text: "EM asked us before committing to a date. Wild. Love it." }
+        reactions:
+          - { from: margo, text: "honestly? a wish 😅" }
+          - { from: margo, text: "ok, today works!" }
+          - { narrate: "By 4pm you have a real answer: CSV export by Friday, the fancy PDF the week after. Margo takes it." }
+        why: "You didn't say no and you didn't guess. You asked the people doing the work, and found out Friday was a wish."
+      - text: "Friday works! 🚀"
+        verdict: ouch
+        effects: { boss: 1 }
+        people: { jordan: -1, kai: -1 }
+        flags: [promised_export]
+        comments:
+          - { by: jordan, text: "Found out from Margo that we're shipping the export Friday. Cool." }
+        reactions:
+          - { from: margo, text: "AMAZING!! telling the customers now 🎉" }
+          - { react: "🎉", by: margo }
+        why: "Fast, confident and unchecked. You haven't asked a single engineer, and the date already belongs to two customers."
+      - text: "Probably Friday? Don't quote me."
+        verdict: oops
+        people: { jordan: -1, kai: -1 }
+        flags: [promised_export]
+        comments:
+          - { by: kai, text: "Apparently we're shipping the export Friday? Who decided that?" }
+        reactions:
+          - { from: margo, text: "noted!! (quoting you)" }
+        why: "\"Don't quote me\" has never once stopped anyone from quoting you."
+    lesson: "Don't promise a date on the team's behalf without asking the team. If Friday is a wish, say so - and come back with something you can stand behind."
+
+  - id: lol-no
+    time: Week 5, Wednesday 9:40am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "Sam opened PR #431: \"Add retry to the export job\". Bruno reviewed it in under a minute." }
+      - { from: bruno, text: "lol no" }
+      - { react: "😬", by: kai }
+
+  - id: sam-pairing
+    time: Week 5, Wednesday 10:15am
+    type: chat
+    channel: dm-sam
+    messages:
+      - { from: sam, text: "hey. can I not pair with Bruno for a while?" }
+      - { from: sam, text: "it's fine. it's just. yeah" }
+    choices:
+      - text: "Thanks for telling me, I know that wasn't easy. Yes, pair with Dana this sprint. And I'll talk to Bruno about how we do reviews here."
+        verdict: great
+        people: { sam: 2 }
+        flags: [sam_protected]
+        comments:
+          - { by: sam, text: "Raised something awkward and it was actually handled. Didn't expect that." }
+        reactions:
+          - { from: sam, text: "thank you 🙏" }
+          - { from: sam, text: "honestly I don't even mind the feedback. I just can't learn anything from 'lol no'" }
+        why: "You took Sam seriously, fixed the pairing right away, and didn't stop there: the real problem is the reviews."
+      - text: "Bruno's just fast. Maybe try to keep up? Honestly, we could all be a bit more like Bruno."
+        verdict: ouch
+        effects: { trust: -1 }
+        people: { sam: -3 }
+        flags: [more_like_bruno]
+        comments:
+          - { by: sam, text: "Was told to 'keep up with Bruno'. Cool." }
+        reactions:
+          - { from: sam, text: "ok" }
+          - { narrate: "Sam's status changes to 🎧 and stays that way for a week." }
+        why: "Doing nothing about Bruno and putting the pressure on everyone else to be like Bruno. The classic."
+      - text: "Sure, no problem! I'll move you."
+        verdict: meh
+        people: { sam: 1 }
+        reactions:
+          - { from: sam, text: "thanks" }
+        why: "Kind, but you moved Sam instead of fixing what hurt Sam. Someone else gets 'lol no' next week."
+    lesson: "When someone tells you a teammate is hard to work with, thank them and protect them right away. Then deal with the actual problem, not just the seating plan."
+
+  - id: bruno-1on1
+    time: Week 5, Wednesday 2:00pm
+    type: meeting
+    title: 1:1 with Bruno
+    attendees: [bruno]
+    messages:
+      - { from: bruno, text: "You wanted to chat? I've got a deploy in 20.", mood: neutral }
+    choices:
+      - text: "You're brilliant, and Margo and I both really appreciate that things get done. But look where this goes: you'll be pulled into every single thing, no vacation, no day off, because nobody else knows how. And the only person who could teach them is too busy. Let's start with reviews: if something's wrong, say what and why."
+        verdict: great
+        effects: { trust: 1 }
+        flags: [framed_bruno]
+        reactions:
+          - { from: bruno, text: "...huh.", mood: surprised, unless: [bruno_sidelined, "bruno<7"] }
+          - { from: bruno, text: "I never thought about it this way.", mood: neutral, unless: [bruno_sidelined, "bruno<7"] }
+          - { from: bruno, text: "I'd kill for a week off tbh.", mood: happy, unless: [bruno_sidelined, "bruno<7"] }
+          - { from: bruno, text: "Teach them? I didn't hire these idiots. They're unteachable.", mood: angry, if_any: [bruno_sidelined, "bruno<7"] }
+        why: "You recognised the brilliance honestly, then showed Bruno that being the only one who can do things is a trap. For Bruno, too."
+      - text: "Great work this week, Bruno! Keep it up 🚀"
+        verdict: ouch
+        effects: { trust: -1 }
+        people: { bruno: 1 }
+        flags: [ignored_bruno]
+        comments:
+          - { by: kai, text: "Apparently 'lol no' counts as a code review now." }
+        reactions:
+          - { from: bruno, text: "Thanks. Gotta run.", mood: happy }
+        why: "Doing nothing is a decision too. Everyone else just learned what's acceptable here."
+      - text: "Your comments are rude and people are complaining. It needs to stop."
+        verdict: ouch
+        people: { bruno: -3 }
+        flags: [bruno_defensive]
+        comments:
+          - { by: bruno, text: "Apparently I'm the problem now. Noted." }
+        reactions:
+          - { from: bruno, text: "Who complained?", mood: angry }
+          - { narrate: "Bruno spends the afternoon trying to work out who complained." }
+        why: "True, but it gives Bruno no reason to change. And \"lol no\" isn't just rude - there's no way to learn from it. That's the part worth fixing."
+    lesson: "Recognise the brilliance - honestly. Then show them where it leads: being the only one who can do things means no vacation, no day off, ever. And \"lol no\" isn't only the tone - there's no way to learn from it."
+
+  - id: bruno-show-me
+    if: framed_bruno
+    if_any: [bruno_sidelined, "bruno<7"]
+    time: Week 5, Wednesday 2:12pm
+    type: meeting
+    title: 1:1 with Bruno, still going
+    attendees: [bruno]
+    messages:
+      - { from: bruno, text: "Seriously. I've explained the export job three times.", mood: angry }
+    choices:
+      - text: "Okay. Show me. Next time you review one of Sam's PRs, explain what's wrong and why, and I'll sit in. Then I can give you both feedback, and I'll understand what's really going on."
+        verdict: great
+        people: { bruno: 1 }
+        flags: [bruno_show_me]
+        reactions:
+          - { from: bruno, text: "...fine. But you'll see.", mood: meh }
+        why: "You didn't argue and you didn't agree. You asked to see it, which is the only way to find out who actually needs the feedback."
+      - text: "You're right, they're slow. I'll see about hiring better people."
+        verdict: ouch
+        effects: { trust: -3 }
+        flags: [bruno_unchanged]
+        comments:
+          - { by: dana, text: "Heard we're 'unteachable'. Great to know where we stand." }
+        reactions:
+          - { from: bruno, text: "Finally someone gets it.", mood: happy }
+        why: "You just agreed with the worst thing anyone has said about your team. It will get back to them."
+      - text: "Let's not use words like that about the team."
+        verdict: meh
+        flags: [bruno_unchanged]
+        reactions:
+          - { from: bruno, text: "Whatever.", mood: meh }
+        why: "Fair, but you argued about a word and left the actual claim standing."
+    lesson: "If they say people are unteachable, ask them to show you. One more try with you watching, so you can give feedback and understand the situation better."
+
+  - id: export-thursday
+    if: promised_export
+    time: Week 5, Thursday 3:00pm
+    type: chat
+    channel: dm-margo
+    messages:
+      - { narrate: "At standup this morning, you finally asked about the export. Monday at the earliest, if nothing else breaks." }
+      - { from: margo, text: "hiii so excited for tomorrow!! 🎉" }
+      - { from: margo, text: "I told Fresh Bites and Crunch Co it's coming Friday 🙏" }
+    choices:
+      - text: "I see now that it was a mistake on my part to promise that without more information. We will most likely miss this deadline. Could you tell me what parts are the most important to the customers, so I can see if it's possible to prioritise them first and minimise the damage?"
+        verdict: great
+        effects: { delivery: 1 }
+        comments:
+          - { by: dana, text: "EM owned the export date mess instead of blaming us. Respect." }
+        reactions:
+          - { from: margo, text: "oh no. ok" }
+          - { from: margo, text: "thank you for telling me today and not on friday 😮‍💨" }
+          - { from: margo, text: "they mostly need the CSV. the PDF can wait" }
+          - { narrate: "The CSV ships Friday at 4pm. The PDF ships the week after. Nobody gets fired." }
+        why: "Plain, early and without excuses. Then straight to limiting the damage together."
+      - text: "I never said I promised. I said Friday-ish."
+        verdict: ouch
+        effects: { boss: -2 }
+        flags: [gaslit_margo]
+        reactions:
+          - { from: margo, text: "you literally said Friday" }
+          - { from: margo, text: "I can scroll up" }
+        why: "Margo can scroll up. Everyone can always scroll up."
+      - text: "The team promised they'd do it! I'll make sure there are consequences!"
+        verdict: ouch
+        effects: { trust: -3, boss: -1 }
+        comments:
+          - { by: jordan, text: "We never promised Friday. Nobody even asked us." }
+        reactions:
+          - { from: margo, text: "oh! ok, I'll tell Dana the customers are upset then" }
+          - { narrate: "Margo does tell Dana. Dana remembers that nobody asked." }
+        why: "Nobody on the team promised anything. You did. Now the team knows you'll hand them the blame."
+    lesson: "State it plainly: it was my mistake to promise without more information. Then ask what matters most to the customers, so you can prioritise that and minimise the damage."
+
+  - id: export-thursday-good
+    unless: promised_export
+    time: Week 5, Thursday 3:00pm
+    type: chat
+    channel: dm-margo
+    messages:
+      - { from: margo, text: "customers were SO happy to get a real date 🙏" }
+      - { from: margo, text: "first time in forever we're shipping what we said lol" }
+
+  - id: pulse-week-6
+    time: Week 6, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Two weeks of vibes, anonymised for your protection." }
+
+  - id: promotion-ask
+    time: Week 7, Tuesday 11:00am
+    type: meeting
+    title: 1:1 with Jordan
+    attendees: [jordan]
+    messages:
+      - { narrate: "Jordan is solid. But Jordan waits to be handed tasks instead of spotting problems, and nobody goes to Jordan for advice yet." }
+      - { from: jordan, text: "Can I ask something kind of awkward?", mood: neutral }
+      - { from: jordan, text: "When am I getting promoted to senior? It's been 18 months.", mood: meh }
+    choices:
+      - text: "It's really great that you want to take that step. Here's what I need to see to be able to advocate for you: spotting problems before someone hands them to you, and becoming someone people come to for advice. Let's find you a chance to do both."
+        verdict: great
+        people: { jordan: 2 }
+        flags: [jordan_path]
+        comments:
+          - { by: jordan, text: "Finally know what 'senior' means here. And I have a plan." }
+        reactions:
+          - { from: jordan, text: "...okay. That's actually really clear.", mood: surprised }
+          - { from: jordan, text: "Nobody's ever told me what senior means here.", mood: happy }
+        why: "You welcomed the ambition, made the gap concrete and put yourself on Jordan's side. Not a no, not a vague yes."
+      - text: "Oh yes, absolutely! I'll talk to management right away!"
+        verdict: ouch
+        people: { jordan: 2 }
+        flags: [pleased_jordan]
+        reactions:
+          - { from: jordan, text: "!!! thank you!!", mood: happy }
+        why: "Feels kind. But you promised something you can't deliver, and Jordan still doesn't know what to work on."
+      - text: "You'll get promoted when I say so. Don't bring it up again."
+        verdict: ouch
+        people: { jordan: -4 }
+        comments:
+          - { by: jordan, text: "Asked about growth. Was told to stop asking." }
+        reactions:
+          - { from: jordan, text: "Got it.", mood: angry }
+        why: "Now Jordan won't bring it up again. With you, anyway. Recruiters are a different story."
+    lesson: "Welcome the ambition, then be specific: here's what I need to see to be able to advocate for you. Not a vague yes, and not a no."
+
+  - id: jordan-leads
+    if: jordan_path
+    time: Week 8, Monday 9:30am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "You asked Jordan to run the incident review for the export bug." }
+      - { from: jordan, text: "Incident review notes are up! 3 action items, owners assigned 📝" }
+      - { from: dana, text: "nice, these are actually good" }
+      - { react: "🙌", by: sam }
+
+  - id: jordan-so
+    if: pleased_jordan
+    time: Week 8, Monday 9:30am
+    type: chat
+    channel: dm-jordan
+    messages:
+      - { from: jordan, text: "hey! so? did you talk to them? 👀" }
+    choices:
+      - text: "I owe you a better answer than the one I gave you. I shouldn't have promised that. Here's what I actually need to see to advocate for you: spotting problems before they're handed to you, and being someone people come to for advice. Want to run the incident review for the export bug?"
+        verdict: great
+        people: { jordan: -1 }
+        flags: [jordan_path]
+        reactions:
+          - { from: jordan, text: "oh." }
+          - { from: jordan, text: "ok. honestly that's more useful than a yes. I'll take the incident review" }
+        why: "Late, but honest. Owning the empty promise now beats making a second one."
+      - text: "Not yet, these things take time! Soon!"
+        verdict: ouch
+        people: { jordan: -3 }
+        comments:
+          - { by: jordan, text: "Still waiting on that promotion chat. 'Soon.'" }
+        reactions:
+          - { from: jordan, text: "ok 👍" }
+        why: "A second empty promise. Jordan has stopped believing the first one."
+    lesson: "If you made a promise you can't keep, own it as soon as you can. Then give them the real path."
+
+  - id: bruno-reviews
+    if: framed_bruno
+    unless: bruno_unchanged
+    time: Week 8, Monday 11:00am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "PR #447 by Sam. Reviewed by Bruno.", unless: bruno_show_me }
+      - { narrate: "PR #447 by Sam. Reviewed by Bruno, with you sitting in like you said. It turns out Sam learns fast when someone explains things.", if: bruno_show_me }
+      - { from: bruno, text: "This retry will hammer the API if the export fails twice. Wrap it in backoff, we already have a helper: retryWithBackoff()" }
+      - { from: sam, text: "oh that's neat. thanks!" }
+      - { react: "🙏", by: sam }
+      - { narrate: "Bruno and Sam pair on Thursday. Nobody asks to switch." }
+
+  - id: bruno-same
+    if_any: [ignored_bruno, bruno_defensive, bruno_unchanged]
+    time: Week 8, Monday 11:00am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "PR #447 by Sam. Reviewed by Bruno." }
+      - { from: bruno, text: "lol no" }
+      - { narrate: "PR #447 sits there for three days. Then Sam closes it." }
+
+  - id: pulse-week-8
+    time: Week 8, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Two months in! Your pulse, hot off the press." }
