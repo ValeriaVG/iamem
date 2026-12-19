@@ -370,13 +370,15 @@ function Meeting({ state }: { state: GameState }) {
   const lines = m.lines
   const last = lines[lines.length - 1]
   const log = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLElement>(null)
   // Keep the latest line in view, also when the choices appear and squeeze the transcript.
+  // On desktop the transcript scrolls; on phones the whole meeting does.
   useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight
+    for (const el of [log.current, box.current]) if (el) el.scrollTop = el.scrollHeight
   }, [lines.length, state.phase])
 
   return (
-    <section className={`meeting${state.phase === 'choose' ? ' choosing' : ''}`} aria-label={s.title}>
+    <section ref={box} className={`meeting${state.phase === 'choose' ? ' choosing' : ''}`} aria-label={s.title}>
       <header className="chat-header">
         <span className="live-dot" aria-hidden="true" />
         <h2>{s.title}</h2>

@@ -1034,7 +1034,7 @@ button {
 @media (max-width: 720px) {
   .app {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas: 'top' 'side' 'main';
   }
 
@@ -1096,6 +1096,31 @@ button {
 
   .transcript {
     min-height: 5.5rem;
+  }
+
+  /* Phones are short: the meeting scrolls as one piece, and the choices never take more than about half the screen. */
+  .main {
+    overflow: hidden;
+  }
+
+  .meeting {
+    overflow-y: auto;
+  }
+
+  .meeting .transcript {
+    flex: none;
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .composer {
+    flex: none;
+    max-height: 55dvh;
+    overflow-y: auto;
+  }
+
+  .meeting.choosing .bubble {
+    display: none;
   }
 
   /* While you pick an answer, the conversation matters more than the faces. */
