@@ -57,3 +57,9 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 **Lesson:** Be truthful without spreading an undecided rumour, then turn the conversation to what Dana actually needs.
 
 **Game idea:** this answer only stays fully honest if you told Morgan you'd prefer not to know. The two scenes connect.
+
+### 12. The fix
+
+**To Jordan (user):** "I understand it was an honest mistake, but it's a serious security incident, and it's best that we follow the process and go through a transparent post-mortem. That builds trust and lets us all learn from the mistake."
+
+**Lesson:** Kind about the person, firm about the process. Hiding an incident breaks trust; a transparent post-mortem builds it.
