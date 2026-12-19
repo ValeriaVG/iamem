@@ -56,8 +56,8 @@ function Title({ onStart }: { onStart: () => void }) {
       <div className="promise">
         <p className="promise-head">Made-up startup. Real answers.</p>
         <p>
-          Every choice is judged by what actually works with real teams, according to an engineering leader who's been
-          at this for well over a decade.
+          Every choice is judged by what actually works with real teams, according to an engineer turned tech lead
+          turned engineering manager.
         </p>
       </div>
       <button className="btn btn-big" onClick={onStart} autoFocus>
