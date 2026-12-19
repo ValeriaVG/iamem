@@ -2,11 +2,21 @@
 
 A cute, slightly chaotic simulator for aspiring engineering managers.
 
-**[Play it at iamem.dev](https://iamem.dev/)**
+**[Play it at iamem.dev](https://iamem.dev/)** - free, in the browser, on desktop or phone.
+
+![A 1:1 with Bruno, a brilliant engineer with headphones, and three ways to answer him](docs/screenshots/meeting.png)
 
 You've just joined Snackbox, a snack subscription startup, as its new engineering manager. Messages pile up in a Slack-style app, 1:1s start without warning, the CEO posts at 9pm, and every other Friday your team's pulse survey arrives with an eNPS score and anonymous comments.
 
 The situations are made up. The answers are not: what works and what doesn't comes from a real engineering manager's experience with real teams.
+
+## Episodes
+
+1. **Your first month.** A PM who wants a date, a senior who isn't sure what a manager is for, and a CEO who thinks the app is slow.
+2. **Month two.** A brilliant engineer nobody wants to pair with, a promotion ask, and a date you maybe shouldn't have promised.
+3. **Month three.** A new junior deletes production on day three, your boss tells you a secret you didn't ask for, and the cloud bill grows $38,000 overnight.
+
+Your choices carry over: whoever you sidelined in month one remembers it in month two.
 
 ## How it plays
 
@@ -14,6 +24,12 @@ The situations are made up. The answers are not: what works and what doesn't com
 - **Your team keeps score.** Each engineer has a hidden 0-10 "would you recommend this team?" score. Every two weeks you get the eNPS (% promoters minus % detractors), plus anonymous comments about what you did since the last one.
 - **Consequences come back later.** Promise a date on day one, and your VP will bring it up in week four.
 - **Debrief.** At the end you see your eNPS trend, how you handled each situation, and what actually works.
+
+| Every two weeks, the pulse survey | At the end, the debrief |
+| --- | --- |
+| ![Pulse survey with an eNPS of +80 and anonymous comments like "EM asked us before committing to a date. Wild. Love it."](docs/screenshots/survey.png) | ![Debrief titled "Bus factor: five" with the team's eNPS going from -20 to +100](docs/screenshots/debrief.png) |
+
+<p align="center"><img src="docs/screenshots/mobile.png" width="280" alt="The game on a phone: Margo asks when the billing revamp ships, and is relieved you asked what done looks like"></p>
 
 ## Run it locally
 
