@@ -33,6 +33,11 @@ export default function App() {
     save(state)
   }, [state])
 
+  // The title and debrief are long pages: open each one at the top, not wherever the last screen was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [state.screen])
+
   // Messages arrive one at a time, like someone is typing.
   useEffect(() => {
     if (state.phase !== 'reveal' && state.phase !== 'react') return
@@ -219,7 +224,8 @@ function ChannelLink({
 
 function Chat({ state, channelId }: { state: GameState; channelId: string }) {
   const items = state.channels[channelId]
-  const end = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const shown = useRef(channelId)
   const c = world.channels.find((x) => x.id === channelId)!
   const dm = c.dm ? person(c.dm) : null
   const upcoming = state.target === channelId ? state.queue[0] : undefined
@@ -227,9 +233,15 @@ function Chat({ state, channelId }: { state: GameState; channelId: string }) {
     (state.target === channelId && state.typing) ||
     (upcoming?.from && upcoming.from !== 'you' && upcoming.text && (state.phase === 'reveal' || state.phase === 'react') ? upcoming.from : null)
 
+  // Keep the newest message in view. Scroll only the message list: scrollIntoView would drag the page along on phones.
+  // Opening another channel jumps straight to its bottom; new messages in the same one glide in.
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'end' })
-  }, [items.length, typer, state.phase])
+    const el = list.current
+    if (!el) return
+    const switched = shown.current !== channelId
+    shown.current = channelId
+    el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion || switched ? 'auto' : 'smooth' })
+  }, [channelId, items.length, typer, state.phase])
 
   return (
     <section className="chat" aria-label={dm ? `Messages with ${dm.name}` : `#${c.name}`}>
@@ -244,7 +256,7 @@ function Chat({ state, channelId }: { state: GameState; channelId: string }) {
           <h2># {c.name}</h2>
         )}
       </header>
-      <div className="messages" role="log" aria-live="polite">
+      <div className="messages" ref={list} role="log" aria-live="polite">
         {items.length === 0 && <p className="empty">Nothing here yet. It's quiet. Too quiet.</p>}
         {items.map((it, i) => (
           <ChatItem key={i} item={it} prev={items[i - 1]} />
