@@ -47,3 +47,9 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 **To Morgan (user):** "I'd prefer not to know unless a decision is made."
 
 **Semi-wrong option (user):** Asking Morgan where the information came from and telling Morgan not to talk about it unless it's confirmed. Reasonable instinct, but it's your boss, so it lands as telling your boss what to do.
+
+**To Dana (user):** "I'm not aware of a decision to lay anyone off. I'm sorry to hear that you're considering other options. Could you tell me more about what we would need to ensure to keep you here?"
+
+**Lesson:** Be truthful without spreading an undecided rumour, then turn the conversation to what Dana actually needs.
+
+**Game idea:** this answer only stays fully honest if you told Morgan you'd prefer not to know. The two scenes connect.
