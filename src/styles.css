@@ -377,6 +377,18 @@ button {
   min-height: 0;
 }
 
+.meeting {
+  overflow-y: auto;
+}
+
+.meeting .stage {
+  flex-shrink: 0;
+}
+
+.meeting .transcript {
+  min-height: 6rem;
+}
+
 .chat-header {
   display: flex;
   align-items: center;
@@ -649,6 +661,21 @@ button {
 
 .tile.speaking {
   box-shadow: 0 0 0 5px var(--sunny);
+}
+
+/* Group meetings: smaller tiles, so everyone fits on one row above the transcript. */
+.stage.crowded {
+  gap: 1rem;
+}
+
+.stage.crowded .tile {
+  width: 150px;
+  padding: 0.75rem 1rem 0.5rem;
+}
+
+.stage.crowded .tile svg {
+  width: 100px;
+  height: 100px;
 }
 
 .tile.speaking .blob {
@@ -1096,6 +1123,26 @@ button {
   .tile svg {
     width: 84px;
     height: 84px;
+  }
+
+  .stage.crowded {
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+  }
+
+  .stage.crowded .tile {
+    width: 66px;
+    padding: 0.35rem 0.2rem 0.25rem;
+    border-radius: 1rem;
+  }
+
+  .stage.crowded .tile svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .stage.crowded figcaption {
+    font-size: 0.75rem;
   }
 
   .transcript {

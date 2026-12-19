@@ -374,7 +374,7 @@ function Meeting({ state }: { state: GameState }) {
         <span className="live-dot" aria-hidden="true" />
         <h2>{s.title}</h2>
       </header>
-      <div className="stage">
+      <div className={`stage${(s.attendees ?? []).length >= 3 ? ' crowded' : ''}`}>
         {[...(s.attendees ?? []), 'you'].map((id) => {
           const p = person(id)
           const speaking = last && !last.narrate && last.from === id

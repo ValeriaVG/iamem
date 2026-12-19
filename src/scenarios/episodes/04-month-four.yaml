@@ -1,0 +1,407 @@
+# I am EM, episode 4. See 01-first-month.yaml for how episode files work.
+# A second team. Snackbox raised money, so no layoffs: there's a new team, Snackbox for Offices, and its EM, Gus (world.yaml, joins: 4).
+# Flags from episode 3 used here: knows_secret, prefer_not_to_know.
+
+id: month-four
+number: 4
+title: Month four
+blurb: >-
+  No layoffs after all: Snackbox raised money and started a second team. Its new EM is very confident,
+  the CEO wants an AI leaderboard, and somebody promised invoices to a customer. Possibly you.
+
+# If the player hasn't finished episode 3, the team starts here.
+start_scores: { dana: 6, bruno: 7, sam: 9, jordan: 8, kai: 9, otto: 9 }
+
+endings:
+  perfect: { title: "Two teams, zero monoliths", text: "Gus asks you before talking about checkout now. Bruno's reviews come with a why. Invoicing has an owner, and it isn't three people pointing at each other." }
+  good: { title: "Peer pressure, handled", text: "Having a peer turned out to be harder than having a boss. You mostly kept your team out of it." }
+  mixed: { title: "Who's on the leaderboard now?", text: "Some of it was Gus. Some of it was you." }
+  bad: { title: "Raised money, lost the plot", text: "Rex is reading a book about monoliths. Your team is reading job ads." }
+
+scenes:
+  - id: funding
+    time: Week 13, Monday 9:30am
+    type: chat
+    channel: general
+    messages:
+      - { from: rex, text: "BIG NEWS. We raised our Series A 🎉🎉🎉" }
+      - { from: rex, text: "Next up: Snackbox for Offices. Snack boxes for whole companies. New team, starting today." }
+      - { narrate: "So that's what \"nothing's decided\" meant. Nobody is getting laid off. You can breathe out now.", if: knows_secret }
+      - { narrate: "Whatever was or wasn't decided, it's decided now.", if: prefer_not_to_know }
+      - { from: morgan, text: "Please welcome Gus, the EM of the new Offices team 👋" }
+      - { from: gus, text: "Hey all! Super excited. Big believer in moving fast 🚀" }
+      - { react: "🎉", by: margo }
+      - { react: "👋", by: otto, unless: otto_left }
+      - { from: jordan, text: "so... no layoffs then? asking for the whole team", if: leaked_layoffs }
+      - { from: kai, text: "another EM. there are two of you now" }
+
+  - id: invoices-ask
+    time: Week 13, Wednesday 11:00am
+    type: meeting
+    title: Leadership sync
+    attendees: [rex, morgan, gus, margo]
+    messages:
+      - { from: rex, text: "One more thing. Our first big Offices customer wants monthly invoices. Their finance team won't pay by card.", mood: neutral }
+      - { from: rex, text: "Can someone look into that?", mood: happy }
+      - { narrate: "Gus looks at the laptop. Margo looks at you. Morgan looks at the clock." }
+    choices:
+      - text: "Happy to help. My team is full with checkout and Snack Swap, so if it's us, something has to move. Morgan, can we decide that this week?"
+        verdict: great
+        effects: { boss: 1 }
+        flags: [invoices_decided]
+        comments:
+          - { by: kai, text: "Heard invoicing came up and our EM didn't just sign us up for it. Appreciated." }
+        reactions:
+          - { from: morgan, text: "Fair. I'll decide by Friday.", mood: neutral }
+          - { from: margo, text: "thank you, Snack Swap lives 🙏", mood: happy }
+        why: "It's less fun than a \"sure\", and Margo's roadmap is up for debate for a few days. But now someone actually decides, before it lands in anyone's update."
+      - text: "Sure, we can look into it! Sounds like a really interesting one, and I'm sure we can figure something out between us."
+        verdict: oops
+        flags: [look_into_it]
+        reactions:
+          - { from: rex, text: "Great 👍", mood: happy }
+          - { narrate: "Everyone in the room writes down something different. Gus writes down nothing." }
+        why: "It sounds harmless. But to Rex, \"we can look into it\" means \"we're doing it\", and nobody has agreed who, or what it would push back."
+      - text: "Easy! My team can have it done in two weeks 💪"
+        verdict: ouch
+        effects: { boss: 1 }
+        people: { kai: -1, sam: -1, jordan: -1 }
+        flags: [yes_invoices]
+        comments:
+          - { by: sam, text: "We're doing invoicing now? On top of checkout AND Snack Swap? Since when?" }
+        reactions:
+          - { from: rex, text: "LOVE IT", mood: happy }
+          - { from: margo, text: "...and Snack Swap?", mood: surprised }
+        why: "Saying yes to everything feels great in the meeting. Then your team does three projects at once, and you find out what burnout looks like."
+    lesson: "\"Sure, we can look into it\" is a commitment, whatever you meant by it. Say what it would cost and get someone to decide, before it ends up in the CEO's update."
+
+  - id: invoices-owner
+    time: Week 13, Friday 4:10pm
+    type: chat
+    channel: dm-morgan
+    if: invoices_decided
+    messages:
+      - { from: morgan, text: "Decided: Gus's team owns invoicing. Your team helps with the checkout side. Snack Swap stays." }
+      - { from: morgan, text: "Thanks for making me decide. Annoying, but right." }
+
+  - id: monolith
+    time: Week 14, Wednesday 11:00am
+    type: meeting
+    title: Leadership sync
+    attendees: [rex, morgan, gus]
+    messages:
+      - { from: rex, text: "Why are the new checkout features taking so long?", mood: meh }
+      - { from: gus, text: "Honestly? It's the monolith.", mood: neutral }
+      - { from: gus, text: "We'd move it to microservices with an event bus. My old team did that in two weeks.", mood: happy }
+      - { narrate: "Checkout isn't a monolith. It's waiting on the payment provider's review. And nobody has ever done that migration in two weeks. Rex is nodding. Morgan looks at you." }
+    choices:
+      - text: "Let me take that one, checkout's my team's. The holdup is the payment provider's review, not the code. Gus, happy to walk you through it after."
+        verdict: great
+        effects: { boss: 1 }
+        flags: [gus_walkthrough, claimed_checkout]
+        reactions:
+          - { from: rex, text: "Oh. So it's the provider. Can we chase them?", mood: neutral }
+          - { from: gus, text: "Oh! Yeah, would love that walkthrough.", mood: surprised }
+          - { from: morgan, text: "Good. Next item.", mood: happy }
+        why: "Claiming your area out loud can sound territorial, and Gus will notice. Saying it once and then sticking to the facts keeps it about checkout, and the walkthrough gives Gus a way to save face."
+      - text: "Good question, and there's a lot of context there, so I don't want to take up everyone's time with it now. Let's take that offline and I'll make sure we close the loop."
+        verdict: meh
+        flags: [took_offline]
+        reactions:
+          - { from: rex, text: "Sure. Monolith thing sounds right though.", mood: neutral }
+          - { from: gus, text: "Happy to share how we did it at my old place 🚀", mood: happy }
+        why: "It keeps the meeting calm, and nobody gets embarrassed. But 'offline' is where Rex's questions go to die - Rex leaves believing Gus."
+      - text: "Monolith?! Your head is a monolith!"
+        verdict: ouch
+        effects: { boss: -2 }
+        flags: [snapped_gus]
+        reactions:
+          - { from: gus, text: "...wow. Ok.", mood: angry }
+          - { narrate: "There's a long pause. Morgan writes something down. It isn't about checkout." }
+        why: "You were right about checkout. Nobody will remember that part."
+      - text: "(Say nothing.)"
+        verdict: oops
+        post: false
+        flags: [said_nothing]
+        reactions:
+          - { from: rex, text: "Makes sense. Let's look into the monolith.", mood: happy }
+          - { narrate: "Morgan looks at you a bit longer, and moves on." }
+        why: "Staying quiet feels safe. But now the CEO believes your checkout needs a rewrite, and the only person who could have said otherwise didn't."
+    lesson: "Correct the facts, not the person - and say once, politely, whose area it is. Snap and Morgan remembers you, not the monolith. Say nothing and the rewrite that doesn't exist becomes real."
+
+  - id: gus-walkthrough
+    time: Week 14, Wednesday 2:30pm
+    type: chat
+    channel: dm-gus
+    if: gus_walkthrough
+    messages:
+      - { from: gus, text: "hey, before the walkthrough: I looked at the repo" }
+      - { from: gus, text: "it's very much not a monolith 😅 my bad" }
+      - { from: gus, text: "next time I'll ask you before I say stuff about your team's things", if: claimed_checkout }
+
+  - id: monolith-project
+    time: Week 14, Thursday 10:00am
+    type: chat
+    channel: dm-morgan
+    if_any: [said_nothing, took_offline]
+    effects: { boss: -1, delivery: -1 }
+    messages:
+      - { from: morgan, text: "Rex wants me to look into \"the checkout monolith\"." }
+      - { from: morgan, text: "Is there a monolith?" }
+      - { narrate: "There is not. It has a project page now, though. And a channel.", if: said_nothing }
+      - { narrate: "There is not. You were going to close the loop this afternoon. Rex opened a project page this morning.", if: took_offline }
+
+  - id: snapped-fallout
+    time: Week 14, Thursday 10:00am
+    type: chat
+    channel: dm-morgan
+    if: snapped_gus
+    messages:
+      - { from: morgan, text: "About yesterday's sync." }
+      - { from: morgan, text: "Gus was wrong about checkout. You were also... a lot." }
+      - { narrate: "Your next 1:1 with Morgan has a new agenda item." }
+
+  - id: pulse-week-14
+    time: Week 14, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! New team, new EM, same snacks. Anonymous, as always." }
+
+  - id: leaderboard
+    time: Week 15, Monday 9:15am
+    type: chat
+    channel: general
+    messages:
+      - { from: gus, text: "Offices team shipped 14,000 lines of AI-generated code this week 🚀🤖" }
+      - { narrate: "Attached: a leaderboard of AI usage per engineer, for both teams. Bruno is top of your team's column." }
+      - { from: rex, text: "love this energy 🔥 can your team get on this too? @you" }
+      - { react: "🚀", by: gus }
+    choices:
+      - text: "Wow, 14k lines?! Impressive! What's your secret for reviewing it so far?!"
+        verdict: great
+        flags: [asked_review]
+        comments:
+          - { by: kai, text: "EM asked who's reviewing 14k lines. In #general. With a smiley. Legend." }
+        reactions:
+          - { from: gus, text: "...reviewing" }
+          - { from: rex, text: "good question actually. Gus?" }
+          - { narrate: "Gus's team has a meeting about code review that afternoon. It runs over." }
+        why: "Gus will probably hear the dig, and it's a public one. But it's friendly, it asks the one question that matters, and now Rex is asking it too."
+      - text: "Challenge accepted 💪 My team will ship 15k by Friday. Gus, hope you're ready 😎"
+        verdict: ouch
+        effects: { boss: 1 }
+        people: { kai: -1, sam: -1, dana: -1 }
+        flags: [leaderboard_race]
+        comments:
+          - { by: sam, text: "Apparently we're competing on lines of code now. With AI. Ok." }
+        reactions:
+          - { from: rex, text: "THAT'S what I'm talking about 🔥" }
+          - { from: gus, text: "you're on 😎" }
+        why: "Rex loves it, and for a week you look like a team player. But now two teams are racing to produce the most code nobody has read."
+      - text: "lol no"
+        verdict: oops
+        effects: { boss: -2 }
+        reactions:
+          - { from: rex, text: "?" }
+          - { narrate: "\"lol no\", in #general, under the CEO's message. It has three 👀 reactions. None of them are from Rex." }
+        why: "You may be right, but now it's you against Rex in front of the whole company. That's a conversation for a DM."
+    lesson: "Don't argue with the CEO in #general - that's messy. Ask the question that matters (who's reviewing all of this?) and let it do the work."
+
+  - id: bruno-pr
+    time: Week 15, Wednesday 3:40pm
+    type: chat
+    channel: dm-bruno
+    messages:
+      - { from: bruno, text: "PR's up 😎 +3,214 lines. AI did most of it. top of the leaderboard btw", unless: leaderboard_race }
+      - { from: bruno, text: "PR's up 😎 +15,880 lines. we're beating Gus's team. you said 15k", if: leaderboard_race }
+      - { from: bruno, text: "can you approve? nobody else wants to review it" }
+    choices:
+      - text: "Big one! How confident are you in it? Are you ready to be on call after merging it?"
+        verdict: great
+        people: { bruno: 1 }
+        flags: [bruno_oncall]
+        reactions:
+          - { from: bruno, text: "on call. like at 3am" }
+          - { from: bruno, text: "...ok I haven't read the middle part" }
+          - { from: bruno, text: "I'll split it up" }
+        why: "Bruno loses the top spot on the leaderboard for a while. But nobody had to ban anything: one question about 3am was enough."
+      - text: "Approved! Love the initiative, this is exactly what Rex asked for. AI is the future, and we're not going to be the team that gets left behind 🚀"
+        verdict: ouch
+        effects: { delivery: -1 }
+        flags: [merged_big_pr]
+        comments:
+          - { by: kai, text: "Someone approved a huge AI PR without reading it. Including the EM." }
+        reactions:
+          - { from: bruno, text: "🚀🚀🚀" }
+        why: "Bruno is thrilled and the leaderboard looks great. But nobody read it, including you, and whatever is in the middle of it is in production now."
+      - text: "No AI code on my team. Close it."
+        verdict: oops
+        people: { bruno: -2 }
+        comments:
+          - { by: bruno, text: "Rex wants AI. Our EM banned AI. Make it make sense." }
+        reactions:
+          - { from: bruno, text: "...but Rex literally asked for this" }
+        why: "The PR was the problem, not the AI. Now Bruno is stuck between the CEO and you, and will just stop telling you how the work gets done."
+    lesson: "Whoever opens the PR is on call for it, whoever (or whatever) wrote it. Ask how confident they are before anyone presses merge."
+
+  - id: bruno-ai
+    time: Week 15, Thursday 8:40am
+    type: chat
+    channel: dm-bruno
+    if: bruno_oncall
+    messages:
+      - { from: bruno, text: "split it into 6 PRs. I'm now 4th on the leaderboard 🙃", unless: leaderboard_race }
+      - { from: bruno, text: "split it into 20 PRs. Gus's team is winning now 🙃", if: leaderboard_race }
+      - { from: bruno, text: "so how am I supposed to show I do AI? Rex literally looks at that thing" }
+    choices:
+      - text: "Forget lines for a sec. What do you do every week that you wish you could clone yourself for?"
+        verdict: great
+        people: { bruno: 2 }
+        flags: [bruno_automates]
+        comments:
+          - { by: bruno, text: "Asked my EM how to show I do AI. Got a question back. Annoyingly, it worked." }
+        reactions:
+          - { from: bruno, text: "...reviews. everyone wants me on their PRs, and writing out the why every single time takes forever" }
+          - { from: bruno, text: "what if it drafts my review comments. conventional comments, with the why in them. I check them, it does the explaining" }
+          - { from: bruno, text: "wait. is this the AI thing" }
+        why: "It doesn't get Bruno back up the leaderboard this week. But the worry was real (Rex is watching), and reviews that actually teach are a better story than a line count."
+      - text: "Don't worry about the leaderboard. Nobody really looks at it, and you've got nothing to prove - everyone knows you're our best engineer."
+        verdict: meh
+        reactions:
+          - { from: bruno, text: "Rex literally replied to it with 🔥" }
+        why: "Kind, but not true, and Bruno knows it. Bruno still doesn't know what good AI use looks like."
+      - text: "Keep doing what you did, just in small PRs. Lines are lines - you'll be back on top by Friday."
+        verdict: oops
+        people: { bruno: -1 }
+        reactions:
+          - { from: bruno, text: "so... same code, forty PRs. got it 👍" }
+        why: "Small PRs are still a line count. You've taught Bruno how to game the leaderboard, not how to use AI well."
+    lesson: "AI is just automation. Find a process that gets the right outcomes, then automate it to scale it up."
+
+  - id: invoices-announced
+    time: Week 15, Thursday 9:00am
+    type: chat
+    channel: general
+    messages:
+      - { from: rex, text: "Invoicing for Offices launches in 3 weeks! 🎉 Promised it to our first big customer (400 people!!)", unless: yes_invoices }
+      - { from: rex, text: "Invoicing for Offices launches next week! 🎉 Promised it to our first big customer (400 people!!)", if: yes_invoices }
+      - { from: gus, text: "my team's on it, checkout team helping 🧾", if: invoices_decided }
+      - { from: kai, text: "day 9 of invoicing. I see PDFs when I close my eyes", if: yes_invoices }
+      - { react: "🎉", by: margo }
+
+  - id: nobodys-project
+    time: Week 15, Thursday 9:20am
+    type: chat
+    channel: dm-gus
+    if: look_into_it
+    messages:
+      - { narrate: "You ask around. Margo: \"isn't Gus doing it??\"" }
+      - { from: gus, text: "I thought you were? You said you'd look into it 🤷" }
+      - { narrate: "Nobody has started. Nobody even knows the requirements. It's half yours, because of one line in a meeting." }
+
+  - id: invoices-morgan
+    time: Week 15, Thursday 11:00am
+    type: meeting
+    title: 1:1 with Morgan
+    attendees: [morgan]
+    if: look_into_it
+    messages:
+      - { from: morgan, text: "So. Invoicing. Three weeks, and I can't find who's building it.", mood: neutral }
+    choices:
+      - text: "Rex promised invoicing in 3 weeks and nobody owns it - partly my fault, I said we'd look into it. Either my team takes it and Snack Swap moves, or Gus's team takes it and we help with checkout. Your call?"
+        verdict: great
+        effects: { boss: 1 }
+        flags: [invoices_sorted]
+        reactions:
+          - { from: morgan, text: "Gus's team takes it, you help with checkout. Done.", mood: happy }
+          - { from: morgan, text: "And thanks for coming with options, not just a problem.", mood: neutral }
+        why: "Admitting it was partly you isn't fun in front of your boss, and now it's Morgan's call, not yours. But three weeks is tight, and somebody is actually doing it."
+      - text: "We'll do it. I said we'd look into it, so it's on me, and I'm not dropping it on anyone else. Invoicing, checkout and Snack Swap - all of it. Nights and weekends if we have to 💪"
+        verdict: ouch
+        effects: { boss: 1, energy: -2 }
+        people: { kai: -2, sam: -1, jordan: -1 }
+        flags: [yes_invoices]
+        comments:
+          - { by: kai, text: "Invoicing, checkout and Snack Swap. At the same time. The EM said 'nights and weekends' out loud." }
+        reactions:
+          - { from: morgan, text: "...all three. With the same team?", mood: surprised }
+          - { narrate: "You don't have a plan for that. You have a lot of coffee." }
+        why: "Saying yes to everything isn't owning it. Your team pays for it, and Snack Swap slips anyway."
+      - text: "I only said I'd look into it. Not really my project."
+        verdict: ouch
+        effects: { boss: -1 }
+        flags: [invoices_dropped]
+        reactions:
+          - { from: morgan, text: "Then whose is it?", mood: meh }
+          - { narrate: "Nobody's, it turns out." }
+        why: "Technically true. But you said it in front of Rex, and now a customer is waiting for something nobody is building."
+    lesson: "Own your part, bring options, and let whoever sets priorities pick. Saying yes to everything burns the team out, and hoping someone else picks it up loses the customer."
+
+  - id: invoices-lost
+    time: Week 16, Wednesday 4:00pm
+    type: chat
+    channel: general
+    if: invoices_dropped
+    effects: { boss: -2, delivery: -2 }
+    messages:
+      - { from: rex, text: "Update: our first Offices customer went with another vendor. They needed invoices." }
+      - { from: rex, text: "Which apparently nobody was building??" }
+      - { narrate: "The investors would like to hear about the Offices pipeline. Rex would like to hear about it first." }
+
+  - id: invoices-crunch
+    time: Week 16, Wednesday 11:40pm
+    type: chat
+    channel: engineering
+    if: yes_invoices
+    effects: { energy: -1 }
+    people: { sam: -1, jordan: -1 }
+    messages:
+      - { from: kai, text: "it's midnight and I'm writing VAT rules" }
+      - { from: sam, text: "Snack Swap is 40% done. it's been 40% done for two weeks" }
+      - { from: jordan, text: "is this what Series A feels like" }
+
+  - id: invoices-on-track
+    time: Week 16, Wednesday 2:00pm
+    type: chat
+    channel: engineering
+    if_any: [invoices_decided, invoices_sorted]
+    messages:
+      - { from: gus, text: "invoicing: first test invoice generated 🧾 your checkout hook works perfectly" }
+      - { from: dana, text: "checkout side of invoicing is mine btw. turns out I like leading things", if: dana_stays }
+      - { from: sam, text: "and Snack Swap is in beta 🔄" }
+      - { react: "🎉", by: margo }
+
+  - id: big-pr-incident
+    time: Week 16, Thursday 3:12am
+    type: chat
+    channel: incidents
+    if: merged_big_pr
+    effects: { delivery: -1, energy: -1 }
+    people: { bruno: -1 }
+    messages:
+      - { from: bruno, text: "checkout is returning the wrong prices for gift boxes" }
+      - { from: bruno, text: "it's in the AI refactor. the middle part. I don't know what that part does 😬" }
+      - { narrate: "Nobody does. Nobody read it. You approved it." }
+
+  - id: bruno-automates
+    time: Week 16, Thursday 10:00am
+    type: chat
+    channel: engineering
+    if: bruno_automates
+    messages:
+      - { from: sam, text: "Bruno's review on my Snack Swap PR:" }
+      - { from: sam, text: "\"issue (blocking): this loads every swap one by one. With office orders that's 400 queries - fetch them in one go.\"" }
+      - { from: sam, text: "\"praise: good test names.\"" }
+      - { from: sam, text: "...Bruno said PRAISE. who are you and what have you done with Bruno" }
+      - { from: bruno, text: "AI 🍸" }
+      - { from: otto, text: "can I have the Bruno bot too", unless: otto_left }
+      - { from: gus, text: "wait, can you show my team?" }
+      - { from: rex, text: "this is the AI stuff I meant 🔥" }
+
+  - id: pulse-week-16
+    time: Week 16, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Month four, done. Anonymous, as always." }

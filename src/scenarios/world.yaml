@@ -12,13 +12,14 @@ company: Snackbox
 
 cast:
   margo: { name: Margo, role: Product manager, hue: 330, face: round, accessory: bow }
-  dana: { name: Dana, role: Senior engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
-  bruno: { name: Bruno, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
+  dana: { name: Dana, role: Engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
+  bruno: { name: Bruno, role: Senior engineer, hue: 25, face: square, accessory: headphones, score: 7 }
   sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
   jordan: { name: Jordan, role: Engineer, hue: 120, face: tall, score: 6 }
   kai: { name: Kai, role: Engineer, hue: 85, face: square, score: 7 }
   otto: { name: Otto, role: Junior engineer, hue: 5, face: tall, score: 8, joins: 3 }
   morgan: { name: Morgan, role: VP of Engineering, hue: 215, face: square, accessory: tie }
+  gus: { name: Gus, role: "Engineering manager, Offices", hue: 290, face: tall, accessory: cap, joins: 4 }
   rex: { name: Rex, role: CEO and founder, hue: 48, face: round, accessory: cap }
   pulse: { name: Pulse, role: Survey bot, hue: 0, face: square, accessory: antenna }
 
@@ -37,4 +38,6 @@ channels:
   - { id: incidents, name: incidents, joins: 3 }
   - { id: dm-otto, name: Otto, dm: otto, joins: 3 }
   - { id: dm-morgan, name: Morgan, dm: morgan, joins: 3 }
+  - { id: dm-gus, name: Gus, dm: gus, joins: 4 }
+  - { id: dm-bruno, name: Bruno, dm: bruno, joins: 4 }
   - { id: pulse, name: Pulse, dm: pulse }
