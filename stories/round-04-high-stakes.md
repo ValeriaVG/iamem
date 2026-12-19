@@ -70,7 +70,7 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 
 **Lesson:** Kind about the person, firm about the process. Hiding an incident breaks trust; owning it and disclosing it yourself builds it.
 
-## Written by Claude for episode 3 (need ValeriaVG's review)
+## Written by Claude for episode 3 (approved by ValeriaVG on 2026-12-19)
 
 - Morgan scene, third option (oops): "Oh no. How many? Is it engineering? Is it ME?" - not from the interview.
 - Otto DM, "Yes, that would probably be easiest for everyone." as the fire-Otto mistake from Otto's side.

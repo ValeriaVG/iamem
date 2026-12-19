@@ -26,12 +26,6 @@ function person(id: string): Person {
   return id === 'you' ? YOU : world.cast[id]
 }
 
-function yourMood(energy: number): Mood {
-  if (energy >= 7) return 'happy'
-  if (energy >= 4) return 'neutral'
-  return 'meh'
-}
-
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, load)
 
@@ -131,7 +125,6 @@ function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Disp
       <header className="topbar">
         <span className="workspace">{world.company}</span>
         <span className="clock">{s.time}</span>
-        <Energy value={state.stats.energy} />
       </header>
 
       <nav className="sidebar" aria-label="Channels">
@@ -222,19 +215,6 @@ function ChannelLink({
         )}
       </button>
     </li>
-  )
-}
-
-function Energy({ value }: { value: number }) {
-  const cups = Math.round(value / 2)
-  return (
-    <span className="energy" title="Your energy" aria-label={`Your energy: ${cups} of 5 coffees`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className={i < cups ? 'cup full' : 'cup'} aria-hidden="true">
-          ☕
-        </span>
-      ))}
-    </span>
   )
 }
 
@@ -387,7 +367,7 @@ function Meeting({ state }: { state: GameState }) {
         {[...(s.attendees ?? []), 'you'].map((id) => {
           const p = person(id)
           const speaking = last && !last.narrate && last.from === id
-          const mood = id === 'you' ? yourMood(state.stats.energy) : m.moods[id]
+          const mood = id === 'you' ? 'happy' : m.moods[id]
           return (
             <figure key={id} className={`tile${speaking ? ' speaking' : ''}`}>
               {speaking && <blockquote className="bubble">{last.text}</blockquote>}
@@ -485,10 +465,10 @@ function Composer({
 }
 
 const verdictLabel: Record<Verdict, string> = { great: 'Nailed it', meh: 'Meh', oops: 'Oops', ouch: 'Ouch' }
-const statLabel: Record<StatKey, string> = {
+// Energy is still tracked (choices in the YAML can change it) but isn't shown until it affects the story.
+const statLabel: Partial<Record<StatKey, string>> = {
   delivery: 'Delivery',
   boss: "Your boss's confidence",
-  energy: 'Your energy',
 }
 
 const endingMood: Record<EndingKey, Mood> = { perfect: 'happy', good: 'happy', mixed: 'surprised', bad: 'meh' }
