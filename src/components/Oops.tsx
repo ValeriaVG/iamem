@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { SAVE_KEY } from '../engine'
 
 /** If something breaks, show a way out instead of a blank page. */
 export class Oops extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -18,7 +19,7 @@ export class Oops extends Component<{ children: ReactNode }, { error: Error | nu
         <button
           className="btn btn-big"
           onClick={() => {
-            localStorage.removeItem('iamem-save-v2')
+            localStorage.removeItem(SAVE_KEY)
             location.reload()
           }}
         >

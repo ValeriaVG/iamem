@@ -1,13 +1,13 @@
 # Contributing to I am EM
 
-Thank you for helping! The best contributions are **real stories**: situations you faced as a manager (or saw a manager handle), what worked, and what didn't.
+Thank you for helping! The best contributions are **lessons from real experience**: what works and what doesn't when managing a team. The situation in the game can be made up; the lesson should be one you've seen play out.
 
 ## Share a story without code
 
 Open an issue with:
 
-1. **The situation.** What happened, who was involved (change all names and details), and what was at stake.
-2. **What worked.** What you did or said, and what happened next.
+1. **The situation.** A made-up or heavily changed version is fine. No real names or details.
+2. **What works.** What a good manager does or says, and why.
 3. **The classic mistakes.** What a new manager might do instead, and how it goes wrong. The funnier, the better.
 
 We'll turn it into a scene.

@@ -24,10 +24,10 @@ title: Your first month
 company: Snackbox
 blurb: >-
   You just joined Snackbox, a snack subscription startup, as their new engineering manager.
-  The last EM left two weeks ago. Five engineers, one PM, a weekly pulse survey and a lot of unread messages.
+  The last EM left two weeks ago. Five engineers, one PM, a pulse survey every other Friday and a lot of unread messages.
 
 cast:
-  priya: { name: Priya, role: Product manager, hue: 330, face: round, accessory: bow }
+  margo: { name: Margo, role: Product manager, hue: 330, face: round, accessory: bow }
   dana: { name: Dana, role: Senior engineer, hue: 175, face: tall, accessory: glasses, score: 5 }
   alex: { name: Alex, role: Engineer, hue: 25, face: square, accessory: headphones, score: 7 }
   sam: { name: Sam, role: Engineer, hue: 265, face: round, accessory: beanie, score: 8 }
@@ -46,7 +46,7 @@ survey_fillers:
 channels:
   - { id: general, name: general }
   - { id: engineering, name: engineering }
-  - { id: dm-priya, name: Priya, dm: priya }
+  - { id: dm-margo, name: Margo, dm: margo }
   - { id: dm-sam, name: Sam, dm: sam }
   - { id: pulse, name: Pulse, dm: pulse }
 
@@ -54,18 +54,18 @@ scenes:
   - id: billing-date
     time: Week 1, Monday 9:04am
     type: chat
-    channel: dm-priya
+    channel: dm-margo
     messages:
-      - { from: priya, text: "SO glad you're here!! 🙏🙏" }
-      - { from: priya, text: "Quick q, when do you think we can ship the billing revamp? Rex keeps asking 😅" }
+      - { from: margo, text: "SO glad you're here!! 🙏🙏" }
+      - { from: margo, text: "Quick q, when do you think we can ship the billing revamp? Rex keeps asking 😅" }
     choices:
       - text: "Happy to be here! Before I guess a date: what's in the billing revamp, and what does done look like for you?"
         verdict: great
         effects: { boss: 1, delivery: 1 }
         reactions:
-          - { from: priya, text: "Oh thank god. Nobody has asked me that in four months." }
-          - { from: priya, text: "I'll send you the doc! (There are three docs. They disagree with each other.)" }
-          - { react: "🙏", by: priya }
+          - { from: margo, text: "Oh thank god. Nobody has asked me that in four months." }
+          - { from: margo, text: "I'll send you the doc! (There are three docs. They disagree with each other.)" }
+          - { react: "🙏", by: margo }
         why: "You can't give a date for something you don't understand yet. Asking what done means is the first step toward a real one."
       - text: "We'll get it out in 3 days! 💪"
         verdict: ouch
@@ -75,15 +75,15 @@ scenes:
           - { by: jordan, text: "Heard from Rex that we're shipping billing in 3 days?? First I've heard of it." }
         flags: [promised_3_days]
         reactions:
-          - { from: priya, text: "!!!!!!" }
-          - { from: priya, text: "telling Rex RIGHT NOW 🎉" }
-          - { react: "🎉", by: priya }
+          - { from: margo, text: "!!!!!!" }
+          - { from: margo, text: "telling Rex RIGHT NOW 🎉" }
+          - { react: "🎉", by: margo }
         why: "It feels great for about four minutes. You promised a date with no idea what the work is, and your team will find out from Rex."
       - text: "Let me check with the team and get back to you."
         verdict: meh
         effects: {}
         reactions:
-          - { from: priya, text: "Sure! Rex asks again at 2pm though 🙃" }
+          - { from: margo, text: "Sure! Rex asks again at 2pm though 🙃" }
         why: "Better than a made-up date. But you'll go to the team without knowing what done looks like either."
     lesson: "Don't promise a date for something you don't understand. First ask what it is and what done looks like."
 
@@ -156,7 +156,7 @@ scenes:
           - { by: alex, text: "Got woken up by an @here at 9pm. My phone is on silent forever now." }
         reactions:
           - { narrate: "#engineering is a public channel. You just pinged all 140 people at Snackbox at 9:12pm." }
-          - { react: "😴", by: priya }
+          - { react: "😴", by: margo }
           - { react: "😴", by: alex }
           - { from: rex, text: "why is sales asking me what's going on" }
         why: "The right questions, the wrong megaphone. Ask in the thread and tag the people who can help, not the whole company."
@@ -244,7 +244,7 @@ scenes:
       - { from: alex, text: "As I said in comment 58, getUserBillingInfo is misleading." }
       - { from: dana, text: "As I said in comment 59, it is not." }
       - { from: alex, text: "As I said in comment 60," }
-      - { from: priya, text: "hiii quick q, why is billing stuck? 🙏 (PR #412 has 63 comments??)" }
+      - { from: margo, text: "hiii quick q, why is billing stuck? 🙏 (PR #412 has 63 comments??)" }
     choices:
       - text: "@Dana @Alex this thread seems to be going in circles. Might be faster to jump on a call? Happy to facilitate if you'd like."
         verdict: great
@@ -288,7 +288,7 @@ scenes:
     attendees: [morgan]
     messages:
       - { from: morgan, text: "Board meeting on Friday.", mood: neutral }
-      - { from: morgan, text: "Priya mentioned you promised billing in 3 days. That was three weeks ago.", mood: meh, if: promised_3_days }
+      - { from: morgan, text: "Margo mentioned you promised billing in 3 days. That was three weeks ago.", mood: meh, if: promised_3_days }
       - { from: morgan, text: "Can we demo billing even if it's not really done? Just make it look done.", mood: neutral }
     choices:
       - text: "Help me understand what the board needs to see. If it's progress, we can demo the parts that really work and show the plan for the rest. If we fake it, they'll ask when customers get it, and we'll be stuck."

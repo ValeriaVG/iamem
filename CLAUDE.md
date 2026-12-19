@@ -1,6 +1,6 @@
 # I am EM
 
-An open-source web game that teaches engineering management, built from ValeriaVG's real EM stories. Vite + React + TypeScript, a static site with no backend; saves go to localStorage.
+An open-source web game that teaches engineering management. The situations are made up; the answers come from ValeriaVG's experience as an EM with real teams. Vite + React + TypeScript, a static site with no backend; saves go to localStorage.
 
 ## Commands
 
@@ -10,7 +10,8 @@ An open-source web game that teaches engineering management, built from ValeriaV
 
 ## Where content comes from
 
-- ValeriaVG is the source of truth on what good management looks like. New scenes come from interviews: propose concrete situations, ask what they did and what the classic mistakes are.
+- ValeriaVG is the source of truth on what good management looks like. New scenes come from interviews: propose made-up situations, ask what they'd do and what the classic mistakes are.
+- Never claim the situations are real stories. The copy says: made-up situations, real answers.
 - Save raw interview answers in `stories/` before turning them into scenes.
 - Don't change a scene's `lesson` or which choice is `great` without asking. Wording fixes are fine.
 
@@ -20,7 +21,7 @@ An open-source web game that teaches engineering management, built from ValeriaV
 - Tone: cute and funny. Mistakes are funny because they're relatable, never cruel.
 - Quote `why` and `lesson` values: an unquoted colon breaks the YAML.
 - Choices should move specific people's scores (`people:`) and leave anonymous `comments:` for the next pulse survey. That's what makes the eNPS feel real.
-- Playtest feedback so far: the pacing is good; avoid jokes that hinge on a single typo; pulse surveys every two weeks, not weekly; never make the player click twice to reach the next scene.
+- Playtest feedback so far: the pacing is good; character names shouldn't feel AI-generated (Priya was renamed Margo); avoid jokes that hinge on a single typo; pulse surveys every two weeks, not weekly; never make the player click twice to reach the next scene.
 
 ## Conventions
 

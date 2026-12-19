@@ -157,6 +157,22 @@ button {
   color: var(--muted);
 }
 
+.promise {
+  max-width: 30rem;
+  background: #fff;
+  border: 2px dashed var(--grape);
+  border-radius: 1rem;
+  padding: 0.75rem 1.25rem;
+  transform: rotate(1deg);
+}
+
+.promise-head {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--grape);
+}
+
 .fine {
   font-size: 0.875rem;
   color: var(--muted);

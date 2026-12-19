@@ -53,10 +53,16 @@ function Title({ onStart }: { onStart: () => void }) {
       <h1 className="logo">I am EM</h1>
       <p className="tagline">A management simulator. Your team is cute. Your inbox is not.</p>
       <p className="blurb">{episode.blurb}</p>
+      <div className="promise">
+        <p className="promise-head">Made-up startup. Real answers.</p>
+        <p>
+          Every choice is judged by what actually works, according to an engineering manager who has built and run real
+          teams.
+        </p>
+      </div>
       <button className="btn btn-big" onClick={onStart} autoFocus>
         Start your first day
       </button>
-      <p className="fine">Every situation is based on a real story from a real engineering manager.</p>
       <Footer />
     </main>
   )
@@ -440,7 +446,7 @@ function Debrief({ state, onRestart }: { state: GameState; onRestart: () => void
   const trend = [{ week: 'Before you', enps: baselineEnps }, ...state.surveys.map((r) => ({ week: r.week.split(',')[0], enps: r.enps }))]
   const ending =
     greats === total
-      ? { title: 'Clockwork', text: 'One month in, and the team runs like clockwork. Priya says she can feel the relief.', mood: 'happy' as Mood }
+      ? { title: 'Clockwork', text: 'One month in, and the team runs like clockwork. Margo from product says she can feel the relief.', mood: 'happy' as Mood }
       : greats >= total - 2
         ? { title: 'Solid start', text: 'A few bumps, but the team is starting to trust you. Dana let you into the deploy channel.', mood: 'happy' as Mood }
         : greats >= 2
@@ -526,8 +532,8 @@ function Footer() {
         Made by <a href="https://github.com/ValeriaVG">ValeriaVG</a> &amp; Claude with 💜
       </p>
       <p className="ai-note">
-        The stories come from a real engineering manager. The writing and code were made together with Claude, an AI
-        made by Anthropic. Snackbox and its people are made up.{' '}
+        The answers come from ValeriaVG's experience as an engineering manager. The writing and code were made
+        together with Claude, an AI by Anthropic.{' '}
         <a href={REPO}>Open source on GitHub</a>
       </p>
     </footer>
