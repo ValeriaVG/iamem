@@ -12,6 +12,8 @@ Setting: messy startup. The previous EM left two weeks ago. Team of five.
 
 ## 2. First 1:1 with Dana (senior engineer): "Not sure what a manager adds here."
 
+(Later, in episode 4 work, Dana became an engineer and Bruno the senior one. The answers below are unchanged.)
+
 **Answer:** Watch how they work, what they say, and above all what they don't say. Hunt for frictions and complaints.
 
 **Lesson:** Observe before acting. Value is shown by removing friction, not argued in a 1:1.

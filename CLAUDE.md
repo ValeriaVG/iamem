@@ -22,6 +22,7 @@ An open-source web game that teaches engineering management. The situations are 
 - A mistake scene should only happen if the player actually made the mistake earlier (branch on a flag), never be forced on them.
 - Tone: cute and funny. Mistakes are funny because they're relatable, never cruel.
 - Quote `why` and `lesson` values: an unquoted colon breaks the YAML.
+- `why` notes are trade-offs, not verdicts: don't repeat the choice back. For a great choice, say what it costs first, then why it's worth it. For a wrong one, admit what it gets you, then what it breaks.
 - Choices should move specific people's scores (`people:`) and leave anonymous `comments:` for the next pulse survey. That's what makes the eNPS feel real.
 - Playtest feedback so far: the pacing is good; character names shouldn't feel AI-generated (Priya was renamed Margo); avoid jokes that hinge on a single typo; pulse surveys every two weeks, not weekly; never make the player click twice to reach the next scene.
 
