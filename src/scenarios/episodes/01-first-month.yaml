@@ -79,7 +79,7 @@ scenes:
       - { from: dana, text: "So. Welcome.", mood: neutral }
       - { from: dana, text: "Honestly? Not sure what a manager adds here. We were fine.", mood: meh }
     choices:
-      - text: "You've got the tech covered, so that's one less thing on my list. Is there anything you don't enjoy doing that you'd like to hand off to me?"
+      - text: "Is there anything you don't enjoy doing that you'd like to hand off to me?"
         verdict: great
         effects: { energy: -1 }
         people: { dana: 2 }
