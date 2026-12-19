@@ -50,6 +50,10 @@ Morgan is the VP of Engineering, your boss (not Margo, the PM).
 
 **To Dana (user):** "I'm not aware of a decision to lay anyone off. I'm sorry to hear that you're considering other options. Could you tell me more about what we would need to ensure to keep you here?"
 
+**Classic mistakes (user):**
+- Leak it and make it about yourself: "Yes, I heard the rumours, but nothing is decided yet. What's the offer? Are they hiring?!"
+- Punish the honesty: "There are no layoffs, but I'll make it easy for you - you're fired."
+
 **Lesson:** Be truthful without spreading an undecided rumour, then turn the conversation to what Dana actually needs.
 
 **Game idea:** this answer only stays fully honest if you told Morgan you'd prefer not to know. The two scenes connect.
