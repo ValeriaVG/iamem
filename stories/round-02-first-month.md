@@ -1,6 +1,6 @@
 # Round 2: First month
 
-## 4. The quiet slide: Sam has small PRs, is late to standup, keeps the camera off
+## 4. The quiet slide: Sam's PRs stall, Sam is late to standup and keeps the camera off
 
 **Answer:** Small PRs are actually a good thing (don't treat them as a warning sign). Ask Sam privately how they've been feeling lately: "I noticed you seem less engaged, and I wonder if it's something personal or something I could help with."
 
@@ -8,7 +8,7 @@
 
 **Classic mistake (user):** Calling Sam out in a public meeting "to show that it's not appropriate to keep the camera off."
 
-**Game idea:** include "small PRs" as a trap signal: a player who flags them as a problem loses points with the team.
+**Game note (changed after playtesting):** small PRs are good, so they shouldn't be a warning sign at all. The signs are now PRs sitting half-finished for days and not volunteering for anything. The trap choice is chasing the PRs instead of asking about the person.
 
 ## 5. Two engineers, one PR: Dana vs Alex, 63 comments about "naming conventions"
 

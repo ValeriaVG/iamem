@@ -56,8 +56,8 @@ function Title({ onStart }: { onStart: () => void }) {
       <div className="promise">
         <p className="promise-head">Made-up startup. Real answers.</p>
         <p>
-          Every choice is judged by what actually works with real teams, according to an engineering leader with 18+
-          years in tech.
+          Every choice is judged by what actually works with real teams, according to an engineering leader who's been
+          at this for well over a decade.
         </p>
       </div>
       <button className="btn btn-big" onClick={onStart} autoFocus>
@@ -529,12 +529,16 @@ function Footer() {
   return (
     <footer className="footer">
       <p>
-        Made by <a href="https://valeriavg.dev/">ValeriaVG</a> &amp; Claude with 💜
+        Made by <a href="https://valeriavg.dev/" target="_blank" rel="noopener noreferrer">
+          ValeriaVG
+        </a> &amp; Claude with 💜
       </p>
       <p className="ai-note">
-        The answers come from ValeriaVG's 18+ years in tech and experience leading engineering teams. The writing and
-        code were made together with Claude, an AI by Anthropic.{' '}
-        <a href={REPO}>Open source on GitHub</a>
+        The answers come from ValeriaVG's experience leading engineering teams. The writing and code were made together
+        with Claude, an AI by Anthropic.{' '}
+        <a href={REPO} target="_blank" rel="noopener noreferrer">
+          Open source on GitHub
+        </a>
       </p>
     </footer>
   )

@@ -275,10 +275,12 @@ export function reducer(state: GameState, action: Action): GameState {
         target,
         active: state.meeting ? state.active : target,
         unread: { ...state.unread, [target]: 0 },
-        queue: [...mine, ...reactions],
+        queue: reactions,
       }
       // Whoever was typing posts after you, unless you said nothing (then it's in the reactions already).
-      return next.typing && choice.post !== false ? { ...next, typing: null } : next
+      const settled = next.typing && choice.post !== false ? { ...next, typing: null } : next
+      // Your own message goes out right away; only the replies wait.
+      return mine.reduce(applyBeat, settled)
     }
 
     case 'next': {

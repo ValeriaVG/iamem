@@ -191,7 +191,7 @@ scenes:
     type: chat
     channel: dm-sam
     messages:
-      - { narrate: "Sam has been late to standup three times this week. Camera off all week. PRs have gotten smaller. Nobody has said anything, but the team has noticed." }
+      - { narrate: "Sam has been late to standup three times this week. Camera off all week. Two of Sam's PRs have been sitting half-finished for days, and Sam hasn't volunteered for anything in a while. Nobody has said anything, but the team has noticed." }
     choices:
       - text: "Hey Sam! I've noticed you seem a bit less engaged lately. Is it something personal, or something I could help with? Either is totally fine."
         verdict: great
@@ -218,16 +218,17 @@ scenes:
           - { narrate: "Sam does not reply. Sam's status changes to 🏠" }
           - { narrate: "Alex sends you a DM that just says: yikes" }
         why: "Calling someone out in public \"to set an example\" only teaches the team that it isn't safe to struggle here."
-      - text: "Hey Sam, your PRs have gotten really small lately. Everything ok with your output?"
+      - text: "Hey Sam, I see two of your PRs have been open for days. Can you get them merged by Friday?"
         verdict: oops
-        effects: {}
+        effects: { delivery: 1 }
         people: { sam: -1 }
         comments:
-          - { by: sam, text: "Apparently small PRs are bad now? Confused." }
+          - { by: sam, text: "Got a nudge about my PRs. Fair, I guess." }
         reactions:
-          - { from: sam, text: "...small PRs are good practice? Dana told us to do that" }
-        why: "Small PRs are a good thing! You picked the one signal that wasn't a problem."
-    lesson: "Say what you noticed and ask if it's something personal or something you could help with. Privately. (And small PRs are a good thing - don't go hunting for problems that aren't there.)"
+          - { from: sam, text: "sure. sorry" }
+          - { narrate: "The PRs get merged on Friday. Whatever is behind them doesn't go anywhere." }
+        why: "Not wrong, just aimed at the wrong thing. The stale PRs are a symptom, and you fixed the symptom."
+    lesson: "Say what you noticed and ask if it's something personal or something you could help with. Privately. (Chasing the PRs gets the PRs merged. It doesn't tell you why they were stuck.)"
 
   - id: pulse-week-2
     time: Week 2, Friday 5:00pm
