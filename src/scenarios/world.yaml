@@ -65,7 +65,7 @@ cast:
 survey_fillers:
   promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", ""]
   passive: ["Fine.", "ok", "", "", "Busy week."]
-  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last week."]
+  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last time."]
 
 channels:
   - { id: general, name: general }
@@ -134,7 +134,7 @@ behaviours:
   - { id: angry-bad-way, stage: angry, need: freedom, channel: engineering, text: "Fine. I'll build it the bad way, as requested. Please remember this moment when it breaks." }
   - { id: angry-archive, stage: angry, need: adoption, channel: engineering, text: "Archiving my tooling repo since nobody uses it. Shout if you object. (Nobody will.)" }
   - { id: angry-guess-not, stage: angry, need: warmth, channel: dm, text: "thought we had a good thing going. guess not" }
-  - { id: angry-work, stage: angry, need: space, channel: dm, text: "Can we keep this to work, please. Thanks." }
+  - { id: angry-work, stage: angry, need: space, channel: dm, text: "Going heads-down for a bit. Work pings only, please." }
   - { id: angry-article, stage: angry, need: touchy, channel: general, narrate: "{name} shares an article in #general: \"10 phrases managers should never say\". No comment. Four people react with 👀." }
   - { id: angry-retro, stage: angry, channel: engineering, narrate: "{name} declines the team retro. No message." }
 

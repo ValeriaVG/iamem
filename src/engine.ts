@@ -176,7 +176,7 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
   for (const id of Object.keys(state.scores)) {
     const mind = state.minds[id]
     if (said.has(id) || !mind || ['content', 'subtle'].includes(stageOf(mind))) continue
-    const pool = world.survey_hints?.[hurt(mind)!] ?? []
+    const pool = (world.survey_hints?.[hurt(mind)!] ?? []).filter((t) => !hints.includes(t))
     if (!pool.length) continue
     hints.push(pool[hash(s.id + id) % pool.length])
     said.add(id)
@@ -197,7 +197,7 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
       return ''
     })
   // Anonymous: who said what is never stored, and the order is mixed up.
-  const comments = [...state.pendingComments.map((c) => c.text), ...hints, ...fillers]
+  const comments = [...new Set([...state.pendingComments.map((c) => c.text), ...hints, ...fillers])]
     .filter(Boolean)
     .sort((a, b) => hash(s.id + a) - hash(s.id + b))
   const previous = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
