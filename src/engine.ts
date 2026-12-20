@@ -1,6 +1,7 @@
 import { parse } from 'yaml'
 import worldSource from './scenarios/world.yaml?raw'
-import type { Beat, Comment, Conditions, Episode, Item, Mood, Scene, Stats, StatKey, SurveyResult, World } from './types'
+import { fade, feel, freshMind, hurt, pickBehaviour, rand, stageOf } from './minds'
+import type { Audience, Beat, Behaviour, Choice, Comment, Conditions, Episode, Item, Mind, Mood, Need, Scene, Stats, StatKey, SurveyResult, World } from './types'
 
 export const world = parse(worldSource) as World
 
@@ -58,10 +59,22 @@ export interface GameState {
   queue: Beat[]
   /** Channel that the queued beats belong to. */
   target: string
+  /** How each team member feels underneath their score. See minds.ts. */
+  minds: Record<string, Mind>
+  /** For the little bits of randomness (who does what between scenes), so a save replays the same way. */
+  seed: number
+  /** Scenes played this episode; single strikes fade by it. */
+  tick: number
+  /** People who handed in their notice at the end of this episode. */
+  quit: string[]
+  /** Who did something on their own last time, so one person doesn't take over. */
+  lastActor?: string
+  /** The last thing each stakeholder said to you this episode, for the debrief. */
+  said?: Record<string, string>
 }
 
 export type Action =
-  | { type: 'start'; episode: string }
+  | { type: 'start'; episode: string; seed?: number }
   | { type: 'resume' }
   | { type: 'open'; channel: string }
   | { type: 'join' }
@@ -154,6 +167,16 @@ function hash(text: string) {
 function runSurvey(state: GameState, s: Scene): SurveyResult {
   const result = enps(state.scores)
   const said = new Set(state.pendingComments.map((c) => c.by))
+  // Frustrated or worse, with nothing specific to say: they say what hurts, in their own (anonymous) words.
+  const hints: string[] = []
+  for (const id of Object.keys(state.scores)) {
+    const mind = state.minds[id]
+    if (said.has(id) || !mind || ['content', 'subtle'].includes(stageOf(mind))) continue
+    const pool = world.survey_hints?.[hurt(mind)!] ?? []
+    if (!pool.length) continue
+    hints.push(pool[hash(s.id + id) % pool.length])
+    said.add(id)
+  }
   // Pick a different filler for each person, so two people never post the exact same comment.
   const used = new Set<string>()
   const fillers = Object.keys(state.scores)
@@ -170,7 +193,7 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
       return ''
     })
   // Anonymous: who said what is never stored, and the order is mixed up.
-  const comments = [...state.pendingComments.map((c) => c.text), ...fillers]
+  const comments = [...state.pendingComments.map((c) => c.text), ...hints, ...fillers]
     .filter(Boolean)
     .sort((a, b) => hash(s.id + a) - hash(s.id + b))
   const previous = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
@@ -185,6 +208,8 @@ interface Progress {
   flags: string[]
   scores: Record<string, number>
   stats: Stats
+  minds?: Record<string, Mind>
+  seed?: number
 }
 
 export function loadProgress(): Record<string, Progress> {
@@ -198,7 +223,7 @@ export function loadProgress(): Record<string, Progress> {
 function saveProgress(state: GameState) {
   try {
     const all = loadProgress()
-    all[state.episodeId] = { flags: state.flags, scores: state.scores, stats: state.stats }
+    all[state.episodeId] = { flags: state.flags, scores: state.scores, stats: state.stats, minds: state.minds, seed: state.seed }
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(all))
   } catch {
     /* storage can be full or disabled; the game still works */
@@ -209,6 +234,23 @@ function saveProgress(state: GameState) {
 
 function emptyChannels(): Record<string, Item[]> {
   return Object.fromEntries(world.channels.map((c) => [c.id, []]))
+}
+
+/** Minds for everyone on the team: carried over if we have them, fresh (with a random touchy subject) if not. */
+function mindsFor(scores: Record<string, number>, carried: Record<string, Mind> = {}, seed: number): [Record<string, Mind>, number] {
+  const minds: Record<string, Mind> = {}
+  let s = seed
+  for (const id of Object.keys(scores)) {
+    if (carried[id]) {
+      // A new month: fear, crunch and ramp-up wear off. Strikes (and what they've told you) don't.
+      minds[id] = { ...carried[id], deficits: [] }
+      continue
+    }
+    const [m, n] = freshMind(id, world.cast[id], world, s)
+    minds[id] = m
+    s = n
+  }
+  return [minds, s]
 }
 
 export function initialState(): GameState {
@@ -232,11 +274,15 @@ export function initialState(): GameState {
     typing: null,
     queue: [],
     target: 'general',
+    minds: {},
+    seed: 1,
+    tick: 0,
+    quit: [],
   }
 }
 
 /** A fresh state for an episode, carrying the team over from the previous episode if it was finished. */
-function stateFor(episodeId: string): GameState {
+function stateFor(episodeId: string, seed: number): GameState {
   const ep = getEpisode(episodeId)
   const fresh = startScores(ep.number)
   const base = { ...initialState(), screen: 'play' as const, episodeId: ep.id, scores: fresh }
@@ -244,27 +290,49 @@ function stateFor(episodeId: string): GameState {
   const carried = previous && loadProgress()[previous.id]
   if (!carried) {
     const scores = { ...fresh, ...ep.start_scores }
-    return { ...base, scores, baseline: { ...base.baseline, enps: enps(scores).enps } }
+    const [minds, s] = mindsFor(scores, {}, seed)
+    return { ...base, scores, minds, seed: s, baseline: { ...base.baseline, enps: enps(scores).enps } }
   }
   // Newcomers start fresh, everyone else carries on, and whoever left stays gone.
   const scores = Object.fromEntries(
     Object.entries({ ...fresh, ...carried.scores }).filter(([id]) => !carried.flags.includes(`${id}_left`)),
   )
+  const [minds, s] = mindsFor(scores, carried.minds, carried.seed ?? seed)
   return {
     ...base,
     flags: carried.flags,
     scores,
+    minds,
+    seed: s,
     // A new month: your energy recovers, your reputation doesn't.
     stats: { ...carried.stats, energy: START_STATS.energy },
     baseline: { enps: enps(scores).enps, label: `End of ep. ${previous.number}` },
   }
 }
 
+/** Someone who was on the team and isn't any more (left by a choice, or quit). */
+function gone(state: Pick<GameState, 'flags'>, id?: string) {
+  return !!id && state.flags.includes(`${id}_left`)
+}
+
+/** Lines from people who left don't show up, even if the episode didn't plan for them leaving. */
+function present(state: Pick<GameState, 'flags'>, b: Beat) {
+  return !gone(state, b.from) && !gone(state, b.by) && !gone(state, b.typing)
+}
+
+/** Scenes with someone who left (a 1:1, their DM) are skipped. */
+function playable(state: GameState, s: Scene) {
+  if (!allowed(s, state)) return false
+  if ((s.attendees ?? []).some((a) => gone(state, a))) return false
+  const dm = world.channels.find((c) => c.id === s.channel)?.dm
+  return !gone(state, dm)
+}
+
 /** The next scene whose conditions hold, starting at `from`. */
 function findScene(state: GameState, from: number): number {
   const scenes = currentEpisode(state).scenes
   let i = from
-  while (i < scenes.length && !allowed(scenes[i], state)) i++
+  while (i < scenes.length && !playable(state, scenes[i])) i++
   return i
 }
 
@@ -277,13 +345,14 @@ export function upcoming(state: GameState): Scene | null {
 /** Announce a scene: put a time divider in its channel and mark it unread. */
 function enterScene(state: GameState, index: number): GameState {
   const s = currentEpisode(state).scenes[index]
-  let beats = s.messages.filter((b) => allowed(b, state))
+  let beats = s.messages.filter((b) => allowed(b, state) && present(state, b))
   let next: GameState = { ...state, sceneIndex: index, phase: 'waiting', typing: null, meeting: null }
   if (s.effects || s.people) {
     const stats = { ...state.stats }
     for (const k of Object.keys(stats) as StatKey[]) stats[k] = clamp(stats[k] + (s.effects?.[k] ?? 0))
     next = { ...next, stats, scores: applyPeople(state.scores, s.effects?.trust, s.people) }
   }
+  if (s.deficits) next = { ...next, minds: addDeficits(next.minds, s.deficits) }
 
   if (s.type === 'survey') {
     const result = runSurvey(next, s)
@@ -302,12 +371,21 @@ function enterScene(state: GameState, index: number): GameState {
 }
 
 /** Go to the next scene that applies and open it straight away, or finish the episode. */
-function advance(state: GameState, from: number): GameState {
+function advance(prev: GameState, from: number): GameState {
+  const tick = prev.tick + 1
+  let state: GameState = { ...prev, tick, minds: fade(prev.minds, tick) }
   const index = findScene(state, from)
   if (index >= currentEpisode(state).scenes.length) {
-    saveProgress(state)
-    return { ...state, screen: 'debrief', meeting: null }
+    // Furious at the end of the month: they hand in their notice.
+    const quit = Object.keys(state.scores).filter((id) => state.minds[id] && stageOf(state.minds[id]) === 'furious')
+    const scores = Object.fromEntries(Object.entries(state.scores).filter(([id]) => !quit.includes(id)))
+    const flags = [...new Set([...state.flags, ...quit.map((id) => `${id}_left`)])]
+    const done = { ...state, scores, flags, quit, screen: 'debrief' as const, meeting: null }
+    saveProgress(done)
+    return done
   }
+  // Nobody acts before the first scene: the player hasn't done anything yet.
+  if (from > 0) state = between(state, currentEpisode(state).scenes[prev.sceneIndex], currentEpisode(state).scenes[index])
   const entered = enterScene(state, index)
   const s = scene(entered)
   if (s.type === 'meeting') return reducer(entered, { type: 'join' })
@@ -315,14 +393,116 @@ function advance(state: GameState, from: number): GameState {
   return entered
 }
 
+function addDeficits(minds: Record<string, Mind>, add: Record<string, Need[]>): Record<string, Mind> {
+  const next = { ...minds }
+  for (const [id, list] of Object.entries(add)) {
+    if (next[id]) next[id] = { ...next[id], deficits: [...new Set([...next[id].deficits, ...list])] }
+  }
+  return next
+}
+
+// ---------- Stakeholders ----------
+
+export type Level = 'high' | 'mid' | 'low'
+
+/** How a stakeholder feels about you, from the stat(s) they watch. */
+export function stakeholderLevel(state: GameState, id: string): Level {
+  const w = world.cast[id].watches
+  // Someone who watches both is only as happy as the weaker of the two.
+  const v = w === 'boss' ? state.stats.boss : w === 'delivery' ? state.stats.delivery : Math.min(state.stats.boss, state.stats.delivery)
+  return v >= 7 ? 'high' : v >= 4 ? 'mid' : 'low'
+}
+
+/** Stakeholders who talked to you this episode: how they feel, and the last thing they actually said. */
+export function stakeholders(state: GameState): { id: string; level: Level; quote: string }[] {
+  const said = state.said ?? {}
+  return Object.entries(world.cast)
+    .filter(([id, p]) => p.watches && said[id])
+    .map(([id]) => ({ id, level: stakeholderLevel(state, id), quote: said[id] }))
+}
+
+/** Remember what stakeholders say, so the debrief only quotes real lines. */
+function remember(state: GameState, from: string, text: string): GameState {
+  if (!world.cast[from]?.watches) return state
+  return { ...state, said: { ...state.said, [from]: text } }
+}
+
+/** Between scenes, someone on the team may do something on their own, depending on how they feel. */
+function between(state: GameState, lastScene: Scene, upcomingScene: Scene): GameState {
+  const episode = currentEpisode(state).number
+  const channelFor = (id: string, b: Behaviour) =>
+    b.channel === 'dm' ? world.channels.find((c) => c.dm === id && (c.joins ?? 1) <= episode)?.id : b.channel
+  // Not into the channel you just left or the one the next scene uses: it would read like part of that scene.
+  const can = (id: string, b: Behaviour) => {
+    const c = channelFor(id, b)
+    const shown = (x: string) => Object.values(state.minds).some((m) => m.done.includes(x))
+    if (shown(b.id) || (b.after && !shown(b.after)) || !allowed(b, state)) return false
+    return id !== state.lastActor && !!c && !!state.channels[c] && c !== lastScene.channel && c !== upcomingScene.channel
+  }
+  const pick = pickBehaviour(world, state.minds, state.scores, state.seed, can)
+  if (!pick) return { ...state, seed: rand(state.seed)[1], lastActor: undefined }
+  const { id, b } = pick
+  const mind = state.minds[id]
+  const channel = channelFor(id, b)!
+  const minds = {
+    ...state.minds,
+    [id]: { ...mind, done: [...mind.done, b.id], known: [...new Set([...mind.known, b.reveals ? (hurt(mind) ?? '') : '', b.tells ?? ''])].filter(Boolean) },
+  }
+  const name = world.cast[id].name
+  const fill = (t: string) => t.replaceAll('{name}', name).replaceAll('{tell}', world.touchy?.[mind.touchy]?.tell ?? '')
+  const item: Item = b.narrate
+    ? { kind: 'narrate', text: fill(b.narrate) }
+    : { kind: 'msg', from: id, text: fill(b.text ?? ''), reactions: [] }
+  // When a moment teaches you something new about them, say so right there.
+  const learned = minds[id].known.filter((k) => !mind.known.includes(k))
+  const notes: Item[] = learned.map((k) => ({
+    kind: 'narrate',
+    text: `📝 Noted: ${name} - ${k === 'touchy' ? `touchy about ${world.touchy?.[mind.touchy]?.label}` : world.needs?.[k as Need]}.`,
+  }))
+  return {
+    ...state,
+    minds,
+    seed: pick.seed,
+    lastActor: id,
+    channels: { ...state.channels, [channel]: [...state.channels[channel], item, ...notes] },
+    unread: { ...state.unread, [channel]: (state.unread[channel] ?? 0) + 1 },
+  }
+}
+
+/** Who a choice lands on: who it says, or else whoever is in the scene. */
+function audience(state: GameState, s: Scene, to?: Audience): { who: string[]; direct: boolean } {
+  const team = Object.keys(state.scores)
+  if (to === 'team') return { who: team, direct: false }
+  if (to) return { who: to.filter((id) => team.includes(id)), direct: true }
+  if (s.type === 'meeting') return { who: (s.attendees ?? []).filter((id) => team.includes(id)), direct: true }
+  const dm = world.channels.find((c) => c.id === s.channel)?.dm
+  if (dm) return { who: team.includes(dm) ? [dm] : [], direct: true }
+  return { who: team, direct: false }
+}
+
+/** A choice's needs and touchy subjects land on people, on top of the scores the episode sets. */
+function applyFeelings(state: GameState, s: Scene, choice: Choice, scores: Record<string, number>) {
+  let minds = choice.deficits ? addDeficits(state.minds, choice.deficits) : state.minds
+  const { who, direct } = audience(state, s, choice.to)
+  const felt = feel(world.cast, minds, who, choice.needs, choice.says, state.tick, direct)
+  minds = felt.minds
+  return { minds, scores: applyPeople(scores, 0, felt.delta) }
+}
+
 function applyBeat(state: GameState, beat: Beat): GameState {
+  // A line for another channel: it lands there (with an unread badge), and the scene carries on where it was.
+  if (beat.in && (beat.in !== state.target || state.meeting)) {
+    const posted = applyBeat({ ...state, meeting: null, target: beat.in }, { ...beat, in: undefined })
+    const unread = state.active === beat.in && !state.meeting ? state.unread : { ...state.unread, [beat.in]: (state.unread[beat.in] ?? 0) + (beat.react ? 0 : 1) }
+    return { ...posted, meeting: state.meeting, target: state.target, typing: state.typing, unread }
+  }
   const channel = state.target
   if (state.meeting) {
     const m = state.meeting
     if (beat.narrate) return { ...state, meeting: { ...m, lines: [...m.lines, { from: '', text: beat.narrate, narrate: true }] } }
     if (beat.from && beat.text) {
       return {
-        ...state,
+        ...remember(state, beat.from, beat.text),
         meeting: {
           lines: [...m.lines, { from: beat.from, text: beat.text }],
           moods: beat.mood ? { ...m.moods, [beat.from]: beat.mood } : m.moods,
@@ -353,13 +533,25 @@ function applyBeat(state: GameState, beat: Beat): GameState {
     items.push({ kind: 'msg', from: beat.from, text: beat.text, reactions: [] })
   }
   const typing = beat.from && beat.from === state.typing ? null : state.typing
-  return { ...state, typing, channels: { ...state.channels, [channel]: items } }
+  const next = beat.from && beat.text ? remember(state, beat.from, beat.text) : state
+  return { ...next, typing, channels: { ...state.channels, [channel]: items } }
+}
+
+/** How someone looks when you walk into a meeting, before anyone says anything. */
+function moodOf(state: GameState, id: string): Mood {
+  const mind = state.minds[id]
+  if (!mind) return 'neutral'
+  const stage = stageOf(mind)
+  if (stage === 'angry' || stage === 'furious') return 'angry'
+  if (stage === 'frustrated') return 'meh'
+  if (stage === 'content' && (state.scores[id] ?? 0) >= 9) return 'happy'
+  return 'neutral'
 }
 
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'start':
-      return advance(stateFor(action.episode), 0)
+      return advance(stateFor(action.episode, action.seed ?? Date.now() % 2147483647), 0)
 
     case 'resume':
       return { ...state, screen: 'play' }
@@ -377,7 +569,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'join': {
       const s = scene(state)
       if (s.type !== 'meeting') return state
-      const moods = Object.fromEntries((s.attendees ?? []).map((a) => [a, 'neutral' as Mood]))
+      const moods = Object.fromEntries((s.attendees ?? []).map((a) => [a, moodOf(state, a)]))
       return { ...state, phase: 'reveal', meeting: { lines: [], moods } }
     }
 
@@ -400,16 +592,18 @@ export function reducer(state: GameState, action: Action): GameState {
       const stats = { ...state.stats }
       for (const k of Object.keys(stats) as StatKey[]) stats[k] = clamp(stats[k] + (effects[k] ?? 0))
 
-      const scores = applyPeople(state.scores, effects.trust, choice.people, choice.leaves)
+      const felt = applyFeelings(state, s, choice, applyPeople(state.scores, effects.trust, choice.people, choice.leaves))
+      const scores = felt.scores
       const left = (choice.leaves ?? []).map((id) => `${id}_left`)
       const flags = [...new Set([...state.flags, ...(choice.flags ?? []), ...left])]
       const target = (choice.post && choice.post.channel) || state.target
-      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { flags, scores }))
+      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { flags, scores }) && present({ flags }, b))
       const mine: Beat[] = choice.post === false ? [] : [{ from: 'you', text: (choice.post && choice.post.text) || choice.text }]
       const next: GameState = {
         ...state,
         stats,
         scores,
+        minds: felt.minds,
         pendingComments: [...state.pendingComments, ...(choice.comments ?? [])],
         flags,
         picks: { ...state.picks, [s.id]: action.index },
@@ -443,7 +637,7 @@ export function choiceOrder(s: Scene): number[] {
   return order
 }
 
-export const SAVE_KEY = 'iamem-save-v6'
+export const SAVE_KEY = 'iamem-save-v7'
 
 /** Loads a game in progress. You always land on the title screen, with the option to continue. */
 export function load(): GameState {

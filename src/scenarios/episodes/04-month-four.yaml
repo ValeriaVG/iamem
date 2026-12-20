@@ -46,6 +46,8 @@ scenes:
       - { narrate: "Gus looks at the laptop. Margo looks at you. Morgan looks at the clock." }
     choices:
       - text: "Happy to help. My team is full with checkout and Snack Swap, so if it's us, something has to move. Morgan, can we decide that this week?"
+        needs: { purpose: 1 }
+        to: team
         verdict: great
         effects: { boss: 1 }
         flags: [invoices_decided]
@@ -63,9 +65,11 @@ scenes:
           - { narrate: "Everyone in the room writes down something different. Gus writes down nothing." }
         why: "It sounds harmless. But to Rex, \"we can look into it\" means \"we're doing it\", and nobody has agreed who, or what it would push back."
       - text: "Easy! My team can have it done in two weeks 💪"
+        needs: { purpose: -1, freedom: -1 }
+        says: [borrowed_deadline]
+        to: [kai, sam, jordan]
         verdict: ouch
         effects: { boss: 1 }
-        people: { kai: -1, sam: -1, jordan: -1 }
         flags: [yes_invoices]
         comments:
           - { by: sam, text: "We're doing invoicing now? On top of checkout AND Snack Swap? Since when?" }
@@ -96,6 +100,8 @@ scenes:
       - { narrate: "Checkout isn't a monolith. It's waiting on the payment provider's review. And nobody has ever done that migration in two weeks. Rex is nodding. Morgan looks at you." }
     choices:
       - text: "Let me take that one, checkout's my team's. The holdup is the payment provider's review, not the code. Gus, happy to walk you through it after."
+        needs: { credit: 1, adoption: 1 }
+        to: team
         verdict: great
         effects: { boss: 1 }
         flags: [gus_walkthrough, claimed_checkout]
@@ -189,9 +195,11 @@ scenes:
           - { narrate: "Gus's team has a meeting about code review that afternoon. It runs over." }
         why: "Gus will probably hear the dig, and it's a public one. But it's friendly, it asks the one question that matters, and now Rex is asking it too."
       - text: "Challenge accepted 💪 My team will ship 15k by Friday. Gus, hope you're ready 😎"
+        needs: { purpose: -1, freedom: -1 }
+        to: [kai, sam, dana]
+        says: [borrowed_deadline, comparison]
         verdict: ouch
         effects: { boss: 1 }
-        people: { kai: -1, sam: -1, dana: -1 }
         flags: [leaderboard_race]
         comments:
           - { by: sam, text: "Apparently we're competing on lines of code now. With AI. Ok." }
@@ -218,8 +226,8 @@ scenes:
       - { from: bruno, text: "can you approve? nobody else wants to review it" }
     choices:
       - text: "Big one! How confident are you in it? Are you ready to be on call after merging it?"
+        needs: { freedom: 1 }
         verdict: great
-        people: { bruno: 1 }
         flags: [bruno_oncall]
         reactions:
           - { from: bruno, text: "on call. like at 3am" }
@@ -236,8 +244,9 @@ scenes:
           - { from: bruno, text: "🚀🚀🚀" }
         why: "Bruno is thrilled and the leaderboard looks great. But nobody read it, including you, and whatever is in the middle of it is in production now."
       - text: "No AI code on my team. Close it."
+        needs: { freedom: -1 }
+        people: { bruno: -1 }
         verdict: oops
-        people: { bruno: -2 }
         comments:
           - { by: bruno, text: "Rex wants AI. Our EM banned AI. Make it make sense." }
         reactions:
@@ -256,8 +265,9 @@ scenes:
       - { from: bruno, text: "so how am I supposed to show I do AI? Rex literally looks at that thing" }
     choices:
       - text: "Forget lines for a sec. What do you do every week that you wish you could clone yourself for?"
+        needs: { adoption: 1 }
+        people: { bruno: 1 }
         verdict: great
-        people: { bruno: 2 }
         flags: [bruno_automates]
         comments:
           - { by: bruno, text: "Asked my EM how to show I do AI. Got a question back. Annoyingly, it worked." }
@@ -272,6 +282,7 @@ scenes:
           - { from: bruno, text: "Rex literally replied to it with 🔥" }
         why: "Kind, but not true, and Bruno knows it. Bruno still doesn't know what good AI use looks like."
       - text: "Keep doing what you did, just in small PRs. Lines are lines - you'll be back on top by Friday."
+        says: [comparison]
         verdict: oops
         people: { bruno: -1 }
         reactions:
@@ -310,6 +321,8 @@ scenes:
       - { from: morgan, text: "So. Invoicing. Three weeks, and I can't find who's building it.", mood: neutral }
     choices:
       - text: "Rex promised invoicing in 3 weeks and nobody owns it - partly my fault, I said we'd look into it. Either my team takes it and Snack Swap moves, or Gus's team takes it and we help with checkout. Your call?"
+        needs: { purpose: 1 }
+        to: team
         verdict: great
         effects: { boss: 1 }
         flags: [invoices_sorted]
@@ -318,9 +331,11 @@ scenes:
           - { from: morgan, text: "And thanks for coming with options, not just a problem.", mood: neutral }
         why: "Admitting it was partly you isn't fun in front of your boss, and now it's Morgan's call, not yours. But three weeks is tight, and somebody is actually doing it."
       - text: "We'll do it. I said we'd look into it, so it's on me, and I'm not dropping it on anyone else. Invoicing, checkout and Snack Swap - all of it. Nights and weekends if we have to 💪"
+        deficits: { kai: [time], sam: [time], jordan: [time] }
+        needs: { purpose: -1, freedom: -1 }
+        to: [kai, sam, jordan]
         verdict: ouch
         effects: { boss: 1, energy: -2 }
-        people: { kai: -2, sam: -1, jordan: -1 }
         flags: [yes_invoices]
         comments:
           - { by: kai, text: "Invoicing, checkout and Snack Swap. At the same time. The EM said 'nights and weekends' out loud." }
@@ -356,6 +371,7 @@ scenes:
     if: yes_invoices
     effects: { energy: -1 }
     people: { sam: -1, jordan: -1 }
+    deficits: { sam: [time], jordan: [time] }
     messages:
       - { from: kai, text: "it's midnight and I'm writing VAT rules" }
       - { from: sam, text: "Snack Swap is 40% done. it's been 40% done for two weeks" }

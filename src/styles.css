@@ -747,104 +747,58 @@ button {
   color: var(--grape);
 }
 
-.kicker {
-  font-family: var(--display);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.75rem 1.5rem;
+.team {
   background: #fff;
   border: 3px solid var(--ink);
   border-radius: 1.25rem;
   padding: 1.25rem;
 }
 
-.stat {
-  display: grid;
-  gap: 0.3rem;
-}
-
-.stat-label {
-  font-weight: 700;
-}
-
-.bar {
-  height: 14px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--mint);
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  background: var(--bubblegum);
-  border-radius: 999px;
-}
-
-.recap {
-  display: grid;
-  gap: 1rem;
-}
-
-.recap-item {
-  background: #fff;
-  border: 2px solid var(--line);
-  border-radius: 1rem;
-  padding: 1rem 1.25rem;
-  display: grid;
-  gap: 0.5rem;
-  position: relative;
-}
-
-.recap-time {
+.team h2 {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.team ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.team-member p {
+  margin: 0;
+}
+
+.team-member.quit {
+  opacity: 0.6;
+}
+
+.team-known {
+  font-size: 0.95rem;
+}
+
+.team-known.unknown {
   color: var(--muted);
 }
 
-.recap-item blockquote {
-  border-left: 4px solid var(--line);
-  padding-left: 0.75rem;
-  font-style: italic;
+.tip {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 2px dashed var(--line);
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
-.lesson {
-  background: var(--mint);
-  border-radius: 0.6rem;
-  padding: 0.5rem 0.75rem;
-}
-
-.sticker {
-  position: absolute;
-  top: -0.6rem;
-  right: 1rem;
-  font-family: var(--display);
-  font-weight: 600;
-  color: #fff;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding: 0.05rem 0.75rem;
-  transform: rotate(3deg);
-}
-
-.sticker.great {
-  background: var(--great);
-}
-.sticker.meh {
-  background: var(--meh);
-}
-.sticker.oops {
-  background: var(--oops);
-}
-.sticker.ouch {
-  background: var(--ouch);
-}
 
 
 
@@ -1039,7 +993,44 @@ button {
   justify-items: center;
 }
 
-.footer p:first-child {
+.book-note {
+  max-width: 40rem;
+  margin-bottom: 1.25rem;
+  background: #fff3cf;
+  border: 2px dashed #d9a21b;
+  border-radius: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--ink);
+  text-align: left;
+}
+
+.book-note h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.4rem;
+  color: var(--grape);
+}
+
+.book-note p {
+  margin: 0;
+}
+
+.book-note cite {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.book-note .book-note-punch {
+  margin-top: 0.75rem;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.15rem;
+}
+
+.footer .made-by {
   font-family: var(--display);
   font-weight: 500;
   font-size: 1rem;

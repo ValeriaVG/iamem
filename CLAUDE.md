@@ -22,7 +22,10 @@ An open-source web game that teaches engineering management. The situations are 
 - A mistake scene should only happen if the player actually made the mistake earlier (branch on a flag), never be forced on them.
 - Tone: cute and funny. Mistakes are funny because they're relatable, never cruel.
 - Quote `why` and `lesson` values: an unquoted colon breaks the YAML.
-- `why` notes are trade-offs, not verdicts: don't repeat the choice back. For a great choice, say what it costs first, then why it's worth it. For a wrong one, admit what it gets you, then what it breaks.
+- `why` and `lesson` aren't shown in the game any more (the debrief shows the team instead); they're the scene's source notes. `why` notes are trade-offs, not verdicts: don't repeat the choice back. For a great choice, say what it costs first, then why it's worth it. For a wrong one, admit what it gets you, then what it breaks.
+- Tag choices with whose needs they hit (`needs:`, `to:`, `says:`): that drives moods, side stories and quitting (`src/minds.ts`). Side-story moments live in `world.yaml` `behaviours`; each happens once per game, and happy ones only after you've talked to that person directly.
+- Your own messages to another channel go in reactions with `in: <channel>`, not in a narration.
+- The debrief only quotes stakeholders' real lines from the episode. Never write lines they didn't say in the game.
 - Choices should move specific people's scores (`people:`) and leave anonymous `comments:` for the next pulse survey. That's what makes the eNPS feel real.
 - Playtest feedback so far: the pacing is good; character names shouldn't feel AI-generated (Priya was renamed Margo); avoid jokes that hinge on a single typo; pulse surveys every two weeks, not weekly; never make the player click twice to reach the next scene.
 
@@ -36,5 +39,5 @@ An open-source web game that teaches engineering management. The situations are 
 ## Conventions
 
 - AI involvement is disclosed openly: keep the footer "Made by ValeriaVG & Claude with 💜" and the "Made with AI" section of the README.
-- Fictional company (Snackbox) and characters only. Never use real companies, people or products' branding.
+- Fictional company (Snackbox) and characters only. Never use real companies, people or products' branding. One exception: the "Worth reading" note crediting The Phoenix Project and The Unicorn Project, which some scenes ended up resembling.
 - Bump `SAVE_KEY` in `src/engine.ts` when the saved state's shape changes.

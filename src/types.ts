@@ -17,6 +17,64 @@ export interface Person {
   score?: number
   /** The episode this person joins the team in. Defaults to 1. */
   joins?: number
+  /** goal: wants a clear objective and to see their contribution land. vision: wants freedom to build it their way, and people using it. */
+  drive?: Drive
+  /** close: likes a manager who's a person. distant: likes a manager who keeps it professional. */
+  distance?: Distance
+  /** Fixed touchy subject; otherwise one is picked at random from world.touchy per playthrough. */
+  touchy?: string
+  /** Stakeholders: which of your stats their mood follows in the debrief. */
+  watches?: 'boss' | 'delivery' | 'both'
+}
+
+export type Drive = 'goal' | 'vision'
+export type Distance = 'close' | 'distant'
+/** Needs that come with a drive or a distance, plus deficits (only count while someone has them). */
+export type Need = 'purpose' | 'credit' | 'freedom' | 'adoption' | 'warmth' | 'space' | 'fear' | 'time' | 'knowledge'
+export type Stage = 'content' | 'subtle' | 'frustrated' | 'angry' | 'furious'
+
+/** Who a choice's or a scene's needs and touchy subjects land on. 'team' is everyone on the team. */
+export type Audience = 'team' | string[]
+
+/** What one team member carries around: hidden from the player except through what they say. */
+export interface Mind {
+  /** Mistakes against a need (or 'touchy'), counted. One fades; two or more stick until you make up for them. */
+  strikes: Partial<Record<Need | 'touchy', number>>
+  /** When each need was last hurt, in scenes played. A single strike fades two scenes later. */
+  hurtAt: Partial<Record<Need | 'touchy', number>>
+  deficits: Need[]
+  touchy: string
+  /** Needs (and 'touchy') this person has told you about. */
+  known: string[]
+  /** Behaviours already shown. Each one happens once per game. */
+  done: string[]
+  /** Times you met one of their needs one-to-one (a DM, a 1:1, a choice aimed at them). Team-wide goodwill doesn't count. */
+  met?: number
+}
+
+/** Something a team member does on their own between scenes, picked by how they feel. */
+export interface Behaviour extends Conditions {
+  id: string
+  /** Only once this other behaviour has happened (in this game). */
+  after?: string
+  /** Stages this can happen at. */
+  stage: Stage | Stage[]
+  /** Only when this is what hurts most ('touchy' for a touchy subject). */
+  need?: Need | 'touchy'
+  drive?: Drive
+  distance?: Distance
+  who?: string
+  /** A score check on the person, e.g. ">=8". */
+  trust?: string
+  /** engineering, general or dm (their DM with you, if there is one; otherwise engineering). */
+  channel: string
+  text?: string
+  narrate?: string
+  /** They tell you what's wrong: the need (or touchy subject) goes into what you know about them. */
+  reveals?: boolean
+  /** What this shows you about them, even when nothing's wrong. Goes into what you know about them. */
+  tells?: Need
+  weight?: number
 }
 
 export interface Comment {
@@ -43,6 +101,8 @@ export interface Beat extends Conditions {
   react?: string
   by?: string
   typing?: string
+  /** Post this in another channel instead of the scene's (e.g. what you tell the team after a meeting). */
+  in?: string
   /** Internal: where the survey card goes. */
   survey?: boolean
 }
@@ -60,6 +120,14 @@ export interface Choice {
   /** What gets posted as your message. Defaults to `text` in the scene's channel; false posts nothing. */
   post?: false | { channel?: string; text?: string }
   why: string
+  /** Which needs this feeds (+1) or hurts (-1). Only lands on people who have that need. */
+  needs?: Partial<Record<Need, number>>
+  /** Touchy subjects this choice brings up, e.g. [status_check]. */
+  says?: string[]
+  /** Who needs and says land on. Defaults to the people in the scene: the DM, the attendees, or the whole team in a channel. */
+  to?: Audience
+  /** Deficits this choice gives people, e.g. { otto: [knowledge] }. */
+  deficits?: Record<string, Need[]>
 }
 
 export interface Scene extends Conditions {
@@ -75,6 +143,8 @@ export interface Scene extends Conditions {
   /** For scenes without choices: what the scene itself changes when it plays. */
   effects?: Effects
   people?: Record<string, number>
+  /** Deficits people pick up when this scene plays, e.g. { sam: [time] }. */
+  deficits?: Record<string, Need[]>
 }
 
 export interface Channel {
@@ -104,6 +174,13 @@ export interface World {
   cast: Record<string, Person>
   channels: Channel[]
   survey_fillers?: Record<'promoter' | 'passive' | 'detractor', string[]>
+  /** What each need means, for the debrief ("Kai told you they need ..."). */
+  needs?: Partial<Record<Need, string>>
+  /** Touchy subjects: one per person, picked at random unless the cast sets one. */
+  touchy?: Record<string, { label: string; tell: string }>
+  behaviours?: Behaviour[]
+  /** Pulse comments from people who are frustrated or worse, by what hurts. */
+  survey_hints?: Partial<Record<Need | 'touchy', string[]>>
 }
 
 export interface SurveyResult {

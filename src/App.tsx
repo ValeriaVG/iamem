@@ -7,16 +7,20 @@ import {
   episodes,
   load,
   loadProgress,
-  MAX_STAT,
   reducer,
   save,
   scene,
+  stakeholders,
   upcoming,
   world,
   type Action,
   type GameState,
 } from './engine'
-import type { EndingKey, Item, Mood, Person, StatKey, SurveyResult, Verdict } from './types'
+import { stageOf } from './minds'
+import type { EndingKey, Item, Mood, Person, Stage, SurveyResult } from './types'
+
+/** Every playthrough gets its own little randomness (touchy subjects, who does what between scenes). */
+const newSeed = () => Math.floor(Math.random() * 2147483647)
 
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -105,7 +109,7 @@ function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch
               <p className="episode-note">{note}</p>
               <button
                 className={primary ? 'btn' : 'btn btn-quiet'}
-                onClick={() => dispatch({ type: 'start', episode: ep.id })}
+                onClick={() => dispatch({ type: 'start', episode: ep.id, seed: newSeed() })}
               >
                 {done ? 'Play again' : ep.number === 1 ? 'Start your first day' : 'Start'}
               </button>
@@ -475,12 +479,6 @@ function Composer({
   return <div className="composer idle">{s.type === 'chat' ? 'Waiting for your turn…' : ' '}</div>
 }
 
-const verdictLabel: Record<Verdict, string> = { great: 'Nailed it', meh: 'Meh', oops: 'Oops', ouch: 'Ouch' }
-// Energy is still tracked (choices in the YAML can change it) but isn't shown until it affects the story.
-const statLabel: Partial<Record<StatKey, string>> = {
-  delivery: 'Delivery',
-  boss: "Your boss's confidence",
-}
 
 const endingMood: Record<EndingKey, Mood> = { perfect: 'happy', good: 'happy', mixed: 'surprised', bad: 'meh' }
 
@@ -503,9 +501,6 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
       <header className="debrief-head">
         <Blob hue={YOU.hue} face="round" mood={ending.mood} size={120} />
         <div>
-          <p className="kicker">
-            {greats} of {total} handled like a pro
-          </p>
           <h1>{ending.title}</h1>
           <p>{ending.text}</p>
         </div>
@@ -532,37 +527,14 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
         </ol>
       </section>
 
-      <section className="stats" aria-label="How things stand">
-        {(Object.keys(statLabel) as StatKey[]).map((k) => (
-          <div className="stat" key={k}>
-            <span className="stat-label">{statLabel[k]}</span>
-            <span className="bar" role="meter" aria-valuemin={0} aria-valuemax={MAX_STAT} aria-valuenow={state.stats[k]}>
-              <span style={{ width: `${(state.stats[k] / MAX_STAT) * 100}%` }} />
-            </span>
-          </div>
-        ))}
-      </section>
 
-      <ol className="recap">
-        {played.map((s) => {
-          const c = s.choices![state.picks[s.id]]
-          return (
-            <li key={s.id} className="recap-item">
-              <p className="recap-time">{s.time}</p>
-              <span className={`sticker ${c.verdict}`}>{verdictLabel[c.verdict]}</span>
-              <blockquote>{c.text}</blockquote>
-              <p>{c.why}</p>
-              <p className="lesson">
-                <strong>What works:</strong> {s.lesson}
-              </p>
-            </li>
-          )
-        })}
-      </ol>
+      <Team state={state} />
+
+      <Stakeholders state={state} />
 
       <div className="debrief-actions">
         {nextEp && (
-          <button className="btn btn-big" onClick={() => dispatch({ type: 'start', episode: nextEp.id })}>
+          <button className="btn btn-big" onClick={() => dispatch({ type: 'start', episode: nextEp.id, seed: newSeed() })}>
             Play episode {nextEp.number}: {nextEp.title}
           </button>
         )}
@@ -575,12 +547,114 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
   )
 }
 
+const stageLabel: Record<Stage, string> = {
+  content: 'Doing fine',
+  subtle: 'A bit off',
+  frustrated: 'Frustrated',
+  angry: 'Angry',
+  furious: 'Polishing their CV',
+}
+const stageMood: Record<Stage, Mood> = { content: 'happy', subtle: 'neutral', frustrated: 'meh', angry: 'angry', furious: 'angry' }
+
+/** One tip per debrief, a different one each episode. */
+const TIPS = [
+  'People tell you more as they come to trust you.',
+  "Keep an eye on the unread badges. The team doesn't stop when you're in a meeting.",
+  'The same answer can land well with one person and badly with another.',
+  "One slip fades. The same slip twice doesn't.",
+]
+
+/** What you know about your team: only what they've told you. Trust is how you find out more. */
+function Team({ state }: { state: GameState }) {
+  const tip = TIPS[(currentEpisode(state).number - 1) % TIPS.length]
+  const ids = [...Object.keys(state.scores), ...state.quit]
+  if (!ids.some((id) => state.minds[id])) return null
+  return (
+    <section className="team" aria-label="Your team">
+      <h2>Your team</h2>
+      <ul>
+        {ids.map((id) => {
+          const p = person(id)
+          const mind = state.minds[id]
+          if (!mind) return null
+          const quit = state.quit.includes(id)
+          const stage = stageOf(mind)
+          const known = mind.known.map((k) => (k === 'touchy' ? world.touchy?.[mind.touchy]?.label : world.needs?.[k as keyof typeof world.needs])).filter(Boolean)
+          return (
+            <li key={id} className={`team-member${quit ? ' quit' : ''}`}>
+              <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={quit ? 'meh' : stageMood[stage]} size={56} />
+              <div>
+                <p className="team-name">
+                  <strong>{p.name}</strong> <span className="role">
+                    {quit ? 'Handed in their notice' : stage === 'content' && (state.scores[id] ?? 0) < 7 ? 'Says they’re fine' : stageLabel[stage]}
+                  </span>
+                </p>
+                {known.length ? (
+                  <p className="team-known">You've learned: {known.join('; ')}.</p>
+                ) : (
+                  <p className="team-known unknown">Hasn't told you much yet.</p>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="tip">
+        <strong>Tip:</strong> {tip}
+      </p>
+    </section>
+  )
+}
+
+/** What the people above you and around you think of you this episode. Energy is tracked but not shown. */
+function Stakeholders({ state }: { state: GameState }) {
+  const people = stakeholders(state)
+  if (!people.length) return null
+  const moods: Record<string, Mood> = { high: 'happy', mid: 'neutral', low: 'meh' }
+  return (
+    <section className="team" aria-label="Stakeholders">
+      <h2>Stakeholders</h2>
+      <ul>
+        {people.map(({ id, level, quote }) => {
+          const p = person(id)
+          return (
+            <li key={id} className="team-member">
+              <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={moods[level]} size={56} />
+              <div>
+                <p className="team-name">
+                  <strong>{p.name}</strong> <span className="role">{p.role}</span>
+                </p>
+                <p className="team-known">“{quote}”</p>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 const REPO = 'https://github.com/ValeriaVG/iamem'
 
 function Footer() {
   return (
     <footer className="footer">
-      <p>
+      <aside className="book-note" aria-label="Worth reading">
+        <h2>Worth reading</h2>
+        <p>
+          It wasn't the plan, but some AI-written scenes ended up resembling{' '}
+          <a href="https://itrevolution.com/product/the-phoenix-project/" target="_blank" rel="noopener noreferrer">
+            <cite>The Phoenix Project: A Novel about IT, DevOps, and Helping Your Business Win</cite>
+          </a>{' '}
+          (Gene Kim, Kevin Behr and George Spafford) and{' '}
+          <a href="https://itrevolution.com/product/the-unicorn-project/" target="_blank" rel="noopener noreferrer">
+            <cite>The Unicorn Project: A Novel about Digital Disruption, Developers, and Overthrowing the Ancient Powerful Order</cite>
+          </a>{' '}
+          (Gene Kim).
+        </p>
+        <p className="book-note-punch">Both are worth reading - and they're 100% human written.</p>
+      </aside>
+      <p className="made-by">
         Made by <a href="https://valeriavg.dev/" target="_blank" rel="noopener noreferrer">
           ValeriaVG
         </a> &amp; Claude with 💜

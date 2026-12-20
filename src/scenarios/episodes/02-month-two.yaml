@@ -27,8 +27,10 @@ scenes:
       - { from: margo, text: "Rex wants to tell them Friday. Can we do Friday?? 🥺" }
     choices:
       - text: "Let me check with the team today and come back with a date I can stand behind. Is Friday a real deadline, or a wish?"
+        needs: { purpose: 1, freedom: 1 }
+        to: team
         verdict: great
-        effects: { boss: 1, delivery: 1, trust: 1 }
+        effects: { boss: 1, delivery: 1 }
         flags: [export_checked]
         comments:
           - { by: kai, text: "EM asked us before committing to a date. Wild. Love it." }
@@ -38,9 +40,11 @@ scenes:
           - { narrate: "By 4pm you have a real answer: CSV export by Friday, the fancy PDF the week after. Margo takes it." }
         why: "Margo waits until the afternoon for an answer. In return you found out Friday was a wish, and the date you give is one the team agreed to."
       - text: "Friday works! 🚀"
+        needs: { purpose: -1, freedom: -1 }
+        says: [borrowed_deadline]
+        to: [jordan, kai]
         verdict: ouch
         effects: { boss: 1 }
-        people: { jordan: -1, kai: -1 }
         flags: [promised_export]
         comments:
           - { by: jordan, text: "Found out from Margo that we're shipping the export Friday. Cool." }
@@ -49,8 +53,10 @@ scenes:
           - { react: "🎉", by: margo }
         why: "Fast, confident and unchecked. You haven't asked a single engineer, and the date already belongs to two customers."
       - text: "Probably Friday? I'd need to double-check with the team, but I don't see why not - it's mostly a CSV, right? Don't quote me on it though!"
+        needs: { purpose: -1, freedom: -1 }
+        says: [borrowed_deadline]
+        to: [jordan, kai]
         verdict: oops
-        people: { jordan: -1, kai: -1 }
         flags: [promised_export]
         comments:
           - { by: kai, text: "Apparently we're shipping the export Friday? Who decided that?" }
@@ -78,8 +84,9 @@ scenes:
       - { from: sam, text: "it's fine. it's just. yeah" }
     choices:
       - text: "Thanks for telling me, I know that wasn't easy. Yes, pair with Dana this sprint. And I'll talk to Bruno about how we do reviews here."
+        needs: { warmth: 1 }
+        people: { sam: 1 }
         verdict: great
-        people: { sam: 2 }
         flags: [sam_protected]
         comments:
           - { by: sam, text: "Raised something awkward and it was actually handled. Didn't expect that." }
@@ -88,9 +95,11 @@ scenes:
           - { from: sam, text: "honestly I don't even mind the feedback. I just can't learn anything from 'lol no'" }
         why: "It costs you an awkward talk with Bruno, and Dana gets a pairing partner on top of everything else. But moving Sam alone would leave the reviews exactly as they are."
       - text: "Bruno's just fast. Maybe try to keep up? Honestly, we could all be a bit more like Bruno."
+        needs: { credit: -1 }
+        people: { sam: -2 }
+        says: [comparison]
         verdict: ouch
         effects: { trust: -1 }
-        people: { sam: -3 }
         flags: [more_like_bruno]
         comments:
           - { by: sam, text: "Was told to 'keep up with Bruno'. Cool." }
@@ -115,6 +124,7 @@ scenes:
       - { from: bruno, text: "You wanted to chat? I've got a deploy in 20.", mood: neutral }
     choices:
       - text: "You're brilliant, and things get done because of you. But look where this goes: no vacation, no day off, because nobody else knows how - and the only person who could teach them is too busy. Let's start with reviews: if something's wrong, say what and why."
+        needs: { adoption: 1 }
         verdict: great
         effects: { trust: 1 }
         flags: [framed_bruno]
@@ -135,8 +145,9 @@ scenes:
           - { from: bruno, text: "Thanks. Gotta run.", mood: happy }
         why: "Bruno leaves happy and you skip an awkward talk. But doing nothing is a decision too: everyone else just learned what's acceptable here."
       - text: "I'll be honest, because I think you can take it: your review comments are rude, and people have started complaining to me. It's affecting the whole team's mood, and I can't have that. I need it to stop, starting this week. Okay?"
+        needs: { warmth: -1 }
+        people: { bruno: -2 }
         verdict: ouch
-        people: { bruno: -3 }
         flags: [bruno_defensive]
         comments:
           - { by: bruno, text: "Apparently I'm the problem now. Noted." }
@@ -157,13 +168,16 @@ scenes:
       - { from: bruno, text: "Seriously. I've explained the export job three times.", mood: angry }
     choices:
       - text: "Okay. Show me. Next time you review one of Sam's PRs, explain what's wrong and why, and I'll sit in. Then I can give you both feedback, and I'll understand what's really going on."
+        needs: { freedom: 1 }
         verdict: great
-        people: { bruno: 1 }
         flags: [bruno_show_me]
         reactions:
           - { from: bruno, text: "...fine. But you'll see.", mood: meh }
         why: "An hour in someone else's review, and it might prove Bruno right about something. It's also the only way to find out who actually needs the feedback."
       - text: "You're right, they're slow. I'll see about hiring better people."
+        needs: { credit: -1 }
+        says: [comparison]
+        to: [dana, sam, jordan, kai]
         verdict: ouch
         effects: { trust: -3 }
         flags: [bruno_unchanged]
@@ -210,6 +224,8 @@ scenes:
           - { from: margo, text: "I can scroll up" }
         why: "Margo can scroll up. Everyone can always scroll up."
       - text: "I'm so sorry, this is really frustrating. To be clear, the team told me they'd have it done by Friday, so I'm as surprised as you are. I'll make sure there are consequences."
+        needs: { credit: -1 }
+        to: team
         verdict: ouch
         effects: { trust: -3, boss: -1 }
         comments:
@@ -247,8 +263,9 @@ scenes:
       - { from: jordan, text: "When am I getting promoted to senior? It's been 18 months.", mood: meh }
     choices:
       - text: "Love that you want to take that step. Here's what I need to see to be able to advocate for you: spotting problems before someone hands them to you, and being someone people come to for advice."
+        needs: { purpose: 1 }
+        people: { jordan: 1 }
         verdict: great
-        people: { jordan: 2 }
         flags: [jordan_path]
         comments:
           - { by: jordan, text: "Finally know what 'senior' means here. And I have a plan." }
@@ -264,8 +281,9 @@ scenes:
           - { from: jordan, text: "!!! thank you!!", mood: happy }
         why: "Feels kind. But you promised something you can't deliver, and Jordan still doesn't know what to work on."
       - text: "You'll get promoted when I say so. Don't bring it up again."
+        needs: { purpose: -1 }
+        people: { jordan: -3 }
         verdict: ouch
-        people: { jordan: -4 }
         comments:
           - { by: jordan, text: "Asked about growth. Was told to stop asking." }
         reactions:
@@ -293,6 +311,7 @@ scenes:
       - { from: jordan, text: "hey! so? did you talk to them? 👀" }
     choices:
       - text: "I owe you a better answer: I shouldn't have promised that. To advocate for you, I need to see you spotting problems before they're handed to you, and people coming to you for advice. Want to run the export job's incident review?"
+        needs: { purpose: 1 }
         verdict: great
         people: { jordan: -1 }
         flags: [jordan_path]
@@ -301,8 +320,9 @@ scenes:
           - { from: jordan, text: "ok. honestly that's more useful than a yes. I'll take the incident review" }
         why: "Jordan is disappointed, and you look worse than you did last week. But owning the empty promise now beats making a second one."
       - text: "Not yet, but it's definitely on my radar! These things take a bit of time with all the planning going on, but I've mentioned you, and you're top of my list. Soon, I promise!"
+        needs: { purpose: -1 }
+        people: { jordan: -2 }
         verdict: ouch
-        people: { jordan: -3 }
         comments:
           - { by: jordan, text: "Still waiting on that promotion chat. 'Soon.'" }
         reactions:

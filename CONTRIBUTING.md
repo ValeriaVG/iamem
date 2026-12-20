@@ -34,8 +34,8 @@ Episodes live in `src/scenarios/episodes/`, and the cast and channels in `src/sc
       reactions:
         - { from: rex, text: "ok good q" }
         - { react: "👀", by: dana }
-      why: "Shown in the debrief."
-  lesson: "The takeaway, from someone who's been there."
+      why: "Writer's note: what this choice costs and gets you."
+  lesson: "The takeaway, from someone who's been there (a writer's note for now)."
 ```
 
 Then:

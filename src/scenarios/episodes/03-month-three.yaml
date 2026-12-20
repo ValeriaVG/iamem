@@ -23,6 +23,7 @@ scenes:
     time: Week 9, Monday 9:30am
     type: chat
     channel: general
+    deficits: { otto: [knowledge] }
     messages:
       - { from: margo, text: "EVERYONE say hi to Otto!!! our new junior engineer 🎉🎉" }
       - { react: "👋", by: sam }
@@ -54,6 +55,7 @@ scenes:
           - { from: kai, text: "there's a read replica. it might be recent. on it" }
         why: "Rex wanted a name and doesn't get one, which Rex won't love. Updates every 30 minutes give Rex something better to hold on to while you fix it."
       - text: "Already handled. Otto no longer works here."
+        deficits: { dana: [fear], sam: [fear], jordan: [fear], kai: [fear], bruno: [fear] }
         verdict: ouch
         effects: { boss: 1, trust: -2 }
         leaves: [otto]
@@ -85,8 +87,9 @@ scenes:
       - { from: otto, text: "Should I just resign?" }
     choices:
       - text: "No. Let's fix the problem first and then talk about how we could prevent it in the future. I'm pretty sure it wasn't your intention."
+        needs: { knowledge: 1 }
+        people: { otto: 1 }
         verdict: great
-        people: { otto: 2 }
         flags: [otto_ok]
         comments:
           - { by: otto, text: "Deleted prod in my first week and my manager's first question was how to stop it happening again. I'm staying forever." }
@@ -104,6 +107,7 @@ scenes:
           - { from: otto, text: "...are we both just sorry now?" }
         why: "Kind, but now there are two people apologising and nobody fixing anything."
       - text: "Yes, that would probably be easiest for everyone."
+        deficits: { dana: [fear], sam: [fear], jordan: [fear], kai: [fear], bruno: [fear] }
         verdict: ouch
         effects: { trust: -2 }
         leaves: [otto]
@@ -170,6 +174,7 @@ scenes:
     type: meeting
     title: 1:1 with Dana
     attendees: [dana]
+    deficits: { dana: [fear] }
     messages:
       - { from: dana, text: "I'll be direct.", mood: neutral }
       - { from: dana, text: "I have an offer from another company. Are layoffs coming?", mood: meh }
@@ -177,8 +182,9 @@ scenes:
       - { narrate: "You know about the rumour. Morgan made sure of that.", if: knows_secret }
     choices:
       - text: "I'm not aware of a decision to lay anyone off. I'm sorry to hear that you're considering other options. Could you tell me more about what we would need to ensure to keep you here?"
+        needs: { fear: 1 }
+        people: { dana: 1 }
         verdict: great
-        people: { dana: 2 }
         flags: [dana_stays]
         comments:
           - { by: dana, text: "Told my EM I had an offer. Got asked what I actually want instead of a guilt trip. Still here." }
@@ -188,6 +194,7 @@ scenes:
           - { narrate: "It's true. It doesn't feel great, knowing what you know.", if: knows_secret }
         why: "It's not the promise Dana was hoping for, and it might not be enough. But it's true, and asking what would keep Dana gives you a chance the offer didn't."
       - text: "Yes, I heard the rumours, but nothing is decided yet. What's the offer? Are they hiring?!"
+        needs: { fear: -1 }
         verdict: ouch
         effects: { trust: -2, boss: -2 }
         flags: [leaked_layoffs]
@@ -223,6 +230,7 @@ scenes:
     time: Week 11, Sunday 8:12am
     type: chat
     channel: dm-jordan
+    deficits: { jordan: [fear] }
     messages:
       - { narrate: "Cloud billing alert: $38,000 spent overnight. Someone is mining crypto on Snackbox's account." }
       - { from: jordan, text: "I pushed the cloud keys to a public repo by accident. I rotated them already." }
@@ -230,8 +238,8 @@ scenes:
       - { narrate: "Jordan has been trying so hard to spot problems before anyone else does. This one, Jordan spotted first.", if: jordan_path }
     choices:
       - text: "I understand it was an honest mistake, but it's a serious security incident and we can't keep it quiet. Report it yourself: tell security and post it in #incidents. I'll back you up."
+        needs: { fear: 1 }
         verdict: great
-        people: { jordan: 1 }
         flags: [jordan_disclosed]
         reactions:
           - { from: jordan, text: "...yeah. ok. writing it now" }
@@ -244,20 +252,23 @@ scenes:
           - { from: jordan, text: "thank you thank you thank you 🙏" }
         why: "It feels kind. But a $38,000 bill doesn't stay between anyone, and now it's a security incident nobody looked into."
       - text: "Reminder for everyone: Jordan leaked our cloud keys and cost us $38k. Please check what you push. Don't be like Jordan."
+        needs: { fear: -1 }
+        to: [jordan]
+        people: { jordan: -2 }
         verdict: ouch
         effects: { trust: -2 }
-        people: { jordan: -4 }
         flags: [humiliated_jordan]
         post: { channel: engineering }
         reactions:
           - { narrate: "Nobody posts in #engineering for the rest of the day." }
         why: "Everyone learns one thing: if you make a mistake, hide it better than Jordan did."
       - text: "Okay, first: thank you for telling me straight away. Leave it with me - I'll report it to security and post in #incidents myself, and I'll keep your name out of it. Go get some rest."
+        needs: { fear: 1 }
         verdict: meh
-        people: { jordan: 1 }
         reactions:
           - { from: jordan, text: "really?? thank you 🙏" }
-          - { narrate: "You post the incident. Security asks who pushed the keys. You say you'd rather not say. Security asks again, louder." }
+          - { in: incidents, from: you, text: "Security incident: our cloud keys were exposed overnight and used to run crypto miners, about $38k. Keys are rotated. More soon." }
+          - { in: incidents, narrate: "Security asks who pushed the keys. You say you'd rather not say. Security asks again, louder." }
         why: "Jordan is relieved, and the incident does get reported. But you took the one thing that would have made Jordan look senior: owning it."
     lesson: "It was an honest mistake, but it's a serious security incident. Don't hide it and don't humiliate anyone - let them report it and disclose it themselves, and back them up. That builds trust and lets everyone learn."
 

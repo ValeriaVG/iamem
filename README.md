@@ -24,11 +24,12 @@ Your choices carry over: whoever you sidelined in month one remembers it in mont
 - **Choose what to say or do.** Some choices are great, some are well-meant but go badly, and some are the classic mistakes everyone makes once.
 - **Your team keeps score.** Each engineer has a hidden 0-10 "would you recommend this team?" score. Every two weeks you get the eNPS (% promoters minus % detractors), plus anonymous comments about what you did since the last one.
 - **Consequences come back later.** Promise a date on day one, and your VP will bring it up in week four.
-- **Debrief.** At the end you see your eNPS trend, how you handled each situation, and what actually works.
+- **People have personalities.** Some want a goal, some want a vision; some like a chat, some want to be left alone. Push the wrong button a few times and they get frustrated, then angry, then they hand in their notice. Things happen in other channels while you're busy (worth a look).
+- **Debrief.** At the end you see your eNPS trend, how everyone on the team is doing, what you've learned about them, and the last thing each stakeholder said to you.
 
 | Every two weeks, the pulse survey | At the end, the debrief |
 | --- | --- |
-| ![Pulse survey with an eNPS of +80 and anonymous comments like "EM asked us before committing to a date. Wild. Love it."](docs/screenshots/survey.png) | ![Debrief titled "Bus factor: five" with the team's eNPS going from -20 to +100](docs/screenshots/debrief.png) |
+| ![Pulse survey with an eNPS of +80 and anonymous comments like "EM asked us before committing to a date. Wild. Love it."](docs/screenshots/survey.png) | ![Debrief titled "Clockwork": eNPS from -40 to +40, the whole team doing fine, and Morgan saying "Fine. Thank you."](docs/screenshots/debrief.png) |
 
 <p align="center"><img src="docs/screenshots/mobile.png" width="280" alt="The game on a phone: Margo asks when the billing revamp ships, and is relieved you asked what done looks like"></p>
 
@@ -40,7 +41,7 @@ Honestly, the mistakes are the best part. Fire the new junior, leak a rumour, as
 | --- | --- |
 | ![Rex asks who deleted prod, you reply "Already handled. Otto no longer works here." Rex says "good", and the narrator notes the onboarding doc is still there](docs/screenshots/bad-fired.png) | ![Dana asks if layoffs are coming, you ask "What's the offer? Are they hiring?!", and Dana replies "...I'll send you the link."](docs/screenshots/bad-hiring.png) |
 | **Hear about it at the next pulse survey** | **Get an ending you'll remember** |
-| ![eNPS of -100 with comments like "New person got fired for following our own onboarding doc. Noted. Not touching anything ever again."](docs/screenshots/bad-survey.png) | ![Debrief titled "Everyone's on LinkedIn", with eNPS at -100](docs/screenshots/bad-debrief.png) |
+| ![eNPS of -100 with comments like "New person got fired for following our own onboarding doc. Noted. Not touching anything ever again."](docs/screenshots/bad-survey.png) | ![Debrief titled "The team made a new group chat. You're not in it.", with eNPS at -100 and Dana and Sam angry](docs/screenshots/bad-debrief.png) |
 
 ## Run it locally
 
