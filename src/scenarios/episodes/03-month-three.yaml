@@ -126,7 +126,7 @@ scenes:
     type: chat
     channel: engineering
     away: [bruno]
-    people: { sam: -1 }
+    people: { sam: -2 }
     comments:
       - { by: sam, text: "Ran the export job solo this week. It's fine. I didn't sleep but it's fine." }
     messages:
@@ -148,7 +148,7 @@ scenes:
     time: Week 11, Monday 9:10am
     type: chat
     channel: engineering
-    people: { bruno: 1, sam: 1 }
+    people: { bruno: 1, sam: 2 }
     messages:
       - { from: bruno, text: "back. read every PR from last week" }
       - { from: bruno, text: "sam, the 3am export fix was correct. one comment." }

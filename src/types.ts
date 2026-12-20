@@ -146,6 +146,8 @@ export interface Scene extends Conditions {
   comments?: Comment[]
   /** Team members who are off for the rest of this week, like a choice's `away`. */
   away?: string[]
+  /** People who left (or were fired) and come back to the team, with the score they come back with, e.g. { dana: 6 }. */
+  returns?: Record<string, number>
   /** Deficits people pick up when this scene plays, e.g. { sam: [time] }. */
   deficits?: Record<string, Need[]>
 }

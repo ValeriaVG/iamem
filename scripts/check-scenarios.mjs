@@ -115,6 +115,7 @@ for (const [file, ep] of episodes) {
     }
     for (const k of Object.keys(s.effects ?? {})) if (!stats.has(k)) fail(file, `${where}: unknown effect "${k}"`)
     for (const id of s.away ?? []) if (!team.has(id)) fail(file, `${where}: "${id}" can't be away, they're not on the team`)
+    for (const id of Object.keys(s.returns ?? {})) if (!team.has(id)) fail(file, `${where}: "${id}" can't come back, they were never on the team`)
     for (const cm of s.comments ?? []) if (!people.has(cm.by)) fail(file, `${where}: unknown comment author "${cm.by}"`)
     for (const id of Object.keys(s.people ?? {})) if (!team.has(id)) fail(file, `${where}: "${id}" isn't on the team`)
     checkDeficits(file, where, s.deficits)

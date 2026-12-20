@@ -1,0 +1,532 @@
+# I am EM, episode 5. See 01-first-month.yaml for how episode files work.
+# Dana and Bruno, who fought over a variable name in episode 1, get along. Then they really don't. Answers: stories/round-09-romance.md.
+# The joke is always on the EM's awkwardness, never on Dana or Bruno. Nobody tells you anything, and the right move is to keep it that way
+# until the work suffers: then it's 1:1s about what you saw and its impact, and you ask for their side.
+# Every romance scene needs both of them. Whoever left in an earlier episode is rehired in the first scene (returns:).
+# If Dana moves to Gus's team this month, the work stays: everyone else picks it up after the last pulse.
+
+id: month-five
+number: 5
+title: lgtm ✨
+blurb: >-
+  Dana and Bruno stop arguing in code reviews. Then they really, really start again.
+  Nobody has told you anything, and you'd like to keep it that way.
+
+# If the player hasn't finished episode 4, the team starts here.
+start_scores: { dana: 8, bruno: 8, sam: 9, jordan: 9, kai: 9, otto: 9 }
+
+endings:
+  perfect: { title: Boring again, text: "Dana and Bruno review each other's code like nothing happened. As far as the rest of Snackbox knows, nothing did." }
+  good: { title: Mostly professional, text: "A few awkward weeks and one late release. No diagrams in #general." }
+  mixed: { title: Everyone has a theory, text: "The side channel about Dana and Bruno has more members than #engineering." }
+  bad: { title: Get a room, text: "They did. Two separate ones, on two separate teams." }
+
+scenes:
+  - id: dana-rehired
+    if: dana_left
+    time: Week 17, Monday 9:00am
+    type: chat
+    channel: general
+    returns: { dana: 6 }
+    messages:
+      - { narrate: "Morgan rehired Dana. Morgan did not ask you first, which is fair.", if: fired_dana }
+      - { narrate: "Dana's new job lasted three weeks. Morgan made a call.", unless: fired_dana }
+      - { from: dana, text: "hi. I'm back. don't make it weird." }
+      - { react: "🎉", by: sam }
+      - { from: jordan, text: "WELCOME BACK!! your desk plant survived" }
+
+  - id: bruno-rehired
+    if: bruno_left
+    time: Week 17, Monday 9:05am
+    type: chat
+    channel: general
+    returns: { bruno: 6 }
+    messages:
+      - { narrate: "Bruno's new job lasted three weeks. \"They review with emoji only.\" Morgan rehired Bruno the same afternoon." }
+      - { from: bruno, text: "I'm back. Nobody touch the export job." }
+      - { react: "🫡", by: sam }
+
+  - id: sparkles
+    unless: [dana_left, bruno_left]
+    time: Week 17, Monday 10:12am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "PR #502 by Dana. Reviewed by Bruno. Approved in four minutes." }
+      - { from: bruno, text: "lgtm ✨" }
+      - { from: dana, text: "thank you 🙂" }
+      - { from: sam, text: "did bruno just use a sparkle" }
+      - { react: "👀", by: kai }
+      - { from: jordan, text: "is that allowed??" }
+
+  - id: same-thread
+    unless: [dana_left, bruno_left]
+    time: Week 17, Wednesday 3:30pm
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "PR #506 by Bruno. Dana's review: \"love this. one tiny nit, only if you want 🙂\"" }
+      - { from: bruno, text: "for you? always 😊" }
+      - { react: "😳", by: otto }
+      - { from: sam, text: "...I'll just be over here" }
+    choices:
+      - text: "(Say nothing. Go back to your own PRs.)"
+        post: false
+        verdict: great
+        needs: { space: 1 }
+        to: [dana, bruno]
+        comments:
+          - { by: jordan, text: "Are we all just pretending we didn't see PR #506?" }
+        reactions:
+          - { narrate: "You close the tab. Someone starts a side channel about it. Five people join by lunch. You are not one of them." }
+      - text: "get a room 😏"
+        verdict: ouch
+        people: { dana: -2, bruno: -2, kai: 1 }
+        needs: { space: -1 }
+        to: [dana, bruno]
+        flags: [get_a_room]
+        comments:
+          - { by: dana, text: "Got called out in #engineering for a review comment. By my manager. Cool." }
+        reactions:
+          - { react: "💀", by: kai }
+          - { react: "😂", by: jordan }
+          - { narrate: "Kai thinks it's the funniest thing you've ever said. Dana and Bruno don't type anything in #engineering for the rest of the day." }
+      - text: "Quick reminder for everyone: let's keep PR comments about the code 🙏"
+        verdict: oops
+        people: { dana: -1, bruno: -1 }
+        needs: { space: -1 }
+        to: [dana, bruno]
+        flags: [pointed_reminder]
+        comments:
+          - { by: bruno, text: "EM posts reminders at people instead of talking to them." }
+        reactions:
+          - { from: jordan, text: "👍 (who is this about)" }
+          - { narrate: "Everyone knows who it's about. Including them." }
+
+  - id: margo-asks
+    unless: [dana_left, bruno_left]
+    time: Week 17, Thursday 11:00am
+    type: chat
+    channel: dm-margo
+    messages:
+      - { from: margo, text: "ok random but. dana and bruno?? 👀" }
+      - { from: margo, text: "they agreed on a NAME yesterday. in one comment" }
+    choices:
+      - text: "No idea, and not my business while the work's fine. Anything you need from them this week?"
+        verdict: great
+        needs: { space: 1 }
+        to: [dana, bruno]
+        reactions:
+          - { from: margo, text: "boooo 😑" }
+          - { from: margo, text: "ok fine. checkout copy by friday pls 🙏" }
+      - text: "Ha, I noticed too 😅 Probably nothing! I'll keep an eye on it."
+        verdict: oops
+        people: { dana: -1, bruno: -1 }
+        needs: { space: -1 }
+        to: [dana, bruno]
+        flags: [gossiped]
+        comments:
+          - { by: dana, text: "Funny how the whole company knows things I haven't told anyone." }
+        reactions:
+          - { from: margo, text: "I KNEW IT 😭" }
+          - { narrate: "By Friday, #general has a theory. By Monday, the theory has a diagram." }
+      - text: "Good question, actually. I'll check with Morgan whether we have a policy on this."
+        verdict: ouch
+        effects: { boss: -1 }
+        needs: { space: -1 }
+        to: [dana, bruno]
+        flags: [told_morgan]
+        reactions:
+          - { from: margo, text: "oh. oh no. ok" }
+          - { in: dm-morgan, from: you, text: "Quick one: do we have a policy on relationships within a team? Asking about Dana and Bruno." }
+          - { in: dm-morgan, from: morgan, text: "Is it affecting work?" }
+          - { in: dm-morgan, from: you, text: "Not really?" }
+          - { in: dm-morgan, from: morgan, text: "Then why am I hearing about it." }
+
+  - id: same-bookshelf
+    unless: [dana_left, bruno_left]
+    time: Week 17, Friday 10:00am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "Dana and Bruno both work from home on Friday. On standup, their cameras show the same bookshelf." }
+      - { from: sam, text: "nice books" }
+      - { react: "📚", by: kai }
+
+  - id: planning
+    unless: [dana_left, bruno_left]
+    time: Week 18, Monday 10:00am
+    type: meeting
+    title: Sprint planning
+    attendees: [margo, dana, bruno, sam, jordan, kai]
+    messages:
+      - { from: margo, text: "Two big things this sprint: the webhook rework and the export retries. Both need someone senior.", mood: neutral }
+      - { from: bruno, text: "I could do webhooks.", mood: happy }
+      - { from: dana, text: "We could do webhooks.", mood: happy }
+      - { react: "👀", by: kai }
+    choices:
+      - text: "Same as we planned last week: Dana takes webhooks, Bruno takes the export retries."
+        verdict: great
+        needs: { space: 1 }
+        to: [dana, bruno]
+        comments:
+          - { by: kai, text: "Wanted the webhook rework. Got the CSV bugs again. It's fine." }
+        reactions:
+          - { from: dana, text: "fine.", mood: neutral }
+          - { from: bruno, text: "Fine.", mood: neutral }
+          - { from: kai, text: "I wanted webhooks 😑", mood: meh }
+      - text: "Let's put you two on webhooks together - you've been working really well together lately 😉"
+        verdict: oops
+        people: { dana: -1, bruno: -1 }
+        needs: { space: -1 }
+        to: [dana, bruno]
+        flags: [paired_them]
+        comments:
+          - { by: dana, text: "Got a wink in sprint planning. From my manager." }
+        reactions:
+          - { from: dana, text: "...sure.", mood: meh }
+          - { narrate: "Kai coughs. It goes on for quite a while." }
+      - text: "Dana on webhooks, Bruno on the export retries, and let's keep your reviews separate for a bit. Just in case."
+        verdict: meh
+        needs: { space: -1 }
+        to: [dana, bruno]
+        flags: [kept_apart_early]
+        reactions:
+          - { from: bruno, text: "In case of what?", mood: neutral }
+          - { narrate: "You say \"no reason\". There is clearly a reason. Now everyone knows you know." }
+
+  - id: hr-invite
+    if: told_morgan
+    unless: [dana_left, bruno_left]
+    time: Week 18, Tuesday 9:00am
+    type: chat
+    channel: dm-morgan
+    people: { dana: -2, bruno: -2 }
+    comments:
+      - { by: bruno, text: "Got a calendar invite from HR called 'Quick chat 🙂'. About my private life. Nobody on this team said a word to me first." }
+    messages:
+      - { from: morgan, text: "I mentioned it to HR. They'd like to \"get ahead of it\"." }
+      - { from: morgan, text: "Thanks for that." }
+      - { narrate: "Dana and Bruno each get a calendar invite called \"Quick chat 🙂\". Neither of them has told anyone anything." }
+
+  - id: its-catching
+    unless: [dana_left, bruno_left, get_a_room, pointed_reminder, told_morgan]
+    time: Week 18, Wednesday 11:40am
+    type: chat
+    channel: general
+    comments:
+      - { by: sam, text: "#general is a lot this week. I muted it. sorry" }
+    messages:
+      - { narrate: "It's catching. Somebody made #lunch-buddies. Eleven people joined in an hour." }
+      - { from: margo, text: "checkout copy is LIVE!! 🎉 thank u everyone 🙏" }
+      - { react: "🌹", by: kai }
+      - { from: kai, text: "btw the copy slaps. like you 💀" }
+      - { from: margo, text: "kai. this is a launch announcement" }
+      - { from: margo, text: "back to tickets pls 🙏" }
+      - { from: otto, text: "JORDAN do you want to get lunch!! as FRIENDS!! sorry. as friends 😭" }
+      - { from: jordan, text: "lunch: yes 👍 friends: also yes 📝" }
+
+  - id: demo-day
+    unless: [dana_left, bruno_left]
+    time: Week 18, Thursday 4:00pm
+    type: chat
+    channel: general
+    messages:
+      - { narrate: "Demo day. Dana and Bruno present the new checkout together. They finish each other's sentences. Twice." }
+      - { from: rex, text: "love this energy 🔥🔥" }
+      - { from: otto, text: "goals 🥹" }
+      - { from: margo, text: "first demo all year without a single argument. is everyone ok" }
+
+  - id: two-coffees
+    unless: [dana_left, bruno_left]
+    time: Week 18, Friday 9:30am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "Bruno brings two coffees to the office." }
+      - { from: dana, text: "oat, right 🙂" }
+      - { from: bruno, text: "obviously" }
+      - { from: jordan, text: "where's mine" }
+      - { from: bruno, text: "lol no" }
+
+  - id: pulse-week-18
+    time: Week 18, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Two weeks of very normal code reviews. Anonymous, as always." }
+
+  - id: sideways
+    unless: [dana_left, bruno_left]
+    time: Week 19, Monday 9:40am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "Monday. Dana's Slack status is 🌧️. Bruno's says \"focusing\". Bruno is not focusing." }
+      - { narrate: "#lunch-buddies has its first quiet morning. Kai's 🌹 reactions stop overnight.", unless: [get_a_room, pointed_reminder, told_morgan] }
+      - { narrate: "PR #519 by Dana. Reviewed by Bruno." }
+      - { from: bruno, text: "As I said in comment 61, no." }
+      - { narrate: "There is no comment 61. There are four comments." }
+      - { from: dana, text: "fine." }
+      - { from: dana, text: "then #517 can wait too. it has the same problem." }
+      - { from: bruno, text: "It doesn't." }
+      - { react: "😬", by: sam }
+      - { narrate: "Standup takes eleven minutes. Margo asks if the release is still Thursday. Three people look at their keyboards." }
+      - { narrate: "#general's diagram gets an update.", if: gossiped }
+
+  - id: sam-middle
+    unless: [dana_left, bruno_left]
+    time: Week 19, Monday 2:00pm
+    type: chat
+    channel: dm-sam
+    messages:
+      - { from: sam, text: "um. is it ok if I don't review anything of dana's or bruno's this week" }
+      - { from: sam, text: "I don't want to be in the middle of... whatever this is. sorry 🙏" }
+    choices:
+      - text: "Of course. That's mine to sort out, not yours. I'll ask Jordan to cover this week."
+        verdict: great
+        to: [sam]
+        people: { sam: 1, jordan: -1 }
+        reactions:
+          - { from: sam, text: "thank you 🥹" }
+          - { in: dm-jordan, from: you, text: "Could you take Dana's and Bruno's reviews this week? I owe you one." }
+          - { in: dm-jordan, from: jordan, text: "on it 👍 adding them to the list 📝 the list is long" }
+      - text: "Totally get it! Just #519 though? We really need it by Thursday 🙏"
+        verdict: oops
+        to: [sam]
+        effects: { delivery: 1 }
+        people: { sam: -2 }
+        comments:
+          - { by: sam, text: "Asked to stay out of something. Got put in the middle of it. It's fine" }
+        reactions:
+          - { from: sam, text: "oh. ok. yeah sure" }
+          - { narrate: "Sam reviews #519. Bruno and Dana both reply to Sam's comments. Neither replies to the other." }
+      - text: "Ha, I know. What's going on with them? Has either of them said anything?"
+        verdict: ouch
+        to: [sam]
+        people: { sam: -2 }
+        flags: [asked_sam]
+        comments:
+          - { by: sam, text: "Asked my manager for help. Got asked for gossip." }
+        reactions:
+          - { from: sam, text: "I. don't know. sorry" }
+          - { from: sam, text: "I'll just review them I guess" }
+
+  - id: dana-1on1
+    unless: [dana_left, bruno_left]
+    time: Week 19, Tuesday 10:00am
+    type: meeting
+    title: 1:1 with Dana
+    attendees: [dana]
+    messages:
+      - { from: dana, text: "If this is about #519, it's handled.", mood: meh }
+    choices:
+      - text: "#519 has been stuck since Monday and the comments got sharp. Thursday's release needs it. How does it look from your side?"
+        verdict: great
+        needs: { space: 1 }
+        people: { jordan: -1 }
+        flags: [dana_heard]
+        comments:
+          - { by: jordan, text: "Apparently I review all of Dana's and Bruno's PRs now. Nobody said why. I know why." }
+        reactions:
+          - { from: dana, text: "...it's personal. it was personal.", mood: meh }
+          - { from: dana, text: "I'll fix #519 today. Can someone else review Bruno's stuff for a while? Jordan, maybe.", mood: neutral }
+          - { narrate: "Jordan gets every review Dana and Bruno would have done for each other. Jordan says it's fine. Jordan has 14 open tabs." }
+      - text: "Is this about you and Bruno? I'd heard you two were... you know. Not judging! I just want to help."
+        verdict: oops
+        people: { dana: -3 }
+        needs: { space: -1 }
+        flags: [made_it_personal]
+        comments:
+          - { by: dana, text: "My manager knew about my private life before I told anyone. Love that for me." }
+        reactions:
+          - { from: dana, text: "Heard from who.", mood: angry }
+          - { from: dana, text: "Great. So everyone knows.", mood: angry }
+      - text: "You're both senior and you're both adults. #519 needs to merge by Thursday, so please sort it out between you."
+        verdict: ouch
+        effects: { delivery: 1 }
+        people: { dana: -2 }
+        flags: [sort_it_out]
+        comments:
+          - { by: dana, text: "Told to 'sort it out'. Sorted. Don't ask how." }
+        reactions:
+          - { from: dana, text: "Sure.", mood: meh }
+          - { narrate: "Dana sorts it out by approving #517 without reading it." }
+      - text: "Take the week if you need it. I'll move you off anything Bruno touches until things calm down."
+        verdict: meh
+        effects: { delivery: -1 }
+        people: { dana: 1, bruno: -1 }
+        flags: [split_them]
+        reactions:
+          - { from: dana, text: "...ok. thanks.", mood: neutral }
+          - { narrate: "Bruno finds out from the board that he's been moved off Dana's work. The board doesn't say why." }
+
+  - id: bruno-1on1
+    unless: [dana_left, bruno_left]
+    time: Week 19, Tuesday 2:00pm
+    type: meeting
+    title: 1:1 with Bruno
+    attendees: [bruno]
+    messages:
+      - { from: bruno, text: "Let me guess. #519.", mood: neutral }
+      - { from: bruno, text: "Can you just not put us in the same meetings. Ever. Thanks.", mood: meh }
+    choices:
+      - text: "Can I ask why? And is it something I should talk to Dana about?"
+        verdict: great
+        effects: { delivery: -1 }
+        needs: { space: 1 }
+        flags: [bruno_heard]
+        comments:
+          - { by: kai, text: "Release slipped a day. Not asking why." }
+        reactions:
+          - { from: bruno, text: "...personal stuff. It's done now.", mood: meh }
+          - { from: bruno, text: "No. Don't. I'll keep it out of the reviews.", mood: neutral }
+          - { from: bruno, text: "And I'll write the why on #519. Release on Friday, not Thursday. Sorry.", mood: neutral }
+          - { in: dm-margo, from: margo, text: "friday?? ok. FRIDAY. 🙏" }
+      - text: "Yeah, I noticed 👀 What happened with you two?"
+        verdict: oops
+        people: { bruno: -3 }
+        needs: { space: -1 }
+        flags: [pried]
+        comments:
+          - { by: bruno, text: "My manager wanted the gossip. Didn't get it." }
+        reactions:
+          - { from: bruno, text: "Nothing that's any of your business.", mood: angry }
+          - { from: bruno, text: "Forget I asked.", mood: angry }
+      - text: "No. You're on the same team, so you're in the same meetings."
+        verdict: ouch
+        effects: { delivery: 1 }
+        people: { bruno: -2 }
+        flags: [refused_bruno]
+        comments:
+          - { by: bruno, text: "Asked my manager for one thing. Got a no. Didn't get a why." }
+        reactions:
+          - { from: bruno, text: "Fine.", mood: meh }
+          - { narrate: "Bruno comes to every meeting with his camera off and approves #519 with one word. The word is \"fine\"." }
+      - text: "Done. Separate meetings and separate reviews, for as long as you need."
+        verdict: meh
+        effects: { delivery: -1 }
+        people: { bruno: 1, sam: -1 }
+        flags: [split_them]
+        reactions:
+          - { from: bruno, text: "Thanks.", mood: neutral }
+          - { narrate: "Standup is now two standups. Sam goes to both, to be safe." }
+
+  - id: two-tables
+    unless: [dana_left, bruno_left]
+    time: Week 19, Wednesday 12:30pm
+    type: chat
+    channel: general
+    messages:
+      - { narrate: "Lunch happens at two tables now. Otto eats at the exact midpoint, facing the wall." }
+      - { from: kai, text: "this is worse than the monolith" }
+      - { narrate: "The webhook rework has two owners who won't speak to each other. It doesn't move.", if: paired_them }
+      - { narrate: "At least the webhook work only has one owner. You split them up last week \"for no reason\". Everyone remembers the reason.", if: kept_apart_early }
+
+  - id: release
+    unless: [dana_left, bruno_left]
+    time: Week 19, Friday 4:00pm
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "The release goes out on Friday, a day late. Jordan reviewed both PRs. The comments are about the code.", if: [dana_heard, bruno_heard] }
+      - { from: margo, text: "it's OUT 🙏 a day late but out. telling rex it was always friday", if: [dana_heard, bruno_heard] }
+      - { narrate: "The release went out on Thursday. On Friday, #517 breaks checkout for two hours. Dana approved it without reading it.", if: sort_it_out }
+      - { from: rex, text: "who approved this", if: sort_it_out }
+      - { narrate: "The release goes out on Friday. Every message between Dana and Bruno now goes through you.", if: split_them, unless: sort_it_out }
+      - { narrate: "The release goes out on Thursday, on time. Bruno's camera stays off for the demo.", if: refused_bruno, unless: [sort_it_out, split_them, made_it_personal] }
+      - { from: margo, text: "ON TIME?? 🎉🎉🎉", if: refused_bruno, unless: [sort_it_out, split_them, made_it_personal] }
+      - { narrate: "Dana and Bruno agree on something for the first time in a week: they're both furious with you.", if_any: [made_it_personal, pried] }
+      - { narrate: "The webhook rework, which you gave to both of them, slips another week.", if: paired_them }
+
+  - id: dana-leaving
+    if_any: [made_it_personal, pried, told_morgan]
+    unless: [dana_left, bruno_left]
+    time: Week 20, Monday 9:00am
+    type: chat
+    channel: dm-dana
+    messages:
+      - { from: dana, text: "I asked Gus if Offices has room. They do." }
+      - { from: dana, text: "Wanted you to hear it from me. Unlike some things." }
+    choices:
+      - text: "I'm sorry. I made something private into other people's business, and that's on me. If you go, I'll help make it a good move. If you'd stay, what would need to change?"
+        verdict: great
+        people: { dana: 2 }
+        flags: [dana_stays]
+        reactions:
+          - { from: dana, text: "...that's the first useful thing anyone's said this month.", mood: neutral }
+          - { from: dana, text: "I'll stay. For now. Stop talking about me to people.", mood: meh }
+      - text: "That might be best for everyone, to be fair. A fresh start!"
+        verdict: ouch
+        leaves: [dana]
+        comments:
+          - { by: bruno, text: "Dana moved teams. Everyone's acting like that's a normal Tuesday." }
+        reactions:
+          - { from: dana, text: "Yeah. Best for everyone.", mood: angry }
+      - text: "Can we talk about it after the release settles down?"
+        verdict: oops
+        leaves: [dana]
+        reactions:
+          - { from: dana, text: "Sure.", mood: meh }
+          - { narrate: "There is no after. Dana's move is on Gus's board by Wednesday." }
+
+  - id: rex-shuts-it-down
+    unless: [get_a_room, pointed_reminder, told_morgan]
+    time: Week 20, Tuesday 10:00am
+    type: chat
+    channel: general
+    messages:
+      - { from: rex, text: "QUICK ONE 🔥 love the vibes team. but slack is for WORK. lets keep it professional 🎉" }
+      - { narrate: "#lunch-buddies has been quiet for a week. Rex has just found it." }
+      - { react: "👍", by: jordan }
+      - { react: "🌹", by: kai }
+      - { narrate: "Kai removes the 🌹." }
+      - { from: margo, text: "he read the whole channel this morning 😅" }
+
+  - id: rex-asks
+    if: gossiped
+    unless: [dana_left, bruno_left]
+    time: Week 20, Wednesday 4:30pm
+    type: chat
+    channel: general
+    people: { dana: -1, bruno: -1 }
+    messages:
+      - { from: rex, text: "wait is the dana and bruno thing over?? 😢" }
+      - { narrate: "In #general. Rex asks it in #general." }
+      - { react: "😬", by: sam }
+
+  - id: pulse-week-20
+    time: Week 20, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Anonymous, as always. Especially this time." }
+
+  - id: boring-again
+    if: [dana_heard, bruno_heard]
+    unless: [dana_left, bruno_left]
+    time: Week 20, Friday 5:20pm
+    type: chat
+    channel: engineering
+    people: { jordan: 1 }
+    messages:
+      - { narrate: "PR #531 by Bruno. Reviewed by Dana." }
+      - { from: dana, text: "issue (non-blocking): this loads every row twice. one query is enough." }
+      - { from: bruno, text: "fair. fixed." }
+      - { from: sam, text: "they're boring again 🥹" }
+      - { from: jordan, text: "can I close my 14 tabs now" }
+      - { narrate: "Someone archives the side channel. Three people leave a 🫡 on the way out." }
+      - { in: dm-dana, from: dana, text: "reread my comments on #517. two weren't about the code. fixed." }
+      - { in: dm-bruno, from: bruno, text: "Edited 3 comments on #519." }
+
+  - id: dana-work-lands
+    if: dana_left
+    time: Week 20, Friday 5:30pm
+    type: chat
+    channel: engineering
+    people: { bruno: -1, sam: -1, jordan: -1, kai: -1, otto: -1 }
+    messages:
+      - { narrate: "The pulse looks better. One unhappy person fewer will do that." }
+      - { narrate: "Dana's checkout work gets split four ways on Friday evening. Next month is going to be a lot." }
+      - { from: sam, text: "who owns webhooks now" }
+      - { from: jordan, text: "...us, I think" }

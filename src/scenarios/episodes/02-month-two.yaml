@@ -260,9 +260,10 @@ scenes:
       - text: "Not this cycle. Here's what I'd need to see to argue for you: spotting problems before they're handed to you, and people coming to you for advice."
         needs: { purpose: 1 }
         verdict: great
+        people: { jordan: -3 }
         flags: [jordan_path]
         comments:
-          - { by: jordan, text: "Finally know what 'senior' means here. And I have a plan." }
+          - { by: jordan, text: "Didn't get the promotion. Did get a plan. Still a bit gutted tbh." }
         reactions:
           - { from: jordan, text: "Oh.", mood: meh }
           - { from: jordan, text: "...okay. That's actually really clear.", mood: surprised }

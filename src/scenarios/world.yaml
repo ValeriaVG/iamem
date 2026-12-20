@@ -119,7 +119,7 @@ behaviours:
   # Frustrated: it's showing.
   - { id: frus-why, stage: frustrated, need: purpose, channel: engineering, text: "does anyone know what this sprint is for 🙃" }
   - { id: frus-crickets, stage: frustrated, need: credit, channel: engineering, text: "Shipped the thing. In case anyone was wondering. 🦗" }
-  - { id: frus-mode, stage: frustrated, need: freedom, channel: dm, text: "ticket mode or opinion mode? just checking" }
+  - { id: frus-mode, stage: frustrated, need: freedom, channel: dm, text: "doing the ticket exactly as written. no opinions this time 🙂" }
   - { id: frus-script, stage: frustrated, need: adoption, channel: engineering, text: "Reminder that the deploy script I wrote four months ago exists. Three people have used it. I've counted." }
   - { id: frus-busy, stage: frustrated, need: warmth, channel: dm, text: "you've seemed busy lately. no worries." }
   - { id: frus-emoji, stage: frustrated, need: space, channel: engineering, narrate: "{name} now answers DMs with emoji only. You got a 👍 to a question that wasn't yes or no." }
@@ -144,15 +144,15 @@ behaviours:
   - { id: furious-calendar, stage: furious, channel: engineering, narrate: "{name} has a \"Personal appointment\" in their calendar. It's the third one this week." }
 
   # Trust: people who trust you tell you what's wrong, straight. (They go into "Your team" in the debrief.)
-  - { id: tell-purpose, stage: [subtle, frustrated, angry], need: purpose, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "quick q. are we building toward something or just doing tickets? no wrong answer. ok there's a wrong answer" }
+  - { id: tell-purpose, stage: [subtle, frustrated, angry], need: purpose, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "not sure what we're building toward lately. it's just tickets. knowing the why would help" }
   - { id: tell-credit, stage: [subtle, frustrated, angry], need: credit, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "fyi my retry thing shipped tuesday. in case it comes up anywhere 🙂" }
-  - { id: tell-freedom, stage: [subtle, frustrated, angry], need: freedom, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "happy to do it. can I pick how though? I had a whole plan" }
-  - { id: tell-adoption, stage: [subtle, frustrated, angry], need: adoption, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "could you mention my deploy tool at standup? I think people forgot it exists" }
+  - { id: tell-freedom, stage: [subtle, frustrated, angry], need: freedom, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "doing it. would've liked to pick how, though. I had a whole plan" }
+  - { id: tell-adoption, stage: [subtle, frustrated, angry], need: adoption, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "built a deploy tool last month. pretty sure people forgot it exists 🙃" }
   - { id: tell-warmth, stage: [subtle, frustrated, angry], need: warmth, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "this might be weird but I miss the small talk. feels like we only talk when something's wrong" }
   - { id: tell-space, stage: [subtle, frustrated, angry], need: space, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "I'll skip the weekend photos thread haha. nothing personal!" }
   - { id: tell-time, stage: [subtle, frustrated, angry], need: time, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "I'm a bit underwater at home right now. Fewer late pings would really help." }
-  - { id: tell-knowledge, stage: [subtle, frustrated, angry], need: knowledge, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "can I tell you something? half the time I don't know what I'm doing and I'm scared to ask in #engineering" }
-  - { id: tell-fear, stage: [subtle, frustrated, angry], need: fear, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Is my job safe? Sorry. I just needed to ask someone." }
+  - { id: tell-knowledge, stage: [subtle, frustrated, angry], need: knowledge, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "half the time I don't know what I'm doing. and I'm scared to ask in #engineering" }
+  - { id: tell-fear, stage: [subtle, frustrated, angry], need: fear, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "I keep wondering if my job's safe. Sorry. Just needed to say it to someone." }
   - { id: tell-touchy, stage: [subtle, frustrated, angry], need: touchy, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "{tell}" }
 
   # Content: things going well look like something too.
@@ -167,7 +167,7 @@ behaviours:
 
   # Good moods, one person at a time. Only after you've met their needs one-to-one and they like you more than at the start.
   - { id: dana-timezone, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Fixed the flaky checkout test. It was a timezone. It's always a timezone." }
-  - { id: dana-doc, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and the clearest thing anyone at Snackbox has ever written." }
+  - { id: dana-doc, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and Margo reads all of it." }
   - { id: bruno-ci, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Hot take: CI should take 4 minutes, not 14. Give me one Friday afternoon 🎧" }
   - { id: bruno-session, who: bruno, stage: content, trust: ">=8", channel: general, narrate: "Bruno runs a drop-in session on how the deploy pipeline works. Eleven people join. Margo understands about 40% of it, which she calls a personal best." }
   - { id: sam-dropoff, who: sam, stage: content, trust: ">=7", channel: engineering, text: "Margo says the new signup flow cut drop-off by 12%!! 🥹 that was my PR" }
@@ -177,7 +177,7 @@ behaviours:
   - { id: kai-staging, who: kai, stage: content, trust: ">=7", channel: engineering, text: "moved staging to the new cluster last night. if anything's weird it wasn't me" }
   - { id: kai-issue, who: kai, stage: content, trust: ">=8", channel: engineering, narrate: "Kai's little command-line tool gets its first bug report from someone outside engineering. Kai reacts with 🥲." }
   - { id: otto-button, who: otto, stage: content, trust: ">=7", channel: engineering, text: "I shipped my first feature!!! it's a button. but it's MY button 🎉" }
-  - { id: otto-demo, who: otto, after: otto-button, stage: content, trust: ">=8", channel: dm, text: "can I present at the next demo day? 👉👈" }
+  - { id: otto-demo, who: otto, after: otto-button, stage: content, trust: ">=8", channel: dm, text: "I signed up to present the button at the next demo day!! 👉👈" }
   - { id: otto-demo-day, who: otto, after: otto-demo, stage: content, channel: general, narrate: "Otto presents the button at demo day. Three people clap, plus somebody's dog on camera. Otto calls it \"the best day of my career\". The career is six weeks old." }
 
   # Follow-ups: the second half of a moment above.
@@ -190,7 +190,7 @@ behaviours:
 
   # More of each person, some only if the story went a certain way.
   - { id: dana-sales-sync, who: dana, if: dana_offloaded, stage: content, trust: ">=8", channel: dm, text: "I'm taking the Thursday sales sync back. Someone has to stop them promising things. Don't make it weird." }
-  - { id: dana-estimate, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Estimate for the export: 6 days. Not 5, not \"about a week\". 6." }
+  - { id: dana-estimate, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Estimate: 6 days. Not 5, not \"about a week\". 6." }
   - { id: bruno-kind-review, who: bruno, if: bruno_show_me, unless: sam_left, stage: content, trust: ">=7", channel: engineering, narrate: "Bruno reviews one of Sam's PRs. Three comments, each with an example and a reason. Sam replies with 🙏." }
   - { id: bruno-dead-code, who: bruno, stage: content, trust: ">=8", channel: engineering, text: "Deleted 3,000 lines of dead code. Best day of my year. Don't @ me." }
   - { id: sam-debug-notes, who: sam, stage: content, trust: ">=7", channel: engineering, text: "wrote up how I debug flaky payments, in case it helps anyone. sorry if it's long" }

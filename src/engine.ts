@@ -317,6 +317,26 @@ function stateFor(episodeId: string, seed: number): GameState {
   }
 }
 
+/** Someone who left comes back: a fresh start with whatever score they come back with. */
+function rehire(state: GameState, returns: Record<string, number>): GameState {
+  let { seed } = state
+  const minds = { ...state.minds }
+  for (const id of Object.keys(returns)) {
+    const [m, n] = freshMind(id, world.cast[id], world, seed)
+    minds[id] = m
+    seed = n
+  }
+  const back = (id: string) => id in returns
+  return {
+    ...state,
+    seed,
+    minds,
+    scores: { ...state.scores, ...returns },
+    flags: state.flags.filter((f) => !(f.endsWith('_left') && back(f.slice(0, -'_left'.length)))),
+    quit: state.quit.filter((id) => !back(id)),
+  }
+}
+
 /** Someone who was on the team and isn't any more (left by a choice, or quit). */
 function gone(state: Pick<GameState, 'flags'>, id?: string) {
   return !!id && state.flags.includes(`${id}_left`)
@@ -350,8 +370,10 @@ export function upcoming(state: GameState): Scene | null {
 }
 
 /** Announce a scene: put a time divider in its channel and mark it unread. */
-function enterScene(state: GameState, index: number): GameState {
-  const s = currentEpisode(state).scenes[index]
+function enterScene(before: GameState, index: number): GameState {
+  const s = currentEpisode(before).scenes[index]
+  // Whoever comes back is on the team before the scene plays, so their own lines show up.
+  const state = s.returns ? rehire(before, s.returns) : before
   let beats = s.messages.filter((b) => allowed(b, state) && present(state, b))
   let next: GameState = { ...state, sceneIndex: index, phase: 'waiting', typing: null, meeting: null }
   if (s.effects || s.people) {

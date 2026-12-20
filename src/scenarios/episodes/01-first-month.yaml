@@ -186,7 +186,7 @@ scenes:
         away: [sam]
         flags: [sam_week_off]
         effects: { delivery: -1 }
-        people: { sam: 1, jordan: -1 }
+        people: { sam: 1, jordan: -2 }
         needs: { warmth: 1, time: 1 }
         comments:
           - { by: sam, text: "Manager asked how I was. Like actually asked." }
@@ -243,7 +243,7 @@ scenes:
     time: Week 3, Monday 9:20am
     type: chat
     channel: engineering
-    people: { sam: 1, jordan: 1 }
+    people: { sam: 1, jordan: 2 }
     messages:
       - { from: sam, text: "back 🙏 dad's home. thank you for covering, sorry it was a lot" }
       - { from: jordan, text: "2 PRs merged, 1 handover doc for you, 0 problems!! 📝" }

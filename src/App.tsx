@@ -553,6 +553,13 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
 }
 
 const stageMood: Record<Stage, Mood> = { content: 'happy', subtle: 'neutral', frustrated: 'meh', angry: 'angry', furious: 'angry' }
+const MOODS: Mood[] = ['happy', 'neutral', 'meh', 'angry']
+
+/** The face at the end of an episode: the worse of how they feel and how they'd answer the pulse. */
+function endMood(stage: Stage, score: number | undefined): Mood {
+  const pulse: Mood = score === undefined || score >= 9 ? 'happy' : score >= 7 ? 'neutral' : 'meh'
+  return MOODS[Math.max(MOODS.indexOf(stageMood[stage]), MOODS.indexOf(pulse))]
+}
 
 /** One tip per debrief, a different one each episode. */
 const TIPS = [
@@ -581,7 +588,7 @@ function Team({ state }: { state: GameState }) {
           const quote = state.felt?.[id] ?? state.said?.[id]
           return (
             <li key={id} className={`team-member${quit ? ' quit' : ''}`}>
-              <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={quit ? 'meh' : stageMood[stage]} size={56} />
+              <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={quit ? 'meh' : endMood(stage, state.scores[id])} size={56} />
               <div>
                 <p className="team-name">
                   <strong>{p.name}</strong> <span className="role">{quit ? 'Handed in their notice' : p.role}</span>
