@@ -183,21 +183,16 @@ scenes:
     choices:
       - text: "Hey Sam! I've noticed you seem a bit less engaged lately. Is it something personal, or something I could help with? Either is totally fine."
         verdict: great
-        away: [sam]
-        flags: [sam_week_off]
-        effects: { delivery: -1 }
-        people: { sam: 1, jordan: -2 }
-        needs: { warmth: 1, time: 1 }
+        flags: [sam_opened_up]
+        people: { sam: 1 }
+        needs: { warmth: 1 }
         comments:
           - { by: sam, text: "Manager asked how I was. Like actually asked." }
-          - { by: jordan, text: "Covering someone's PRs this week. Happy to, but it's a lot." }
         reactions:
           - { from: sam, text: "oh. um. yeah" }
           - { from: sam, text: "my dad's been in the hospital. didn't want to make it a thing" }
           - { from: sam, text: "thursday night was. a lot. for me too", if: trashed_team }
           - { from: sam, text: "thanks for asking tbh" }
-          - { from: sam, text: "would it be ok if I took the rest of the week off?" }
-          - { narrate: "You say yes, obviously. Sam's PRs go to Jordan. Margo asks about them twice before Friday." }
       - text: "Post in #general: \"Quick reminder, team: cameras on in meetings please! @Sam 👀\""
         post: { channel: general, text: "Quick reminder, team: cameras on in meetings please! @Sam 👀" }
         verdict: ouch
@@ -230,6 +225,49 @@ scenes:
         reactions:
           - { from: sam, text: "aw thank you 🥹 all good. mostly. yeah" }
           - { narrate: "Sam is late to standup again on Thursday. Camera off." }
+
+  - id: sam-time-off
+    if: sam_opened_up
+    time: Week 2, Wednesday 11:41am
+    type: chat
+    channel: dm-sam
+    messages:
+      - { from: sam, text: "would it be ok if I took the rest of the week off?" }
+    choices:
+      - text: "Of course. Take the week, I'll sort out the PRs with Jordan."
+        verdict: great
+        away: [sam]
+        flags: [sam_week_off]
+        effects: { delivery: -1 }
+        people: { jordan: -2 }
+        needs: { time: 1 }
+        comments:
+          - { by: jordan, text: "Covering someone's PRs this week. Happy to, but it's a lot." }
+        reactions:
+          - { from: sam, text: "thank you 🙏" }
+          - { narrate: "Sam's PRs go to Jordan. Margo asks about them twice before Friday." }
+      - text: "Of course! Could you just wrap up the two PRs first, so nothing's left hanging?"
+        verdict: meh
+        flags: [sam_short_week]
+        people: { sam: -1 }
+        needs: { time: -1 }
+        comments:
+          - { by: sam, text: "Got the time off. After the PRs." }
+        reactions:
+          - { from: sam, text: "sure. I'll push them tonight" }
+          - { narrate: "Sam's PRs land at 1:47am. Sam is off on Thursday and Friday." }
+      - text: "No."
+        verdict: ouch
+        flags: [sam_no_time_off]
+        effects: { delivery: 1, boss: 1, trust: -1 }
+        people: { sam: -2 }
+        needs: { time: -1, warmth: -1 }
+        comments:
+          - { by: sam, text: "Asked for time off for a family emergency. Got a one-word answer." }
+        reactions:
+          - { typing: sam }
+          - { from: sam, text: "ok" }
+          - { narrate: "Margo gets her PRs on Friday. Sam's camera stays off." }
 
   - id: pulse-week-2
     time: Week 2, Friday 5:00pm
