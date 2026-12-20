@@ -779,6 +779,10 @@ button {
   margin: 0;
 }
 
+.team-member > :first-child {
+  flex-shrink: 0;
+}
+
 .team-member.quit {
   opacity: 0.6;
 }

@@ -117,6 +117,8 @@ export interface Choice {
   reactions?: Beat[]
   /** Team members who leave because of this choice. They drop out of the team and its eNPS for good. */
   leaves?: string[]
+  /** Team members who are off for the rest of this week (leave, sick day): no side-story moments from them until next week. */
+  away?: string[]
   /** What gets posted as your message. Defaults to `text` in the scene's channel; false posts nothing. */
   post?: false | { channel?: string; text?: string }
   why: string

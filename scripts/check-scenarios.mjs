@@ -127,6 +127,7 @@ for (const [file, ep] of episodes) {
       for (const k of Object.keys(c.effects ?? {})) if (!stats.has(k)) fail(file, `${w}: unknown effect "${k}"`)
       for (const id of Object.keys(c.people ?? {})) if (!team.has(id)) fail(file, `${w}: "${id}" has no score, so isn't on the team`)
       for (const id of c.leaves ?? []) if (!team.has(id)) fail(file, `${w}: "${id}" can't leave, they're not on the team`)
+      for (const id of c.away ?? []) if (!team.has(id)) fail(file, `${w}: "${id}" can't be away, they're not on the team`)
       for (const cm of c.comments ?? []) if (!people.has(cm.by)) fail(file, `${w}: unknown comment author "${cm.by}"`)
       if (c.post?.channel && !channels.has(c.post.channel)) fail(file, `${w}: unknown channel "${c.post.channel}"`)
       for (const [k, v] of Object.entries(c.needs ?? {})) {

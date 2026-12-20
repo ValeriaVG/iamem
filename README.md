@@ -13,7 +13,7 @@ The situations are made up. The answers are not: what works and what doesn't com
 ## Episodes
 
 1. **Your first month.** A PM who wants a date, an engineer who isn't sure what a manager is for, and a CEO who thinks the app is slow.
-2. **Month two.** A brilliant engineer nobody wants to pair with, a promotion ask, and a date you maybe shouldn't have promised.
+2. **Month two.** A brilliant engineer nobody wants to pair with, a senior who's drowning, a 40x faster export nobody asked for, and a promotion ask.
 3. **Month three.** A new junior deletes production on day three, your boss tells you a secret you didn't ask for, and the cloud bill grows $38,000 overnight.
 4. **Month four.** Snackbox raises money and hires a second EM, who is very sure about your code. Then come an AI leaderboard and an invoicing project nobody owns.
 
@@ -25,7 +25,7 @@ Your choices carry over: whoever you sidelined in month one remembers it in mont
 - **Your team keeps score.** Each engineer has a hidden 0-10 "would you recommend this team?" score. Every two weeks you get the eNPS (% promoters minus % detractors), plus anonymous comments about what you did since the last one.
 - **Consequences come back later.** Promise a date on day one, and your VP will bring it up in week four.
 - **People have personalities.** Some want a goal, some want a vision; some like a chat, some want to be left alone. Push the wrong button a few times and they get frustrated, then angry, then they hand in their notice. Things happen in other channels while you're busy (worth a look).
-- **Debrief.** At the end you see your eNPS trend, how everyone on the team is doing, what you've learned about them, and the last thing each stakeholder said to you.
+- **Debrief.** At the end you see your eNPS trend, how everyone on the team is doing, and the last thing each of them (and each stakeholder) said to you.
 
 | Every two weeks, the pulse survey | At the end, the debrief |
 | --- | --- |

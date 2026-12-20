@@ -15,6 +15,7 @@
 #     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
 #     flags:   remembered for later scenes and later episodes (delayed consequences!)
 #     post:    what gets posted as your message (defaults to text; false posts nothing; channel: posts elsewhere)
+#     away: [sam] if this choice sends someone off for the rest of the week (no side-story moments from them until next week)
 #     reactions: messages and emoji reactions that follow your choice. Add in: <channel> to put one in another channel
 #                (e.g. what you tell the team after a meeting); it shows up there with an unread badge.
 #     why: one or two sentences shown in the debrief
@@ -196,6 +197,7 @@ scenes:
     choices:
       - text: "Hey Sam! I've noticed you seem a bit less engaged lately. Is it something personal, or something I could help with? Either is totally fine."
         verdict: great
+        away: [sam]
         effects: { delivery: -1 }
         people: { sam: 1, jordan: -1 }
         needs: { warmth: 1, time: 1 }

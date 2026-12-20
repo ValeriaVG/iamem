@@ -199,10 +199,10 @@ behaviours:
   - { id: bruno-dead-code, tells: freedom, who: bruno, stage: content, trust: ">=8", channel: engineering, text: "Deleted 3,000 lines of dead code. Best day of my year. Don't @ me." }
   - { id: sam-debug-notes, who: sam, stage: content, trust: ">=7", channel: engineering, text: "wrote up how I debug flaky payments, in case it helps anyone 📝" }
   - { id: sam-volunteers, after: sam-cookies-again, who: sam, stage: content, trust: ">=8", channel: engineering, narrate: "Sam volunteers for on-call over the holiday week. Nobody asked. Sam says it's quiet and the snacks are free." }
-  - { id: jordan-postmortem, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Wrote the post-mortem template we were missing. Blameless by default. Feedback in the doc pls." }
+  - { id: jordan-postmortem, if: jordan_path, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Wrote the post-mortem template we were missing. Blameless by default. Feedback in the doc pls." }
   - { id: jordan-catch, tells: purpose, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Heads up: the payment provider changes their API on the 1st. I've already got a branch. Just saying it early this time." }
   - { id: kai-docs, tells: adoption, who: kai, stage: content, trust: ">=7", channel: engineering, text: "wrote docs for the CLI. yes, docs. I know." }
-  - { id: kai-joke, tells: space, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
+  - { id: kai-joke, after: kai-docs, tells: space, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
   - { id: otto-fine, who: otto, unless: bruno_left, stage: content, trust: ">=7", channel: dm, text: "Bruno said my PR was \"fine\". is that good?? it sounds good" }
   - { id: otto-question, who: otto, stage: content, trust: ">=8", channel: engineering, text: "dumb question (I'm allowed those now): why do we have two user tables" }
 

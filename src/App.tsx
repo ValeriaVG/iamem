@@ -336,13 +336,13 @@ function SurveyCard({ result }: { result: SurveyResult }) {
       </div>
       <ul className="split-legend">
         <li>
-          <i className="detractors" /> {result.detractors} detractors (0-6)
+          <i className="detractors" /> {result.detractors} {result.detractors === 1 ? 'detractor' : 'detractors'} (0-6)
         </li>
         <li>
-          <i className="passives" /> {result.passives} passives (7-8)
+          <i className="passives" /> {result.passives} {result.passives === 1 ? 'passive' : 'passives'} (7-8)
         </li>
         <li>
-          <i className="promoters" /> {result.promoters} promoters (9-10)
+          <i className="promoters" /> {result.promoters} {result.promoters === 1 ? 'promoter' : 'promoters'} (9-10)
         </li>
       </ul>
       <h3>Anonymous comments</h3>
@@ -579,7 +579,8 @@ function Team({ state }: { state: GameState }) {
           if (!mind) return null
           const quit = state.quit.includes(id)
           const stage = stageOf(mind)
-          const known = mind.known.map((k) => (k === 'touchy' ? world.touchy?.[mind.touchy]?.label : world.needs?.[k as keyof typeof world.needs])).filter(Boolean)
+          // What they said on their own says more about how they feel than whatever they said last in a scene.
+          const quote = state.felt?.[id] ?? state.said?.[id]
           return (
             <li key={id} className={`team-member${quit ? ' quit' : ''}`}>
               <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={quit ? 'meh' : stageMood[stage]} size={56} />
@@ -589,10 +590,10 @@ function Team({ state }: { state: GameState }) {
                     {quit ? 'Handed in their notice' : stage === 'content' && (state.scores[id] ?? 0) < 7 ? 'Says they’re fine' : stageLabel[stage]}
                   </span>
                 </p>
-                {known.length ? (
-                  <p className="team-known">You've learned: {known.join('; ')}.</p>
+                {quote ? (
+                  <p className="team-known">“{quote}”</p>
                 ) : (
-                  <p className="team-known unknown">Hasn't told you much yet.</p>
+                  <p className="team-known unknown">Didn't say a word to you this month.</p>
                 )}
               </div>
             </li>

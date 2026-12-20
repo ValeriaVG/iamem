@@ -69,8 +69,12 @@ export interface GameState {
   quit: string[]
   /** Who did something on their own last time, so one person doesn't take over. */
   lastActor?: string
-  /** The last thing each stakeholder said to you this episode, for the debrief. */
+  /** Who is off, and the last week they're off (from a scene's "Week N" time). */
+  away?: Record<string, number>
+  /** The last thing each person (team or stakeholder) said this episode, for the debrief. */
   said?: Record<string, string>
+  /** The last thing each person said to you (meeting, DM) or on their own (a side-story moment). The debrief prefers it. */
+  felt?: Record<string, string>
 }
 
 export type Action =
@@ -421,13 +425,20 @@ export function stakeholders(state: GameState): { id: string; level: Level; quot
     .map(([id]) => ({ id, level: stakeholderLevel(state, id), quote: said[id] }))
 }
 
-/** Remember what stakeholders say, so the debrief only quotes real lines. */
-function remember(state: GameState, from: string, text: string): GameState {
-  if (!world.cast[from]?.watches) return state
-  return { ...state, said: { ...state.said, [from]: text } }
+/** Remember what people say, so the debrief only quotes real lines. `toYou`: said in a meeting with you or in your DMs,
+ *  or on their own (a side-story moment), not chatter aimed at someone else. */
+function remember(state: GameState, from: string, text: string, toYou = false): GameState {
+  if (!world.cast[from]?.watches && !(from in state.scores)) return state
+  const said = { ...state.said, [from]: text }
+  return toYou ? { ...state, said, felt: { ...state.felt, [from]: text } } : { ...state, said }
 }
 
 /** Between scenes, someone on the team may do something on their own, depending on how they feel. */
+/** The week a scene happens in, from its time ("Week 3, Friday 5:00pm"). */
+function weekOf(s: Scene): number {
+  return Number(/Week (\d+)/.exec(s.time ?? '')?.[1] ?? 0)
+}
+
 function between(state: GameState, lastScene: Scene, upcomingScene: Scene): GameState {
   const episode = currentEpisode(state).number
   const channelFor = (id: string, b: Behaviour) =>
@@ -437,6 +448,7 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
     const c = channelFor(id, b)
     const shown = (x: string) => Object.values(state.minds).some((m) => m.done.includes(x))
     if (shown(b.id) || (b.after && !shown(b.after)) || !allowed(b, state)) return false
+    if ((state.away?.[id] ?? -1) >= weekOf(upcomingScene)) return false
     return id !== state.lastActor && !!c && !!state.channels[c] && c !== lastScene.channel && c !== upcomingScene.channel
   }
   const pick = pickBehaviour(world, state.minds, state.scores, state.seed, can)
@@ -460,7 +472,7 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
     text: `📝 Noted: ${name} - ${k === 'touchy' ? `touchy about ${world.touchy?.[mind.touchy]?.label}` : world.needs?.[k as Need]}.`,
   }))
   return {
-    ...state,
+    ...(item.kind === 'msg' ? remember(state, id, item.text, true) : state),
     minds,
     seed: pick.seed,
     lastActor: id,
@@ -502,7 +514,7 @@ function applyBeat(state: GameState, beat: Beat): GameState {
     if (beat.narrate) return { ...state, meeting: { ...m, lines: [...m.lines, { from: '', text: beat.narrate, narrate: true }] } }
     if (beat.from && beat.text) {
       return {
-        ...remember(state, beat.from, beat.text),
+        ...remember(state, beat.from, beat.text, true),
         meeting: {
           lines: [...m.lines, { from: beat.from, text: beat.text }],
           moods: beat.mood ? { ...m.moods, [beat.from]: beat.mood } : m.moods,
@@ -533,7 +545,8 @@ function applyBeat(state: GameState, beat: Beat): GameState {
     items.push({ kind: 'msg', from: beat.from, text: beat.text, reactions: [] })
   }
   const typing = beat.from && beat.from === state.typing ? null : state.typing
-  const next = beat.from && beat.text ? remember(state, beat.from, beat.text) : state
+  const dm = world.channels.find((c) => c.id === channel)?.dm
+  const next = beat.from && beat.text ? remember(state, beat.from, beat.text, dm === beat.from) : state
   return { ...next, typing, channels: { ...state.channels, [channel]: items } }
 }
 
@@ -596,6 +609,7 @@ export function reducer(state: GameState, action: Action): GameState {
       const scores = felt.scores
       const left = (choice.leaves ?? []).map((id) => `${id}_left`)
       const flags = [...new Set([...state.flags, ...(choice.flags ?? []), ...left])]
+      const away = { ...state.away, ...Object.fromEntries((choice.away ?? []).map((id) => [id, weekOf(s)])) }
       const target = (choice.post && choice.post.channel) || state.target
       const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { flags, scores }) && present({ flags }, b))
       const mine: Beat[] = choice.post === false ? [] : [{ from: 'you', text: (choice.post && choice.post.text) || choice.text }]
@@ -606,6 +620,7 @@ export function reducer(state: GameState, action: Action): GameState {
         minds: felt.minds,
         pendingComments: [...state.pendingComments, ...(choice.comments ?? [])],
         flags,
+        away,
         picks: { ...state.picks, [s.id]: action.index },
         phase: 'react',
         target,
