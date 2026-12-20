@@ -175,7 +175,7 @@ scenes:
       - { from: rex, text: "love this energy 🔥 can your team get on this too? @you" }
       - { react: "🚀", by: gus }
     choices:
-      - text: "Wow, 14k lines?! Impressive! What's your secret for reviewing it so far?!"
+      - text: "Wow, 14k lines?! Impressive! What's your secret for reviewing it so fast?!"
         verdict: great
         flags: [asked_review]
         comments:

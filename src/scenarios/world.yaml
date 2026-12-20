@@ -178,7 +178,7 @@ behaviours:
   - { id: kai-issue, who: kai, stage: content, trust: ">=8", channel: engineering, narrate: "Kai's little command-line tool gets its first bug report from someone outside engineering. Kai reacts with 🥲." }
   - { id: otto-button, who: otto, stage: content, trust: ">=7", channel: engineering, text: "I shipped my first feature!!! it's a button. but it's MY button 🎉" }
   - { id: otto-demo, who: otto, after: otto-button, stage: content, trust: ">=8", channel: dm, text: "I signed up to present the button at the next demo day!! 👉👈" }
-  - { id: otto-demo-day, who: otto, after: otto-demo, stage: content, channel: general, narrate: "Otto presents the button at demo day. Three people clap, plus somebody's dog on camera. Otto calls it \"the best day of my career\". The career is six weeks old." }
+  - { id: otto-demo-day, who: otto, after: otto-demo, stage: content, channel: general, narrate: "Otto presents the button at demo day. Three people clap, plus somebody's dog on camera. Otto calls it \"the best day of my career\"." }
 
   # Follow-ups: the second half of a moment above.
   - { id: dana-doc-template, who: dana, after: dana-doc, stage: content, channel: general, narrate: "Margo starts using Dana's design doc as the template for everything. Dana fixes a typo in it at 11pm." }
