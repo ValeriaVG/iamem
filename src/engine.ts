@@ -164,6 +164,11 @@ function applyPeople(scores: Record<string, number>, trust = 0, people: Record<s
   return next
 }
 
+/** Comments tagged with how much their author's score just moved, so the survey can keep the biggest reaction. */
+function weighed(comments: Comment[] = [], before: Record<string, number>, after: Record<string, number>): Comment[] {
+  return comments.map((c) => ({ ...c, weight: Math.abs((after[c.by] ?? 0) - (before[c.by] ?? 0)) }))
+}
+
 function hash(text: string) {
   return [...text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 }
@@ -196,8 +201,14 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
       }
       return ''
     })
+  // One comment per person: the one about whatever moved them most (the later one on a tie).
+  const strongest = new Map<string, Comment>()
+  for (const c of state.pendingComments) {
+    const b = strongest.get(c.by)
+    if (!b || (c.weight ?? 0) >= (b.weight ?? 0)) strongest.set(c.by, c)
+  }
   // Anonymous: who said what is never stored, and the order is mixed up.
-  const comments = [...new Set([...state.pendingComments.map((c) => c.text), ...hints, ...fillers])]
+  const comments = [...new Set([...[...strongest.values()].map((c) => c.text), ...hints, ...fillers])]
     .filter(Boolean)
     .sort((a, b) => hash(s.id + a) - hash(s.id + b))
   const previous = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
@@ -382,7 +393,7 @@ function enterScene(before: GameState, index: number): GameState {
     next = { ...next, stats, scores: applyPeople(state.scores, s.effects?.trust, s.people) }
   }
   if (s.deficits) next = { ...next, minds: addDeficits(next.minds, s.deficits) }
-  if (s.comments) next = { ...next, pendingComments: [...next.pendingComments, ...s.comments] }
+  if (s.comments) next = { ...next, pendingComments: [...next.pendingComments, ...weighed(s.comments, state.scores, next.scores)] }
   if (s.away) next = { ...next, away: { ...next.away, ...Object.fromEntries(s.away.map((id) => [id, weekOf(s)])) } }
 
   if (s.type === 'survey') {
@@ -639,7 +650,7 @@ export function reducer(state: GameState, action: Action): GameState {
         stats,
         scores,
         minds: felt.minds,
-        pendingComments: [...state.pendingComments, ...(choice.comments ?? [])],
+        pendingComments: [...state.pendingComments, ...weighed(choice.comments, state.scores, scores)],
         flags,
         away,
         picks: { ...state.picks, [s.id]: action.index },
@@ -661,13 +672,15 @@ export function reducer(state: GameState, action: Action): GameState {
   }
 }
 
-/** Shuffle choices the same way every time, so the good answer isn't always first. */
-export function choiceOrder(s: Scene): number[] {
-  let seed = hash(s.id)
+/** Shuffle choices differently in every game, so the good answer has no usual spot. The game's seed keeps the order
+ *  steady within a scene (and across a reload). */
+export function choiceOrder(s: Scene, gameSeed: number): number[] {
+  let seed = hash(s.id + gameSeed)
   const order = (s.choices ?? []).map((_, i) => i)
   for (let i = order.length - 1; i > 0; i--) {
-    seed = (seed * 1103515245 + 12345) >>> 0
-    const j = seed % (i + 1)
+    const [r, next] = rand(seed)
+    seed = next
+    const j = Math.floor(r * (i + 1))
     ;[order[i], order[j]] = [order[j], order[i]]
   }
   return order

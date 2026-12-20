@@ -79,6 +79,8 @@ export interface Behaviour extends Conditions {
 export interface Comment {
   by: string
   text: string
+  /** Internal: how much the choice or scene moved this person's score. Their biggest reaction is the one they write about. */
+  weight?: number
 }
 
 /** Shows something only when earlier choices (flags) or scores allow it. A condition is a flag name or a score check like "bruno<7". */

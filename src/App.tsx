@@ -423,7 +423,7 @@ function Composer({
   viewing: string
 }) {
   const s = scene(state)
-  const order = choiceOrder(s)
+  const order = choiceOrder(s, state.seed)
   const choices = s.choices ?? []
   const here = !!state.meeting || viewing === sceneChannel || viewing === state.target
   const nextScene = upcoming(state)
