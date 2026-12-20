@@ -10,7 +10,7 @@
 # - messages: what happens before you choose. A chat scene with no choices just plays out.
 # - choices: what you can do. Each choice has:
 #     verdict: great | meh | oops | ouch   (shown in the debrief, never during play)
-#     effects: delivery, boss (your manager's confidence), energy (yours), and trust (added to every team member's score)
+#     effects: delivery, boss (your manager's confidence), and trust (added to every team member's score)
 #     people:  changes to individual team members' scores, e.g. { dana: 2, bruno: -1 }
 #     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
 #     flags:   remembered for later scenes and later episodes (delayed consequences!)
@@ -18,19 +18,19 @@
 #     away: [sam] if this choice sends someone off for the rest of the week (no side-story moments from them until next week)
 #     reactions: messages and emoji reactions that follow your choice. Add in: <channel> to put one in another channel
 #                (e.g. what you tell the team after a meeting); it shows up there with an unread badge.
-#     why: one or two sentences shown in the debrief
 #     needs:   which needs this feeds (+1) or hurts (-1), e.g. { freedom: -1, purpose: 1 }. Only lands on people who have
 #              that need (see the personality notes in ../world.yaml), and moves their score by 1 on top of people:.
 #     says:    touchy subjects this brings up, e.g. [status_check]. Stings whoever has that one as their touchy subject.
 #     to:      who needs and says land on: a list of people, or team. Defaults to the DM, the meeting's attendees,
 #              or the whole team in a public channel.
 #     deficits: e.g. { sam: [time] }. Scenes can have deficits too: what people are dealing with when the scene plays.
-# - lesson: the takeaway for the scene, in ValeriaVG's words.
+# - A scene with no choices can still change things when it plays: effects, people, comments, away and deficits.
+#   Use it for consequences: someone covering for a colleague who's off, then getting their point back.
 # - endings: what the debrief says, by how many situations you nailed (perfect, good, mixed, bad).
 
 id: first-month
 number: 1
-title: Your first month
+title: Quick q
 blurb: >-
   You just joined Snackbox, a snack subscription startup, as their new engineering manager.
   The last EM left two weeks ago. Five engineers, one PM, a pulse survey every other Friday and a lot of unread messages.
@@ -55,10 +55,9 @@ scenes:
         effects: { delivery: 1 }
         reactions:
           - { from: margo, text: "Oh thank god. Nobody has asked me that in four months." }
-          - { from: margo, text: "I'll send you the doc! (There are three docs. They disagree with each other.)" }
+          - { from: margo, text: "I'll send you the doc! there are 3 docs. they disagree lol" }
           - { from: margo, text: "rex is going to ask me again at 2pm though. I'll say we're \"scoping\" 🙃" }
           - { react: "🙏", by: margo }
-        why: "Margo still has no date to give Rex, and that's a real cost. But the date you give next will be one you can keep."
       - text: "We'll get it out in 3 days! 💪"
         verdict: ouch
         effects: { boss: 1, delivery: -1 }
@@ -72,14 +71,11 @@ scenes:
           - { from: margo, text: "!!!!!!" }
           - { from: margo, text: "telling Rex RIGHT NOW 🎉" }
           - { react: "🎉", by: margo }
-        why: "It feels great for about four minutes. You promised a date with no idea what the work is, and your team will find out from Rex."
       - text: "Let me check with the team and get back to you. I'd rather give you something realistic than a number I pulled out of thin air - can I come back to you tomorrow?"
         verdict: meh
         effects: {}
         reactions:
           - { from: margo, text: "Sure! Rex asks again at 2pm though 🙃" }
-        why: "Better than a made-up date. But you'll go to the team without knowing what done looks like either."
-    lesson: "Before you give any date, ask what the thing actually is and what done looks like. Promising something with no context is how you end up explaining yourself in week four."
 
   - id: dana-1on1
     time: Week 1, Tuesday 2:00pm
@@ -88,11 +84,10 @@ scenes:
     attendees: [dana]
     messages:
       - { from: dana, text: "So. Welcome.", mood: neutral }
-      - { from: dana, text: "Honestly? Not sure what a manager adds here. We were fine.", mood: meh }
+      - { from: dana, text: "Not sure what a manager adds here. We were fine.", mood: meh }
     choices:
       - text: "Is there anything you don't enjoy doing that you'd like to hand off to me?"
         verdict: great
-        effects: { energy: -1 }
         people: { dana: 1 }
         needs: { purpose: 1 }
         comments:
@@ -102,7 +97,6 @@ scenes:
           - { from: dana, text: "...", mood: surprised }
           - { from: dana, text: "Deploy approvals. And the Thursday sync with sales. Take them. Please.", mood: happy }
           - { narrate: "Your calendar grows a weekly 90-minute sales sync. Your Slack grows a deploy-approval bot that pings you at 7am." }
-        why: "It costs you two chores nobody wanted. In exchange you learn where Dana's friction is, which no amount of arguing for your job would have told you."
       - text: "Fair question! I've managed teams of 40 and shipped three products, so I've seen what happens when nobody's steering. I'm not here to change what works - but trust me, you'll see the difference."
         verdict: ouch
         effects: {}
@@ -112,8 +106,7 @@ scenes:
           - { by: dana, text: "Our new manager told me about their teams of 40. Twice." }
         reactions:
           - { from: dana, text: "Cool.", mood: meh }
-          - { narrate: "Dana's camera is still on. Something behind it has switched off." }
-        why: "It may well be true, and it still doesn't help. It tells Dana you need to be seen as good, not what you'll do for the team."
+          - { narrate: "Dana's camera is still on. Dana is mostly looking at another tab." }
       - text: "Honestly? Fair. The team clearly runs well, so I'll mostly stay out of your way. Just shout if you ever need anything!"
         verdict: meh
         needs: { space: 1 }
@@ -123,8 +116,6 @@ scenes:
         reactions:
           - { from: dana, text: "Sounds good.", mood: happy }
           - { narrate: "Dana never shouts. Nobody ever shouts. The deploy approvals keep eating Dana's Thursdays." }
-        why: "Dana likes it, and staying out of the way is half right. But \"shout if you need anything\" puts the work of finding friction on Dana, and nobody shouts."
-    lesson: "Watch how they work, what they say and, most importantly, what they don't say. Hunt for frictions and complaints. A manager adds whatever is needed at the moment - and sometimes that's taking the boring stuff off someone's plate."
 
   - id: ceo-slow
     time: Week 1, Thursday 9:12pm
@@ -145,12 +136,11 @@ scenes:
           - { from: rex, text: "ok good q. support says ~200 users, started tuesday" }
           - { from: jordan, text: "I can pull traces from Tuesday's deploy 👍" }
           - { react: "👀", by: dana }
-          - { from: jordan, text: "found it. Tuesday's deploy added a query per item on mobile. fix is out, p95 back to normal 🚀" }
+          - { from: jordan, text: "found it. Tuesday's deploy added a query per item on mobile. fix is out, p95 back to normal 👍" }
           - { react: "🙌", by: rex }
-        why: "Agreeing with the CEO in public is a risk: the team might read it as taking Rex's side. The questions straight after make it about finding the cause, not a culprit, and Jordan ends up offering traces, not a defence."
       - text: "@here Rex is seeing the app being slow. Do we know how many users are affected, and since when? Anyone got traces? Let's get to the bottom of this tonight, please - all hands!"
         verdict: oops
-        effects: { boss: -1, energy: -1 }
+        effects: { boss: -1 }
         says: [after_hours]
         comments:
           - { by: bruno, text: "Got woken up by an @here at 9pm. My phone is on silent forever now." }
@@ -159,7 +149,6 @@ scenes:
           - { react: "😴", by: margo }
           - { react: "😴", by: bruno }
           - { from: rex, text: "why is sales asking me what's going on" }
-        why: "The right questions, the wrong megaphone, and nobody knows yet whether it needs all hands tonight. Ask in the thread and tag the people who can help, not the whole company."
       - text: "THE APP IS CRAP?! How did you all let this happen??"
         verdict: ouch
         effects: { boss: 1, trust: -2 }
@@ -167,13 +156,12 @@ scenes:
         people: { jordan: -1 }
         comments:
           - { by: jordan, text: "Got yelled at in public by my own manager at 9pm. Cool cool cool." }
-          - { by: dana, text: "Management sided with the CEO against us. Noted." }
+          - { by: dana, text: "Management sided with the CEO against us. Cool." }
         flags: [trashed_team]
         reactions:
           - { from: rex, text: "THAT's the energy i want 🔥" }
           - { from: jordan, text: "..." }
           - { react: "🫠", by: dana }
-        why: "Rex loved it. Your team will remember it. Taking the CEO's side against your team in public costs trust you won't easily win back."
       - text: "Say nothing and let Jordan handle it."
         post: false
         verdict: meh
@@ -184,8 +172,6 @@ scenes:
         reactions:
           - { from: jordan, text: "Actually the app is NOT slow. p95 is within SLO if you exclude mobile, and also nobody has given us time for perf work since Q2, and also" }
           - { from: rex, text: "so it IS slow on mobile" }
-        why: "Letting them post is fine. Talk to Jordan privately the next morning, not in the thread. But a quick reply from you could have kept the CEO calm, and you stayed silent."
-    lesson: "Get in first, acknowledge it (nobody enjoys a slow app) and turn it into questions: how many users, since when, any traces? If someone posts a defensive essay anyway - let them, and deal with it afterwards, in private. And never trash your team in public to look tough."
 
   - id: sam-quiet
     time: Week 2, Wednesday 11:30am
@@ -198,20 +184,20 @@ scenes:
       - text: "Hey Sam! I've noticed you seem a bit less engaged lately. Is it something personal, or something I could help with? Either is totally fine."
         verdict: great
         away: [sam]
+        flags: [sam_week_off]
         effects: { delivery: -1 }
         people: { sam: 1, jordan: -1 }
         needs: { warmth: 1, time: 1 }
         comments:
-          - { by: sam, text: "Grateful for a manager who actually asks." }
+          - { by: sam, text: "Manager asked how I was. Like actually asked." }
           - { by: jordan, text: "Covering someone's PRs this week. Happy to, but it's a lot." }
         reactions:
           - { from: sam, text: "oh. um. yeah" }
           - { from: sam, text: "my dad's been in the hospital. didn't want to make it a thing" }
-          - { from: sam, text: "honestly thursday night freaked me out a bit too", if: trashed_team }
+          - { from: sam, text: "thursday night was. a lot. for me too", if: trashed_team }
           - { from: sam, text: "thanks for asking tbh" }
           - { from: sam, text: "would it be ok if I took the rest of the week off?" }
           - { narrate: "You say yes, obviously. Sam's PRs go to Jordan. Margo asks about them twice before Friday." }
-        why: "It costs you Sam for a week, and Jordan picks up the PRs. But leaving room for both answers - personal or work - makes the honest one easier to give."
       - text: "Post in #general: \"Quick reminder, team: cameras on in meetings please! @Sam 👀\""
         post: { channel: general, text: "Quick reminder, team: cameras on in meetings please! @Sam 👀" }
         verdict: ouch
@@ -226,7 +212,6 @@ scenes:
         reactions:
           - { narrate: "Sam does not reply. Sam's status changes to 🏠" }
           - { react: "😬", by: bruno }
-        why: "Sam's camera will probably be on tomorrow. Everyone else just learned that it isn't safe to struggle here."
       - text: "Hey Sam! Hope you're doing well. Quick one - I see two of your PRs have been open for a few days. Anything blocking them? Would be great to get them merged by Friday."
         verdict: oops
         effects: { delivery: 1 }
@@ -236,18 +221,15 @@ scenes:
           - { by: sam, text: "Got a nudge about my PRs. Fair, I guess." }
         reactions:
           - { from: sam, text: "sure. sorry" }
-          - { narrate: "The PRs get merged on Friday. Whatever is behind them doesn't go anywhere." }
-        why: "Not wrong, just aimed at the wrong thing. The stale PRs are a symptom, and you fixed the symptom."
+          - { narrate: "The PRs get merged on Friday. Sam's camera stays off." }
       - text: "Hey Sam! Just checking in - you're doing great, no pressure at all. My door's always open if you ever want to chat 💜"
         verdict: meh
         needs: { warmth: 1 }
         comments:
           - { by: sam, text: "Manager is nice. Very nice. 💜" }
         reactions:
-          - { from: sam, text: "aw thanks!! all good here 😊" }
+          - { from: sam, text: "aw thank you 🥹 all good. mostly. yeah" }
           - { narrate: "Sam is late to standup again on Thursday. Camera off." }
-        why: "It's warm and Sam appreciates it. But it doesn't say what you noticed, so the only possible answer is \"all good\", and nothing changes."
-    lesson: "Say what you noticed and ask if it's something personal or something you could help with. Privately. (Chasing the PRs gets the PRs merged. It doesn't tell you why they were stuck.)"
 
   - id: pulse-week-2
     time: Week 2, Friday 5:00pm
@@ -255,6 +237,18 @@ scenes:
     channel: pulse
     messages:
       - { from: pulse, text: "Beep boop! 📊 Your team's pulse for the last two weeks is in. Responses are anonymous." }
+
+  - id: sam-back
+    if: sam_week_off
+    time: Week 3, Monday 9:20am
+    type: chat
+    channel: engineering
+    people: { sam: 1, jordan: 1 }
+    messages:
+      - { from: sam, text: "back 🙏 dad's home. thank you for covering, sorry it was a lot" }
+      - { from: jordan, text: "2 PRs merged, 1 handover doc for you, 0 problems!! 📝" }
+      - { from: jordan, text: "ok 1 problem. Margo asked about them twice" }
+      - { react: "😅", by: sam }
 
   - id: pr-fight
     time: Week 3, Monday 10:00am
@@ -268,20 +262,18 @@ scenes:
     choices:
       - text: "@Dana @Bruno this thread seems to be going in circles. Might be faster to jump on a call? Happy to facilitate if you'd like."
         verdict: great
-        effects: { energy: -1 }
         people: { bruno: 1 }
         needs: { freedom: 1, purpose: -1 }
         to: [bruno, dana]
         comments:
           - { by: bruno, text: "Finally felt heard on the design stuff." }
-          - { by: dana, text: "Spent half an hour on a call about a variable name. Productive, I guess." }
+          - { by: dana, text: "Spent 20 minutes on a call about a variable name. Productive, I guess." }
         reactions:
           - { from: dana, text: "fine." }
           - { from: bruno, text: "fine." }
-          - { narrate: "The call takes 20 minutes. It was never about naming. Bruno felt overruled in last month's design review." }
+          - { narrate: "The call takes 20 minutes. Two on naming, eighteen on last month's design review, where Bruno got overruled." }
           - { narrate: "PR #412 merges the next morning, after one more round of changes." }
           - { from: margo, text: "a whole extra day?? for a NAME?? 😩 (ok fine. thank you. but ALSO 😩)" }
-        why: "A call costs both of them half an hour they'd rather spend being right in writing. But people hear tone on a call, and the real disagreement (it's rarely the name) has a chance to come out."
       - text: "Okay, I've read the whole thread. You both make fair points, but Dana's naming matches the rest of the codebase, so let's go with that and merge. Thanks both!"
         verdict: ouch
         effects: { delivery: 1 }
@@ -294,7 +286,6 @@ scenes:
         reactions:
           - { react: "😶", by: bruno }
           - { narrate: "The PR merges. Bruno stops leaving comments on PRs. On all PRs." }
-        why: "Fast, but you settled a name and not the actual problem. Whatever Bruno was really arguing about is still there, plus this."
       - text: "Let's call it fetchBillingDataV2Final. Decision made."
         verdict: ouch
         effects: {}
@@ -306,9 +297,7 @@ scenes:
         reactions:
           - { react: "💀", by: dana }
           - { react: "💀", by: bruno }
-          - { narrate: "You've achieved something rare: Dana and Bruno finally agree. They agree that you're wrong." }
-        why: "Imposing your own third option ends the argument by making both of them lose."
-    lesson: "When a thread goes in circles, gently suggest they get a room - a call, face to face - and offer to facilitate. If that doesn't work, facilitate the fight yourself. What you don't do is pick a side or, even better, come up with a name of your own."
+          - { narrate: "Dana and Bruno finally agree on something. It's that you're wrong." }
 
   - id: vp-demo
     time: Week 4, Wednesday 4:00pm
@@ -330,13 +319,12 @@ scenes:
           - { by: kai, text: "Good to know we're demoing real stuff, not smoke and mirrors." }
         reactions:
           - { from: morgan, text: "...They mostly want to know we're not stuck.", mood: surprised }
-          - { from: morgan, text: "A real demo of checkout plus a plan works. It'll look thinner than what Rex promised the board, and I'll be the one explaining why.", mood: meh }
+          - { from: morgan, text: "Real checkout, plus a plan. I'll handle Rex.", mood: meh }
           - { from: morgan, text: "Fine. Thank you.", mood: neutral }
-        why: "Morgan wanted a yes and got a question, which is a risk with your boss. It paid off here: the real need was smaller than the request, and you could actually deliver it."
       - text: "Say yes, then tell the team: \"Morgan needs billing to LOOK done for the board on Friday. I know it's not ideal. Honestly, if we'd been a bit faster we wouldn't be here, so let's make it count.\""
         post: { text: "Sure, I'll get the team on it." }
         verdict: ouch
-        effects: { boss: 1, energy: -2, trust: -2 }
+        effects: { boss: 1, trust: -2 }
         needs: { credit: -1, freedom: -1 }
         to: team
         flags: [demo_faked]
@@ -347,7 +335,6 @@ scenes:
           - { in: engineering, from: you, text: "Morgan needs billing to LOOK done for the board on Friday. I know it's not ideal. Honestly, if we'd been a bit faster we wouldn't be here, so let's make it count." }
           - { in: engineering, react: "😐", by: jordan }
           - { in: engineering, narrate: "Dana reacts with nothing at all, which is worse." }
-        why: "Morgan is happy and the meeting was short. But the team now has a fake demo to build, and has been told it's their own fault."
       - text: "No. We don't do fake demos."
         verdict: meh
         effects: { boss: -2, trust: 1 }
@@ -356,20 +343,17 @@ scenes:
           - { by: dana, text: "Heard our EM pushed back on a fake demo. Respect." }
         reactions:
           - { from: morgan, text: "Noted.", mood: angry }
-        why: "You were right about the fake demo but didn't ask why it was needed. Morgan still has a board meeting and nothing to show."
       - text: "Got it. I'll get the team to put together a polished walkthrough for Friday - real where we can, mocked where we can't. I'll keep the mocked bits vague."
         verdict: oops
-        effects: { boss: 2, energy: -1 }
+        effects: { boss: 2 }
         needs: { purpose: -1 }
         to: team
         flags: [demo_faked]
         comments:
           - { by: kai, text: "Spent Thursday making screenshots of a feature that doesn't exist. Fun." }
         reactions:
-          - { from: morgan, text: "Perfect. That's exactly what I needed.", mood: happy }
+          - { from: morgan, text: "Good. That I can show.", mood: happy }
           - { narrate: "On Friday a board member asks when customers can use the mocked part. Morgan says \"soon\" and looks at you." }
-        why: "Morgan gets a yes and a smooth demo. But you never asked what the board actually needed, and the mocked part becomes a promise nobody made on purpose."
-    lesson: "Ask for the why, then offer alternatives or outline the risks. The classic mistake is saying okay and passing it to the team as is (bonus points for telling them it's because they're too slow)."
 
   - id: pulse-week-4
     time: Week 4, Friday 5:00pm

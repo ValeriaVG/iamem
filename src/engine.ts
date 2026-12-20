@@ -10,25 +10,25 @@ export const episodes = Object.values(episodeSources)
   .map((src) => parse(src as string) as Episode)
   .sort((a, b) => a.number - b.number)
 
-export function getEpisode(id: string): Episode {
+function getEpisode(id: string): Episode {
   return episodes.find((e) => e.id === id) ?? episodes[0]
 }
 
-export const START_STATS: Stats = { delivery: 5, boss: 5, energy: 6 }
-export const MAX_STAT = 10
+const START_STATS: Stats = { delivery: 5, boss: 5 }
+const MAX_STAT = 10
 
 function clamp(n: number) {
   return Math.max(0, Math.min(MAX_STAT, n))
 }
 
 /** Everyone with a score who has joined by this episode is on your team and answers the pulse survey. */
-export function teamFor(episodeNumber: number) {
+function teamFor(episodeNumber: number) {
   return Object.entries(world.cast)
     .filter(([, p]) => typeof p.score === 'number' && (p.joins ?? 1) <= episodeNumber)
     .map(([id]) => id)
 }
 
-export interface MeetingLine {
+interface MeetingLine {
   from: string
   text: string
   narrate?: boolean
@@ -122,7 +122,7 @@ function holds(condition: string, facts: Facts) {
 
 const list = (v?: string | string[]) => (v === undefined ? [] : Array.isArray(v) ? v : [v])
 
-export function allowed(c: Conditions, facts: Facts) {
+function allowed(c: Conditions, facts: Facts) {
   if (!list(c.if).every((x) => holds(x, facts))) return false
   if (c.if_any && !c.if_any.some((x) => holds(x, facts))) return false
   if (list(c.unless).some((x) => holds(x, facts))) return false
@@ -131,7 +131,7 @@ export function allowed(c: Conditions, facts: Facts) {
 
 // ---------- eNPS ----------
 
-export function bucket(score: number): 'promoter' | 'passive' | 'detractor' {
+function bucket(score: number): 'promoter' | 'passive' | 'detractor' {
   if (score >= 9) return 'promoter'
   if (score >= 7) return 'passive'
   return 'detractor'
@@ -308,9 +308,12 @@ function stateFor(episodeId: string, seed: number): GameState {
     scores,
     minds,
     seed: s,
-    // A new month: your energy recovers, your reputation doesn't.
-    stats: { ...carried.stats, energy: START_STATS.energy },
-    baseline: { enps: enps(scores).enps, label: `End of ep. ${previous.number}` },
+    stats: carried.stats,
+    // Compare against the team as it was at the end of last month: newcomers haven't answered a survey yet.
+    baseline: {
+      enps: enps(Object.fromEntries(Object.entries(scores).filter(([id]) => id in carried.scores))).enps,
+      label: `End of ep. ${previous.number}`,
+    },
   }
 }
 
@@ -357,6 +360,8 @@ function enterScene(state: GameState, index: number): GameState {
     next = { ...next, stats, scores: applyPeople(state.scores, s.effects?.trust, s.people) }
   }
   if (s.deficits) next = { ...next, minds: addDeficits(next.minds, s.deficits) }
+  if (s.comments) next = { ...next, pendingComments: [...next.pendingComments, ...s.comments] }
+  if (s.away) next = { ...next, away: { ...next.away, ...Object.fromEntries(s.away.map((id) => [id, weekOf(s)])) } }
 
   if (s.type === 'survey') {
     const result = runSurvey(next, s)
@@ -407,10 +412,10 @@ function addDeficits(minds: Record<string, Mind>, add: Record<string, Need[]>): 
 
 // ---------- Stakeholders ----------
 
-export type Level = 'high' | 'mid' | 'low'
+type Level = 'high' | 'mid' | 'low'
 
 /** How a stakeholder feels about you, from the stat(s) they watch. */
-export function stakeholderLevel(state: GameState, id: string): Level {
+function stakeholderLevel(state: GameState, id: string): Level {
   const w = world.cast[id].watches
   // Someone who watches both is only as happy as the weaker of the two.
   const v = w === 'boss' ? state.stats.boss : w === 'delivery' ? state.stats.delivery : Math.min(state.stats.boss, state.stats.delivery)
@@ -458,25 +463,19 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
   const channel = channelFor(id, b)!
   const minds = {
     ...state.minds,
-    [id]: { ...mind, done: [...mind.done, b.id], known: [...new Set([...mind.known, b.reveals ? (hurt(mind) ?? '') : '', b.tells ?? ''])].filter(Boolean) },
+    [id]: { ...mind, done: [...mind.done, b.id], known: [...new Set([...mind.known, b.reveals ? (hurt(mind) ?? '') : ''])].filter(Boolean) },
   }
   const name = world.cast[id].name
   const fill = (t: string) => t.replaceAll('{name}', name).replaceAll('{tell}', world.touchy?.[mind.touchy]?.tell ?? '')
   const item: Item = b.narrate
     ? { kind: 'narrate', text: fill(b.narrate) }
     : { kind: 'msg', from: id, text: fill(b.text ?? ''), reactions: [] }
-  // When a moment teaches you something new about them, say so right there.
-  const learned = minds[id].known.filter((k) => !mind.known.includes(k))
-  const notes: Item[] = learned.map((k) => ({
-    kind: 'narrate',
-    text: `📝 Noted: ${name} - ${k === 'touchy' ? `touchy about ${world.touchy?.[mind.touchy]?.label}` : world.needs?.[k as Need]}.`,
-  }))
   return {
     ...(item.kind === 'msg' ? remember(state, id, item.text, true) : state),
     minds,
     seed: pick.seed,
     lastActor: id,
-    channels: { ...state.channels, [channel]: [...state.channels[channel], item, ...notes] },
+    channels: { ...state.channels, [channel]: [...state.channels[channel], item] },
     unread: { ...state.unread, [channel]: (state.unread[channel] ?? 0) + 1 },
   }
 }
@@ -652,7 +651,7 @@ export function choiceOrder(s: Scene): number[] {
   return order
 }
 
-export const SAVE_KEY = 'iamem-save-v7'
+export const SAVE_KEY = 'iamem-save-v8'
 
 /** Loads a game in progress. You always land on the title screen, with the option to continue. */
 export function load(): GameState {

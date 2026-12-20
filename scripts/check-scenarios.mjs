@@ -6,7 +6,7 @@ import { parse } from 'yaml'
 const root = new URL('../src/scenarios/', import.meta.url)
 const verdicts = new Set(['great', 'meh', 'oops', 'ouch'])
 // trust is added to every team member's eNPS score; the rest are your own stats
-const stats = new Set(['trust', 'delivery', 'boss', 'energy'])
+const stats = new Set(['trust', 'delivery', 'boss'])
 let problems = 0
 const fail = (file, msg) => {
   problems++
@@ -37,9 +37,8 @@ for (const [id, p] of Object.entries(world.cast ?? {})) {
   if (p.distance && !['close', 'distant'].includes(p.distance)) fail('world.yaml', `${id}: distance must be close or distant`)
   if (p.touchy && !touchy.has(p.touchy)) fail('world.yaml', `${id}: unknown touchy subject "${p.touchy}"`)
 }
-for (const k of Object.keys(world.needs ?? {})) if (!needs.has(k)) fail('world.yaml', `needs: unknown need "${k}"`)
 for (const k of Object.keys(world.survey_hints ?? {})) if (!needs.has(k) && k !== 'touchy') fail('world.yaml', `survey_hints: unknown need "${k}"`)
-for (const [k, t] of Object.entries(world.touchy ?? {})) if (!t?.label || !t?.tell) fail('world.yaml', `touchy.${k}: needs a label and a tell`)
+for (const [k, t] of Object.entries(world.touchy ?? {})) if (!t?.tell) fail('world.yaml', `touchy.${k}: needs a tell`)
 const behaviourIds = new Set()
 for (const b of world.behaviours ?? []) {
   const w = `behaviour ${b.id ?? '(no id)'}`
@@ -49,7 +48,6 @@ for (const b of world.behaviours ?? []) {
   for (const st of [b.stage].flat()) if (!stages.has(st)) fail('world.yaml', `${w}: unknown stage "${st}"`)
   if (b.need && !needs.has(b.need) && b.need !== 'touchy') fail('world.yaml', `${w}: unknown need "${b.need}"`)
   if (b.who && !team.has(b.who)) fail('world.yaml', `${w}: "${b.who}" isn't on the team`)
-  if (b.tells && !needs.has(b.tells)) fail('world.yaml', `${w}: tells an unknown need "${b.tells}"`)
   if (b.channel !== 'dm' && !channels.has(b.channel)) fail('world.yaml', `${w}: unknown channel "${b.channel}"`)
   if (!b.text && !b.narrate) fail('world.yaml', `${w}: needs text or narrate`)
   if (b.trust && !/^(<=|>=|<|>|=)\s*\d+$/.test(b.trust)) fail('world.yaml', `${w}: trust should look like ">=8"`)
@@ -115,15 +113,15 @@ for (const [file, ep] of episodes) {
     } else if (!channels.has(s.channel)) {
       fail(file, `${where}: unknown channel "${s.channel}"`)
     }
-    if (s.choices?.length && !s.lesson) fail(file, `${where}: has choices but no lesson`)
     for (const k of Object.keys(s.effects ?? {})) if (!stats.has(k)) fail(file, `${where}: unknown effect "${k}"`)
+    for (const id of s.away ?? []) if (!team.has(id)) fail(file, `${where}: "${id}" can't be away, they're not on the team`)
+    for (const cm of s.comments ?? []) if (!people.has(cm.by)) fail(file, `${where}: unknown comment author "${cm.by}"`)
     for (const id of Object.keys(s.people ?? {})) if (!team.has(id)) fail(file, `${where}: "${id}" isn't on the team`)
     checkDeficits(file, where, s.deficits)
     s.messages?.forEach((b) => checkBeat(where, b))
     s.choices?.forEach((c, i) => {
       const w = `${where}, choice ${i + 1}`
       if (!verdicts.has(c.verdict)) fail(file, `${w}: verdict must be great, meh, oops or ouch`)
-      if (!c.why) fail(file, `${w}: missing why`)
       for (const k of Object.keys(c.effects ?? {})) if (!stats.has(k)) fail(file, `${w}: unknown effect "${k}"`)
       for (const id of Object.keys(c.people ?? {})) if (!team.has(id)) fail(file, `${w}: "${id}" has no score, so isn't on the team`)
       for (const id of c.leaves ?? []) if (!team.has(id)) fail(file, `${w}: "${id}" can't leave, they're not on the team`)

@@ -28,10 +28,23 @@
 # - behaviours: what people do on their own between scenes. Each one fits a stage, and optionally a need (what hurts
 #   most), drive, distance, person (who) and score (trust: ">=8"). The best fit happens, or nothing. Each happens once
 #   per game, so write plenty. after: <id> waits for another behaviour; if/unless work like in episodes.
-#   tells: <need> means the moment shows the player that need (good moods teach you about people too). {name} is the person's name; {tell} is their touchy subject's explanation.
+#   {name} is the person's name; {tell} is their touchy subject's explanation.
 
 company: Snackbox
 
+# How each person writes. Keep to it: a blind "who said this?" quiz should get most lines right.
+# Nobody but the owner uses another person's tic ("Noted.", "Honestly?", "who are you", 🚀).
+#   margo:  warm, frantic, always slightly in trouble with Rex. "hiii", "quick q", lots of !!, ends on 🙏 😅 🥺. Dry lowercase when burned.
+#   morgan: clipped and tired. Short sentences, full stops, no emoji. Owns "Noted." Never explains in more than one clause.
+#   rex:    hype, short attention span. lowercase or ALL CAPS, 🔥 🎉, asks things without reading the answer.
+#   dana:   terse, competent, done with everything. Fragments. "fine." Never names a feeling, only the workload.
+#   bruno:  blunt reviewer, secret softie. "lol no", review shorthand, numbers and function names. Praise comes as an action ("approved. good PR"). Owns "finally someone gets it".
+#   sam:    soft, apologetic, lowercase. Trails off ("it's just. yeah"), says sorry, 🙏 🥹. Half-sentences about feelings, never speeches.
+#   jordan: eager status updates. Numbers (p95, $38k, 3 action items), 👍 📝, "!!!" when happy, runs on with "and also".
+#   kai:    lowercase builder, brags by understatement. No capitals, 💀, "btw", "tl;dr".
+#   otto:   golden-retriever junior. "!!", ALL CAPS joy, 😭 👉👈, apologises in loops.
+#   gus:    salesy peer EM. 🚀 on everything, "Super excited", "at my old place", "Honestly?". Breezy, never self-aware.
+#   narrator: dry, present tense, says what happens. Ends on a fact, not a moral.
 cast:
   margo:
     { name: Margo, role: Product manager, hue: 330, face: round, accessory: bow, watches: delivery }
@@ -69,33 +82,16 @@ channels:
   - { id: dm-bruno, name: Bruno, dm: bruno, joins: 4 }
   - { id: pulse, name: Pulse, dm: pulse }
 
-# What each need means, for the debrief: "You've learned: ...".
-needs:
-  purpose: "they need to know what we're aiming at, and why"
-  credit: "they want to see their work make a difference"
-  freedom: "tell them what to solve, not how"
-  adoption: "they want people to actually use what they build"
-  warmth: "they like a manager who's a person, not a ticket system"
-  space: "they like keeping work and personal separate"
-  time: "they're stretched thin outside work right now"
-  knowledge: "they're scared to ask questions"
-  fear: "they're worried about their job"
-
 touchy:
   status_check:
-    label: "being asked for status updates"
     tell: "Can I say something? When I get asked what I did yesterday, it feels like filling in a timesheet. If something's stuck, I'll tell you. Promise 🙏"
   after_hours:
-    label: "pings after work"
     tell: "Small thing - pings after 7pm wreck my whole evening, even the harmless ones. Unless it's actually on fire, can it wait till morning?"
   comparison:
-    label: "being compared to teammates"
-    tell: "Honestly? Being compared to other people on the team gets under my skin. Every time. Long story from my last job."
+    tell: "Being compared to other people on the team gets under my skin. Every time. Long story from my last job."
   borrowed_deadline:
-    label: "hearing about their deadlines from someone else"
-    tell: "Can I be honest? Hearing a date for my work from someone else, before anyone asked me... it makes me feel like a vending machine."
+    tell: "Hearing a date for my work from someone else, before anyone asked me... I'm not a vending machine."
   it_is_what_it_is:
-    label: "\"it is what it is\""
     tell: "Weird request, but could you not say \"it is what it is\"? To me it always sounds like \"I've given up, and so should you\"."
 
 survey_hints:
@@ -121,9 +117,9 @@ behaviours:
   - { id: subtle-touchy, stage: subtle, need: touchy, channel: engineering, narrate: "Something you said earlier is still bouncing around {name}'s head. You don't know which bit." }
 
   # Frustrated: it's showing.
-  - { id: frus-why, stage: frustrated, need: purpose, channel: engineering, text: "Genuine question: does anyone know what we're actually trying to achieve this sprint? 🙃" }
+  - { id: frus-why, stage: frustrated, need: purpose, channel: engineering, text: "does anyone know what this sprint is for 🙃" }
   - { id: frus-crickets, stage: frustrated, need: credit, channel: engineering, text: "Shipped the thing. In case anyone was wondering. 🦗" }
-  - { id: frus-mode, stage: frustrated, need: freedom, channel: dm, text: "Do you want me to just do what the ticket says, or do you want my opinion? Asking so I know which mode to be in." }
+  - { id: frus-mode, stage: frustrated, need: freedom, channel: dm, text: "ticket mode or opinion mode? just checking" }
   - { id: frus-script, stage: frustrated, need: adoption, channel: engineering, text: "Reminder that the deploy script I wrote four months ago exists. Three people have used it. I've counted." }
   - { id: frus-busy, stage: frustrated, need: warmth, channel: dm, text: "you've seemed busy lately. no worries." }
   - { id: frus-emoji, stage: frustrated, need: space, channel: engineering, narrate: "{name} now answers DMs with emoji only. You got a 👍 to a question that wasn't yes or no." }
@@ -137,7 +133,7 @@ behaviours:
   - { id: angry-thanks, stage: angry, need: credit, channel: general, text: "Nice launch post. Thanks everyone except the people who built it 🙂" }
   - { id: angry-bad-way, stage: angry, need: freedom, channel: engineering, text: "Fine. I'll build it the bad way, as requested. Please remember this moment when it breaks." }
   - { id: angry-archive, stage: angry, need: adoption, channel: engineering, text: "Archiving my tooling repo since nobody uses it. Shout if you object. (Nobody will.)" }
-  - { id: angry-guess-not, stage: angry, need: warmth, channel: dm, text: "honestly I thought we had a good thing going. guess not" }
+  - { id: angry-guess-not, stage: angry, need: warmth, channel: dm, text: "thought we had a good thing going. guess not" }
   - { id: angry-work, stage: angry, need: space, channel: dm, text: "Can we keep this to work, please. Thanks." }
   - { id: angry-article, stage: angry, need: touchy, channel: general, narrate: "{name} shares an article in #general: \"10 phrases managers should never say\". No comment. Four people react with 👀." }
   - { id: angry-retro, stage: angry, channel: engineering, narrate: "{name} declines the team retro. No message." }
@@ -148,68 +144,68 @@ behaviours:
   - { id: furious-calendar, stage: furious, channel: engineering, narrate: "{name} has a \"Personal appointment\" in their calendar. It's the third one this week." }
 
   # Trust: people who trust you tell you what's wrong, straight. (They go into "Your team" in the debrief.)
-  - { id: tell-purpose, stage: [subtle, frustrated, angry], need: purpose, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Can I give you some feedback? I work best when I know what we're aiming at and why. Lately it's been tasks without the why." }
-  - { id: tell-credit, stage: [subtle, frustrated, angry], need: credit, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Can I be honest? I don't need a parade. But it'd be nice if someone noticed when my stuff ships." }
-  - { id: tell-freedom, stage: [subtle, frustrated, angry], need: freedom, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Small thing. Tell me what problem to solve and I'll solve it - but let me pick how. Being told how is what gets me." }
-  - { id: tell-adoption, stage: [subtle, frustrated, angry], need: adoption, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Honest feedback? I'd rather build one thing the team uses than three that rot. Could you help me get people on it?" }
+  - { id: tell-purpose, stage: [subtle, frustrated, angry], need: purpose, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "quick q. are we building toward something or just doing tickets? no wrong answer. ok there's a wrong answer" }
+  - { id: tell-credit, stage: [subtle, frustrated, angry], need: credit, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "fyi my retry thing shipped tuesday. in case it comes up anywhere 🙂" }
+  - { id: tell-freedom, stage: [subtle, frustrated, angry], need: freedom, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "happy to do it. can I pick how though? I had a whole plan" }
+  - { id: tell-adoption, stage: [subtle, frustrated, angry], need: adoption, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "could you mention my deploy tool at standup? I think people forgot it exists" }
   - { id: tell-warmth, stage: [subtle, frustrated, angry], need: warmth, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "this might be weird but I miss the small talk. feels like we only talk when something's wrong" }
-  - { id: tell-space, stage: [subtle, frustrated, angry], need: space, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Feedback, if that's ok: I like keeping work and personal separate. Nothing against you!" }
+  - { id: tell-space, stage: [subtle, frustrated, angry], need: space, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "I'll skip the weekend photos thread haha. nothing personal!" }
   - { id: tell-time, stage: [subtle, frustrated, angry], need: time, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "I'm a bit underwater at home right now. Fewer late pings would really help." }
   - { id: tell-knowledge, stage: [subtle, frustrated, angry], need: knowledge, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "can I tell you something? half the time I don't know what I'm doing and I'm scared to ask in #engineering" }
   - { id: tell-fear, stage: [subtle, frustrated, angry], need: fear, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "Is my job safe? Sorry. I just needed to ask someone." }
   - { id: tell-touchy, stage: [subtle, frustrated, angry], need: touchy, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "{tell}" }
 
   # Content: things going well look like something too.
-  - { id: happy-shipped, tells: credit, stage: content, drive: goal, trust: ">=8", weight: 1, channel: engineering, text: "Shipped! Margo's numbers are already moving 📈" }
-  - { id: happy-weekend, tells: freedom, stage: content, drive: vision, trust: ">=8", weight: 1, channel: engineering, text: "Made the test suite 40% faster over the weekend. For fun. Don't tell anyone." }
-  - { id: happy-thanks, tells: warmth, stage: content, distance: close, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
-  - { id: happy-parade, tells: space, stage: content, distance: distant, trust: ">=8", weight: 1, channel: engineering, narrate: "{name} reacts 🙌 to your standup notes. Coming from {name}, that's a parade." }
-  - { id: happy-pair, stage: content, drive: goal, trust: ">=7", channel: engineering, text: "Anyone want to pair on the checkout bug after lunch? I'll bring snacks. (It's a snack company. There are always snacks.)" }
-  - { id: happy-tool, tells: adoption, stage: content, drive: vision, trust: ">=7", channel: engineering, text: "Wrote a tiny tool that tells you which test is flaky. It's called Flakey McFlakeface. Feedback welcome." }
-  - { id: happy-sandwich, tells: warmth, stage: content, distance: close, trust: ">=7", channel: general, narrate: "{name} posts a photo of their lunch in #general. It's a very good sandwich. Seven people react with 🥪." }
+  - { id: happy-shipped, stage: content, drive: goal, trust: ">=8", weight: 1, channel: engineering, text: "Shipped! Margo's numbers are already moving 📈" }
+  - { id: happy-weekend, stage: content, drive: vision, trust: ">=8", weight: 1, channel: engineering, text: "Made the test suite 40% faster over the weekend. For fun. Don't tell anyone." }
+  - { id: happy-thanks, stage: content, distance: close, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
+  - { id: happy-parade, stage: content, distance: distant, trust: ">=8", weight: 1, channel: engineering, narrate: "{name} reacts 🙌 to your standup notes. Coming from {name}, that's a parade." }
+  - { id: happy-pair, stage: content, drive: goal, trust: ">=7", channel: engineering, text: "Anyone want to pair on the checkout bug after lunch? I'll bring snacks. we all have snacks" }
+  - { id: happy-tool, stage: content, drive: vision, trust: ">=7", channel: engineering, text: "Wrote a tiny tool that tells you which test is flaky. It's called Flakey McFlakeface. Feedback welcome." }
+  - { id: happy-sandwich, stage: content, distance: close, trust: ">=7", channel: general, narrate: "{name} posts a photo of their lunch in #general. It's a very good sandwich. Seven people react with 🥪." }
   - { id: happy-reviews, stage: content, distance: distant, trust: ">=7", channel: engineering, narrate: "{name} reviews three PRs before 10am. Each review is one sentence long and correct." }
 
   # Good moods, one person at a time. Only after you've met their needs one-to-one and they like you more than at the start.
   - { id: dana-timezone, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Fixed the flaky checkout test. It was a timezone. It's always a timezone." }
-  - { id: dana-doc, tells: purpose, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and the clearest thing anyone at Snackbox has ever written." }
-  - { id: bruno-ci, tells: freedom, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Hot take: CI should take 4 minutes, not 14. Give me one Friday afternoon 🎧" }
-  - { id: bruno-session, tells: adoption, who: bruno, stage: content, trust: ">=8", channel: general, narrate: "Bruno runs a drop-in session on how the deploy pipeline works. Eleven people join. Margo understands about 40% of it, which she calls a personal best." }
-  - { id: sam-dropoff, tells: credit, who: sam, stage: content, trust: ">=7", channel: engineering, text: "Margo says the new signup flow cut drop-off by 12%!! 🥹 that was my PR" }
-  - { id: sam-cookies, tells: warmth, who: sam, stage: content, trust: ">=8", channel: general, narrate: "Sam brings homemade cookies shaped like the Snackbox logo. Slightly lopsided. Gone by 10:15." }
-  - { id: jordan-mondays, tells: purpose, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Found out why support tickets spike on Mondays. Fix is up 📉" }
-  - { id: jordan-mentor, who: jordan, stage: content, trust: ">=8", channel: general, narrate: "Jordan offers to mentor the new data analyst. Says it's no big deal. It's a big deal." }
-  - { id: kai-staging, tells: freedom, who: kai, stage: content, trust: ">=7", channel: engineering, text: "Moved staging to the new cluster. Nobody noticed. That's the point." }
-  - { id: kai-issue, tells: adoption, who: kai, stage: content, trust: ">=8", channel: engineering, narrate: "Kai's little command-line tool gets its first bug report from someone outside engineering. Kai reacts with 🥲." }
-  - { id: otto-button, tells: credit, who: otto, stage: content, trust: ">=7", channel: engineering, text: "I shipped my first feature!!! it's a button. but it's MY button 🎉" }
-  - { id: otto-demo, tells: credit, who: otto, after: otto-button, stage: content, trust: ">=8", channel: dm, text: "can I present at the next demo day? 👉👈" }
+  - { id: dana-doc, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and the clearest thing anyone at Snackbox has ever written." }
+  - { id: bruno-ci, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Hot take: CI should take 4 minutes, not 14. Give me one Friday afternoon 🎧" }
+  - { id: bruno-session, who: bruno, stage: content, trust: ">=8", channel: general, narrate: "Bruno runs a drop-in session on how the deploy pipeline works. Eleven people join. Margo understands about 40% of it, which she calls a personal best." }
+  - { id: sam-dropoff, who: sam, stage: content, trust: ">=7", channel: engineering, text: "Margo says the new signup flow cut drop-off by 12%!! 🥹 that was my PR" }
+  - { id: sam-cookies, who: sam, stage: content, trust: ">=8", channel: general, narrate: "Sam brings homemade cookies shaped like the Snackbox logo. Slightly lopsided. Gone by 10:15." }
+  - { id: jordan-mondays, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Found out why support tickets spike on Mondays. Fix is up 📉" }
+  - { id: jordan-mentor, who: jordan, stage: content, trust: ">=8", channel: general, narrate: "Jordan offers to mentor the new data analyst. By lunch there's a doc. Three docs, actually." }
+  - { id: kai-staging, who: kai, stage: content, trust: ">=7", channel: engineering, text: "moved staging to the new cluster last night. if anything's weird it wasn't me" }
+  - { id: kai-issue, who: kai, stage: content, trust: ">=8", channel: engineering, narrate: "Kai's little command-line tool gets its first bug report from someone outside engineering. Kai reacts with 🥲." }
+  - { id: otto-button, who: otto, stage: content, trust: ">=7", channel: engineering, text: "I shipped my first feature!!! it's a button. but it's MY button 🎉" }
+  - { id: otto-demo, who: otto, after: otto-button, stage: content, trust: ">=8", channel: dm, text: "can I present at the next demo day? 👉👈" }
   - { id: otto-demo-day, who: otto, after: otto-demo, stage: content, channel: general, narrate: "Otto presents the button at demo day. Three people clap, plus somebody's dog on camera. Otto calls it \"the best day of my career\". The career is six weeks old." }
 
   # Follow-ups: the second half of a moment above.
-  - { id: dana-doc-template, tells: credit, who: dana, after: dana-doc, stage: content, channel: general, narrate: "Margo starts using Dana's design doc as the template for everything. Dana pretends not to care. Dana cares." }
-  - { id: bruno-ci-done, who: bruno, after: bruno-ci, stage: content, channel: engineering, text: "CI is down to 5 minutes. I said 4. I'm not happy about it. I'm a bit happy about it." }
+  - { id: dana-doc-template, who: dana, after: dana-doc, stage: content, channel: general, narrate: "Margo starts using Dana's design doc as the template for everything. Dana fixes a typo in it at 11pm." }
+  - { id: bruno-ci-done, who: bruno, after: bruno-ci, stage: content, channel: engineering, text: "CI is down to 5 minutes. I said 4. we'll talk about it" }
   - { id: sam-cookies-again, who: sam, after: sam-cookies, stage: content, channel: general, narrate: "Sam brings cookies again. Round ones this time. Sam says the logo ones were \"a lot\"." }
-  - { id: jordan-mentee, tells: credit, who: jordan, after: jordan-mentor, stage: content, channel: general, narrate: "The analyst Jordan mentors ships their first dashboard. Jordan reacts with one 👏. Then, after some thought, a second one." }
+  - { id: jordan-mentee, who: jordan, after: jordan-mentor, stage: content, channel: general, narrate: "The analyst Jordan mentors ships their first dashboard. Jordan reacts with one 👏. Then, after some thought, a second one." }
   - { id: kai-staging-cost, who: kai, after: kai-staging, stage: content, channel: engineering, text: "staging costs a third of what it did, btw. nobody asked. you're welcome" }
-  - { id: bruno-tool-users, tells: adoption, who: bruno, after: happy-tool, stage: content, channel: engineering, text: "Flakey McFlakeface has 9 users now. NINE. I made it a logo." }
+  - { id: bruno-tool-users, who: bruno, after: happy-tool, stage: content, channel: engineering, text: "Flakey McFlakeface has 9 users now. NINE. I made it a logo." }
 
   # More of each person, some only if the story went a certain way.
-  - { id: dana-sales-sync, tells: purpose, who: dana, if: dana_offloaded, stage: content, trust: ">=8", channel: dm, text: "I'm taking the Thursday sales sync back. Turns out I like knowing what they're promising. Don't make it weird." }
-  - { id: dana-estimate, tells: purpose, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Estimate for the export: 6 days. Not 5, not \"about a week\". 6." }
+  - { id: dana-sales-sync, who: dana, if: dana_offloaded, stage: content, trust: ">=8", channel: dm, text: "I'm taking the Thursday sales sync back. Someone has to stop them promising things. Don't make it weird." }
+  - { id: dana-estimate, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Estimate for the export: 6 days. Not 5, not \"about a week\". 6." }
   - { id: bruno-kind-review, who: bruno, if: bruno_show_me, unless: sam_left, stage: content, trust: ">=7", channel: engineering, narrate: "Bruno reviews one of Sam's PRs. Three comments, each with an example and a reason. Sam replies with 🙏." }
-  - { id: bruno-dead-code, tells: freedom, who: bruno, stage: content, trust: ">=8", channel: engineering, text: "Deleted 3,000 lines of dead code. Best day of my year. Don't @ me." }
-  - { id: sam-debug-notes, who: sam, stage: content, trust: ">=7", channel: engineering, text: "wrote up how I debug flaky payments, in case it helps anyone 📝" }
+  - { id: bruno-dead-code, who: bruno, stage: content, trust: ">=8", channel: engineering, text: "Deleted 3,000 lines of dead code. Best day of my year. Don't @ me." }
+  - { id: sam-debug-notes, who: sam, stage: content, trust: ">=7", channel: engineering, text: "wrote up how I debug flaky payments, in case it helps anyone. sorry if it's long" }
   - { id: sam-volunteers, after: sam-cookies-again, who: sam, stage: content, trust: ">=8", channel: engineering, narrate: "Sam volunteers for on-call over the holiday week. Nobody asked. Sam says it's quiet and the snacks are free." }
-  - { id: jordan-postmortem, if: jordan_path, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Wrote the post-mortem template we were missing. Blameless by default. Feedback in the doc pls." }
-  - { id: jordan-catch, tells: purpose, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Heads up: the payment provider changes their API on the 1st. I've already got a branch. Just saying it early this time." }
-  - { id: kai-docs, tells: adoption, who: kai, stage: content, trust: ">=7", channel: engineering, text: "wrote docs for the CLI. yes, docs. I know." }
-  - { id: kai-joke, after: kai-docs, tells: space, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
+  - { id: jordan-postmortem, if: jordan_path, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "made a post-mortem template! there's no \"whose fault\" field. on purpose 📝" }
+  - { id: jordan-catch, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Heads up: the payment provider changes their API on the 1st. already got a branch 👀" }
+  - { id: kai-docs, who: kai, stage: content, trust: ">=7", channel: engineering, text: "wrote docs for the CLI. yes, docs. I know." }
+  - { id: kai-joke, after: kai-docs, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
   - { id: otto-fine, who: otto, unless: bruno_left, stage: content, trust: ">=7", channel: dm, text: "Bruno said my PR was \"fine\". is that good?? it sounds good" }
   - { id: otto-question, who: otto, stage: content, trust: ">=8", channel: engineering, text: "dumb question (I'm allowed those now): why do we have two user tables" }
 
   # More for anyone.
-  - { id: happy-tickets, tells: credit, stage: content, drive: goal, trust: ">=8", channel: engineering, text: "Closed 14 tickets this week. Not to brag. (To brag.)" }
+  - { id: happy-tickets, stage: content, drive: goal, trust: ">=8", channel: engineering, text: "Closed 14 tickets this week. Not to brag. (To brag.)" }
   - { id: happy-five-minutes, stage: content, distance: distant, trust: ">=8", channel: engineering, narrate: "{name} stays five extra minutes after standup to chat. Five whole minutes." }
-  - { id: happy-glad, tells: warmth, stage: content, distance: close, trust: ">=9", channel: dm, text: "random but I'm really glad you're my manager. ok bye" }
+  - { id: happy-glad, stage: content, distance: close, trust: ">=9", channel: dm, text: "random but I'm really glad you're my manager. ok bye" }
   - { id: subtle-meeting-exit, stage: subtle, channel: engineering, narrate: "{name} leaves the call the second it ends. No small talk. Not even a wave." }
   - { id: subtle-pr-fixes, stage: subtle, channel: engineering, narrate: "{name}'s latest PR description is just \"fixes\"." }
   - { id: frus-as-i-said, stage: frustrated, channel: engineering, narrate: "{name} replies to a three-day-old thread with \"as I said\"." }

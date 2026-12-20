@@ -12,10 +12,10 @@ The situations are made up. The answers are not: what works and what doesn't com
 
 ## Episodes
 
-1. **Your first month.** A PM who wants a date, an engineer who isn't sure what a manager is for, and a CEO who thinks the app is slow.
-2. **Month two.** A brilliant engineer nobody wants to pair with, a senior who's drowning, a 40x faster export nobody asked for, and a promotion ask.
-3. **Month three.** A new junior deletes production on day three, your boss tells you a secret you didn't ask for, and the cloud bill grows $38,000 overnight.
-4. **Month four.** Snackbox raises money and hires a second EM, who is very sure about your code. Then come an AI leaderboard and an invoicing project nobody owns.
+1. **Quick q.** A PM who wants a date, an engineer who isn't sure what a manager is for, and a CEO who thinks the app is slow.
+2. **lol no.** A brilliant engineer nobody wants to pair with, a promotion ask, and a date you maybe shouldn't have promised.
+3. **Last successful backup.** A new junior deletes production on day three, your boss tells you a secret you didn't ask for, and the cloud bill grows $38,000 overnight.
+4. **Moving fast.** Snackbox raises money and hires a second EM, who is very sure about your code. Then come an AI leaderboard and an invoicing project nobody owns.
 
 Your choices carry over: whoever you sidelined in month one remembers it in month two.
 

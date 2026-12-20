@@ -13,7 +13,7 @@ An open-source web game that teaches engineering management. The situations are 
 - ValeriaVG is the source of truth on what good management looks like. New scenes come from interviews: propose made-up situations, ask what they'd do and what the classic mistakes are.
 - Never claim the situations are real stories. The copy says: made-up situations, real answers.
 - Save raw interview answers in `stories/` before turning them into scenes.
-- Don't change a scene's `lesson` or which choice is `great` without asking. Wording fixes are fine.
+- Don't change which choice is `great` without asking. Wording fixes are fine.
 
 ## Writing scenes
 
@@ -21,8 +21,8 @@ An open-source web game that teaches engineering management. The situations are 
 - Flags and team scores carry over from the previous episode if the player finished it; `start_scores` covers players who start an episode directly.
 - A mistake scene should only happen if the player actually made the mistake earlier (branch on a flag), never be forced on them.
 - Tone: cute and funny. Mistakes are funny because they're relatable, never cruel.
-- Quote `why` and `lesson` values: an unquoted colon breaks the YAML.
-- `why` and `lesson` aren't shown in the game any more (the debrief shows the team instead); they're the scene's source notes. `why` notes are trade-offs, not verdicts: don't repeat the choice back. For a great choice, say what it costs first, then why it's worth it. For a wrong one, admit what it gets you, then what it breaks.
+- Quote text values: an unquoted colon breaks the YAML.
+- Every choice is a trade-off: a great one costs something the player can see (a pulse comment, a slipped date, someone grumbling), and a wrong one gets them something first. Wrong answers should sound like what a well-meaning new EM would actually say.
 - Tag choices with whose needs they hit (`needs:`, `to:`, `says:`): that drives moods, side stories and quitting (`src/minds.ts`). Side-story moments live in `world.yaml` `behaviours`; each happens once per game, and happy ones only after you've talked to that person directly.
 - Your own messages to another channel go in reactions with `in: <channel>`, not in a narration.
 - The debrief only quotes stakeholders' real lines from the episode. Never write lines they didn't say in the game.
@@ -31,8 +31,8 @@ An open-source web game that teaches engineering management. The situations are 
 
 ## Voice
 
-- Lessons (`lesson:`) and README copy follow ValeriaVG's voice: plain and direct, dry self-deprecating humour, asides in parentheses, a spaced hyphen ( - ) as the dash, British spelling (organisation, prioritise, judgement), no emoji in her own prose. Keep lessons close to her own words from `stories/`.
-- Character dialogue can be as cartoonish and emoji-heavy as the character is.
+- README copy follows ValeriaVG's voice: plain and direct, dry self-deprecating humour, asides in parentheses, a spaced hyphen ( - ) as the dash, British spelling (organisation, prioritise, judgement), no emoji in her own prose.
+- Character dialogue can be as cartoonish and emoji-heavy as the character is. Each person's voice is described above `cast:` in `world.yaml`; keep to it, and don't give one person's tic to another.
 - Avoid words that read as AI-written, like "quietly" and "silently". Say what happens instead.
 - Don't borrow plots from The Phoenix Project / The Unicorn Project. Base new situations on real industry patterns, with details changed.
 

@@ -1,13 +1,13 @@
 // How team members feel, and what they do about it. A small "utility AI": every person has needs (from their drive,
 // their preferred distance and any deficits), mistakes against a need pile up as strikes, and between scenes
 // each person scores the behaviours written for them in world.yaml and the most fitting one happens.
-// Nothing here judges management: verdicts and lessons stay in the episode files.
+// Nothing here judges management: verdicts stay in the episode files.
 import type { Behaviour, Mind, Need, Person, Stage, World } from './types'
 
-export const STAGES: Stage[] = ['content', 'subtle', 'frustrated', 'angry', 'furious']
+const STAGES: Stage[] = ['content', 'subtle', 'frustrated', 'angry', 'furious']
 const DRIVE_NEEDS: Record<string, Need[]> = { goal: ['purpose', 'credit'], vision: ['freedom', 'adoption'] }
 const DISTANCE_NEED: Record<string, Need> = { close: 'warmth', distant: 'space' }
-export const DEFICITS: Need[] = ['fear', 'time', 'knowledge']
+const DEFICITS: Need[] = ['fear', 'time', 'knowledge']
 /** A single strike fades after this many scenes without another one. */
 const FADE_AFTER = 2
 
@@ -24,7 +24,7 @@ export function rand(seed: number): [number, number] {
 
 // ---------- Needs and stages ----------
 
-export function needsOf(p: Person, mind: Mind): Need[] {
+function needsOf(p: Person, mind: Mind): Need[] {
   return [...(DRIVE_NEEDS[p.drive ?? 'goal'] ?? []), DISTANCE_NEED[p.distance ?? 'close'], ...mind.deficits]
 }
 
@@ -119,7 +119,7 @@ function scoreCheck(check: string | undefined, score: number) {
   return { '<': score < n, '<=': score <= n, '>': score > n, '>=': score >= n, '=': score === n }[m[1]] ?? true
 }
 
-export function fits(b: Behaviour, id: string, p: Person, mind: Mind, score: number) {
+function fits(b: Behaviour, id: string, p: Person, mind: Mind, score: number) {
   const stages = Array.isArray(b.stage) ? b.stage : [b.stage]
   if (!stages.includes(stageOf(mind))) return false
   if (b.who && b.who !== id) return false

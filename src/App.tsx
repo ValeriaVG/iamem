@@ -232,7 +232,9 @@ function Chat({ state, channelId }: { state: GameState; channelId: string }) {
   const shown = useRef(channelId)
   const c = world.channels.find((x) => x.id === channelId)!
   const dm = c.dm ? person(c.dm) : null
-  const upcoming = state.target === channelId ? state.queue[0] : undefined
+  // A message posted `in:` another channel shows its typing dots there, not in the scene's channel.
+  const next = state.queue[0]
+  const upcoming = (next?.in ?? state.target) === channelId ? next : undefined
   const typer =
     (state.target === channelId && state.typing) ||
     (upcoming?.from && upcoming.from !== 'you' && upcoming.text && (state.phase === 'reveal' || state.phase === 'react') ? upcoming.from : null)
@@ -532,6 +534,9 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
 
       <Stakeholders state={state} />
 
+
+      {ep.review && <Review state={state} enps={finalEnps} />}
+
       <div className="debrief-actions">
         {nextEp && (
           <button className="btn btn-big" onClick={() => dispatch({ type: 'start', episode: nextEp.id, seed: newSeed() })}>
@@ -547,13 +552,6 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
   )
 }
 
-const stageLabel: Record<Stage, string> = {
-  content: 'Doing fine',
-  subtle: 'A bit off',
-  frustrated: 'Frustrated',
-  angry: 'Angry',
-  furious: 'Polishing their CV',
-}
 const stageMood: Record<Stage, Mood> = { content: 'happy', subtle: 'neutral', frustrated: 'meh', angry: 'angry', furious: 'angry' }
 
 /** One tip per debrief, a different one each episode. */
@@ -586,9 +584,7 @@ function Team({ state }: { state: GameState }) {
               <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={quit ? 'meh' : stageMood[stage]} size={56} />
               <div>
                 <p className="team-name">
-                  <strong>{p.name}</strong> <span className="role">
-                    {quit ? 'Handed in their notice' : stage === 'content' && (state.scores[id] ?? 0) < 7 ? 'Says they’re fine' : stageLabel[stage]}
-                  </span>
+                  <strong>{p.name}</strong> <span className="role">{quit ? 'Handed in their notice' : p.role}</span>
                 </p>
                 {quote ? (
                   <p className="team-known">“{quote}”</p>
@@ -607,7 +603,41 @@ function Team({ state }: { state: GameState }) {
   )
 }
 
-/** What the people above you and around you think of you this episode. Energy is tracked but not shown. */
+/** The quarterly review: a surprise bonus that only follows product (Margo) and engineering (Morgan), not the team. */
+function Review({ state, enps }: { state: GameState; enps: number }) {
+  const { delivery, boss } = state.stats
+  const bonus = Math.max(0, Math.min(130, Math.round(((delivery + boss) / 14) * 10) * 10))
+  const judges = stakeholders(state).filter((x) => world.cast[x.id].watches !== 'both')
+  const moods: Record<string, Mood> = { high: 'happy', mid: 'neutral', low: 'meh' }
+  return (
+    <section className="review" aria-label="Quarterly review">
+      <h2>🧾 Quarterly review</h2>
+      <p className="review-sub">Surprise! It's bonus season. Your bonus depends on two people.</p>
+      <ul>
+        {judges.map(({ id, level, quote }) => {
+          const p = person(id)
+          return (
+            <li key={id} className="team-member">
+              <Blob hue={p.hue} face={p.face} accessory={p.accessory} mood={moods[level]} size={48} />
+              <div>
+                <p className="team-name">
+                  <strong>{p.name}</strong> <span className="role">{p.role}</span>
+                </p>
+                <p className="team-known">“{quote}”</p>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="review-bonus">Your bonus: {bonus}% of target</p>
+      <p className="review-note">
+        Not on the payslip: your team's eNPS ({signed(enps)}), and whether you slept.
+      </p>
+    </section>
+  )
+}
+
+/** What the people above you and around you think of you this episode. */
 function Stakeholders({ state }: { state: GameState }) {
   const people = stakeholders(state)
   if (!people.length) return null

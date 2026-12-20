@@ -3,7 +3,7 @@ export type Face = 'round' | 'tall' | 'square'
 export type Accessory = 'bow' | 'glasses' | 'headphones' | 'beanie' | 'tie' | 'cap' | 'antenna'
 export type Verdict = 'great' | 'meh' | 'oops' | 'ouch'
 /** trust is not stored: it's added to every team member's score. */
-export type StatKey = 'delivery' | 'boss' | 'energy'
+export type StatKey = 'delivery' | 'boss'
 export type Effects = Partial<Record<StatKey | 'trust', number>>
 export type Stats = Record<StatKey, number>
 
@@ -73,7 +73,6 @@ export interface Behaviour extends Conditions {
   /** They tell you what's wrong: the need (or touchy subject) goes into what you know about them. */
   reveals?: boolean
   /** What this shows you about them, even when nothing's wrong. Goes into what you know about them. */
-  tells?: Need
   weight?: number
 }
 
@@ -121,7 +120,6 @@ export interface Choice {
   away?: string[]
   /** What gets posted as your message. Defaults to `text` in the scene's channel; false posts nothing. */
   post?: false | { channel?: string; text?: string }
-  why: string
   /** Which needs this feeds (+1) or hurts (-1). Only lands on people who have that need. */
   needs?: Partial<Record<Need, number>>
   /** Touchy subjects this choice brings up, e.g. [status_check]. */
@@ -141,10 +139,13 @@ export interface Scene extends Conditions {
   attendees?: string[]
   messages: Beat[]
   choices?: Choice[]
-  lesson?: string
   /** For scenes without choices: what the scene itself changes when it plays. */
   effects?: Effects
   people?: Record<string, number>
+  /** Anonymous comments this scene leaves for the next pulse survey. */
+  comments?: Comment[]
+  /** Team members who are off for the rest of this week, like a choice's `away`. */
+  away?: string[]
   /** Deficits people pick up when this scene plays, e.g. { sam: [time] }. */
   deficits?: Record<string, Need[]>
 }
@@ -162,6 +163,8 @@ export type EndingKey = 'perfect' | 'good' | 'mixed' | 'bad'
 export interface Episode {
   id: string
   number: number
+  /** Show the quarterly review (bonus) in this episode's debrief. */
+  review?: boolean
   title: string
   blurb: string
   scenes: Scene[]
@@ -176,10 +179,8 @@ export interface World {
   cast: Record<string, Person>
   channels: Channel[]
   survey_fillers?: Record<'promoter' | 'passive' | 'detractor', string[]>
-  /** What each need means, for the debrief ("Kai told you they need ..."). */
-  needs?: Partial<Record<Need, string>>
   /** Touchy subjects: one per person, picked at random unless the cast sets one. */
-  touchy?: Record<string, { label: string; tell: string }>
+  touchy?: Record<string, { tell: string }>
   behaviours?: Behaviour[]
   /** Pulse comments from people who are frustrated or worse, by what hurts. */
   survey_hints?: Partial<Record<Need | 'touchy', string[]>>
