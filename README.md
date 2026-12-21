@@ -17,6 +17,7 @@ The situations are made up. The answers are not: what works and what doesn't com
 3. **Last successful backup.** A new junior deletes production on day three, your boss tells you a secret you didn't ask for, and the cloud bill grows $38,000 overnight.
 4. **Moving fast.** Snackbox raises money and hires a second EM, who is very sure about your code. Then come an AI leaderboard and an invoicing project nobody owns.
 5. **lgtm ✨.** Dana and Bruno stop arguing in code reviews. Then they really, really start again, and nobody has told you anything.
+6. **Meets expectations.** Review season: a template with nine sections, a raise pool to split with a very confident peer, and a promotion you said you'd revisit in six months.
 
 Your choices carry over: whoever you sidelined in month one remembers it in month two.
 

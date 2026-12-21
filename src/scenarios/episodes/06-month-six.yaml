@@ -1,0 +1,559 @@
+# I am EM, episode 6. See 01-first-month.yaml for how episode files work.
+# Review season. Answers: stories/round-10-performance-reviews.md.
+# A review (twice a year at Snackbox) is the time to talk about where someone wants to go: HR's template is the tempting wrong answer
+# all episode (treating it as admin, too nice, too strict). Jordan's "six months" from episode 2 comes due:
+# Jordan has a case if the player gave Jordan things to show (jordan_path, jordan_disclosed), and a shrug otherwise.
+# Bruno gets the hard review for week 19 of episode 5, which happens on every path. It's one line, then the future.
+# Flags from earlier episodes used here: jordan_path, jordan_disclosed, hid_leak, bruno_heard, bruno_automates.
+
+id: month-six
+number: 6
+review: true
+title: Meets expectations
+blurb: >-
+  Review season. HR has sent a template with nine sections, Gus wants most of the raise pool,
+  and it's been exactly six months since Jordan asked about senior.
+
+# If the player hasn't finished episode 5, the team starts here.
+start_scores: { dana: 7, bruno: 7, sam: 8, jordan: 8, kai: 8, otto: 8 }
+
+endings:
+  perfect: { title: No surprises, text: "Every letter said what the review had already said. Nobody opened theirs nervously, except Otto, who opens everything nervously." }
+  good: { title: Meets expectations, text: "Mostly real conversations, a few forms. HR says yours were the only reviews with nothing left blank." }
+  mixed: { title: Section 7, text: "Some of your reviews were about people. Some were about synergy, rated 1 to 5." }
+  bad: { title: "Where do you see yourself in 5 years?", text: "Your team answered. Mostly in their profile headlines." }
+
+scenes:
+  - id: dana-rehired
+    if: dana_left
+    time: Week 21, Monday 9:00am
+    type: chat
+    channel: general
+    returns: { dana: 6 }
+    messages:
+      - { narrate: "Dana is back from Offices. Gus calls it \"a super exciting reverse transfer 🚀\"." }
+      - { from: dana, text: "hi. again. don't make it weird." }
+      - { react: "🪴", by: jordan }
+
+  - id: bruno-rehired
+    if: bruno_left
+    time: Week 21, Monday 9:05am
+    type: chat
+    channel: general
+    returns: { bruno: 6 }
+    messages:
+      - { narrate: "Bruno's new job didn't work out. \"Their CI takes 40 minutes.\" Morgan rehired Bruno." }
+      - { from: bruno, text: "Back. Who touched the export job." }
+
+  - id: jordan-rehired
+    if: jordan_left
+    time: Week 21, Monday 9:10am
+    type: chat
+    channel: general
+    returns: { jordan: 6 }
+    messages:
+      - { narrate: "Jordan's new job didn't work out. Morgan rehired Jordan." }
+      - { from: jordan, text: "back!! 👍 and also I brought my own post-mortem template this time 📝" }
+
+  - id: sam-rehired
+    if: sam_left
+    time: Week 21, Monday 9:15am
+    type: chat
+    channel: general
+    returns: { sam: 6 }
+    messages:
+      - { narrate: "Sam's new job didn't work out. Morgan rehired Sam." }
+      - { from: sam, text: "hi again 🙏 sorry. it's good to be back" }
+
+  - id: kai-rehired
+    if: kai_left
+    time: Week 21, Monday 9:20am
+    type: chat
+    channel: general
+    returns: { kai: 6 }
+    messages:
+      - { narrate: "Kai's new job didn't work out. Morgan rehired Kai." }
+      - { from: kai, text: "back. they had a weekly sync about the weekly sync 💀" }
+
+  - id: otto-rehired
+    if: otto_left
+    time: Week 21, Monday 9:25am
+    type: chat
+    channel: general
+    returns: { otto: 6 }
+    messages:
+      - { narrate: "Morgan rehired Otto. Otto brought a second cake. This one says SORRY AGAIN." }
+      - { from: otto, text: "I'M BACK!!! sorry!!! 😭" }
+
+  - id: template
+    time: Week 21, Monday 9:30am
+    type: chat
+    channel: dm-morgan
+    messages:
+      - { from: morgan, text: "Review season. HR's template is attached. Due end of week 23." }
+      - { narrate: "Nine sections. Section 4: \"Where do you see yourself in 5 years?\" Section 7: \"Rate your synergy (1-5).\"" }
+      - { from: morgan, text: "Most managers do theirs in a day." }
+    choices:
+      - text: "I'll take a week. An hour with each of them."
+        verdict: great
+        effects: { delivery: -1 }
+        reactions:
+          - { from: morgan, text: "An hour each. Noted." }
+          - { in: dm-margo, from: margo, text: "your calendar is just... reviews?? until week 23?? 😅" }
+          - { in: dm-margo, from: margo, text: "ok. I'll do the roadmap with Dana then 🙏" }
+      - text: "Same. I'll do them all on Wednesday and get back to the roadmap. We talk every week anyway."
+        verdict: ouch
+        effects: { boss: 1, delivery: 1 }
+        flags: [reviews_admin]
+        reactions:
+          - { from: morgan, text: "Good." }
+          - { narrate: "You book six 15-minute slots on Wednesday. The template has nine sections." }
+      - text: "Can I skip the template and just have a normal 1:1 with each of them? Nine sections of HR questions isn't how anyone talks about their career."
+        verdict: meh
+        effects: { boss: -1 }
+        reactions:
+          - { from: morgan, text: "No. HR needs the form." }
+          - { narrate: "You'll fill in the form. Section 7 included." }
+
+  - id: self-reviews
+    time: Week 21, Thursday 4:00pm
+    type: chat
+    channel: dm-otto
+    messages:
+      - { in: dm-sam, from: sam, text: "sent my self-review. it's three lines. sorry 🙏" }
+      - { in: dm-kai, from: kai, text: "self-review done. tl;dr built stuff. see git log" }
+      - { in: dm-dana, from: dana, text: "Self-review's in. Shipped checkout. Webhooks. Fine." }
+      - { in: dm-bruno, from: bruno, text: "Sent mine. 4 pages. There's a table of contents." }
+      - { in: dm-bruno, from: bruno, text: "Section 3.2 is week 19. One line: \"Not my best week. Fixed.\"" }
+      - { narrate: "Otto gave himself 5/5 in all nine sections. Under \"Weaknesses\": \"I care too much 😭\"." }
+      - { from: otto, text: "did you read mine!! I gave myself 5s. is that allowed 👉👈" }
+    choices:
+      - text: "I did! Before your review, pick what you're proudest of and one thing you'd do differently. We'll talk about both."
+        verdict: great
+        needs: { purpose: 1 }
+        comments:
+          - { by: otto, text: "Got asked what I'd do differently. Took me all night. It was a good question 😭" }
+        reactions:
+          - { from: otto, text: "one thing I'd do differently. oh no" }
+          - { from: otto, text: "there's a big one 😭" }
+          - { narrate: "Otto rewrites the self-review four times. The last version arrives at 11:40pm. It mentions production." }
+      - text: "Allowed! It's your view of your half, and I'm not arguing anyone down. Which 5 are you proudest of? 🎉"
+        verdict: oops
+        people: { otto: 2 }
+        flags: [otto_fives]
+        reactions:
+          - { from: otto, text: "!!!!!! 5s ALL ROUND 🎉🎉" }
+          - { from: otto, text: "telling my mum" }
+      - text: "Let's be realistic: nobody's a 5 in their first six months. Start at 3, and bring evidence for anything higher."
+        verdict: ouch
+        people: { otto: -3 }
+        needs: { warmth: -1 }
+        deficits: { otto: [fear] }
+        comments:
+          - { by: otto, text: "nobody's a 5 in their first six months, apparently. gathering evidence for punctuality 😭" }
+        reactions:
+          - { from: otto, text: "oh" }
+          - { from: otto, text: "ok. 3. sorry" }
+          - { narrate: "Otto changes all nine 5s to 3s, including \"Punctuality\". Otto has never been late." }
+
+  - id: ask-margo
+    time: Week 22, Monday 11:00am
+    type: chat
+    channel: dm-margo
+    messages:
+      - { narrate: "The template wants stakeholder feedback for each person. Margo works with all of them." }
+      - { narrate: "Last month Jordan asked Margo for feedback directly. Margo said \"you're doing great!! 🙏\". That was all of it." }
+    choices:
+      - text: "For reviews: what did each of them do that had an impact on your work? Good and bad, a line each."
+        verdict: great
+        effects: { delivery: -1 }
+        flags: [asked_impact]
+        reactions:
+          - { from: margo, text: "oh. that's a real question 😅" }
+          - { from: margo, text: "give me till wednesday. the pricing page can wait a day 🙏" }
+      - text: "Could you rate each of them 1-5? Then your feedback is comparable across the whole team, and it takes you two minutes 🙏"
+        verdict: oops
+        flags: [asked_ratings]
+        reactions:
+          - { from: margo, text: "5 5 5 5 5 5 🥺" }
+          - { from: margo, text: "they're all lovely!! that was easy" }
+      - text: "How did everyone do this half, from your side? Be honest, it stays between us and HR."
+        verdict: meh
+        reactions:
+          - { from: margo, text: "great!!! all great 🙏" }
+          - { from: margo, text: "dana's a bit scary. in a good way" }
+
+  - id: margo-answers
+    if: asked_impact
+    time: Week 22, Wednesday 4:00pm
+    type: chat
+    channel: dm-margo
+    messages:
+      - { from: margo, text: "ok!! a line each, as promised. it's not a line each" }
+      - { from: margo, text: "jordan: the incident notes mean I can explain outages to rex without crying. minus: sends me 3 docs when I need 1 sentence 😅" }
+      - { from: margo, text: "sam: the signup flow cut drop-off by 12%!! sam told nobody. minus: I never know when sam's stuck" }
+      - { from: margo, text: "bruno: my fixes ship the same day now, CI is so fast. minus: week 19. you know the week" }
+      - { from: margo, text: "kai: the CLI saves me an hour a week. minus: I don't understand one word kai says 🥲" }
+      - { from: margo, text: "otto: fixed 3 copy bugs before I even reported them. minus: apologises to me for bugs that aren't otto's" }
+      - { from: margo, text: "dana: the design docs. minus: sometimes says \"fine.\" and I can't tell if it's fine" }
+
+  - id: pool
+    time: Week 22, Thursday 10:00am
+    type: meeting
+    title: Raise pool
+    attendees: [morgan, gus]
+    messages:
+      - { from: morgan, text: "One raise pool for both teams. Split it between you by Friday.", mood: neutral }
+      - { from: gus, text: "Super excited about this one 🚀", mood: happy }
+      - { from: gus, text: "Honestly? Offices crushed it. 14,000 lines a week. I'm thinking 70/30.", mood: happy }
+      - { from: gus, text: "At my old place the top team took the lot.", mood: happy }
+      - { from: morgan, text: "I'm not refereeing this.", mood: meh }
+    choices:
+      - text: "Before we split anything, let's agree what \"crushed it\" means for both teams - what customers got, what broke, what shipped - and split on that."
+        verdict: great
+        effects: { boss: -1 }
+        flags: [fair_pool]
+        reactions:
+          - { from: morgan, text: "So another meeting.", mood: meh }
+          - { from: gus, text: "Love it. Super excited to align 🚀", mood: happy }
+          - { narrate: "Friday, same criteria for both teams. Your team: checkout conversion up, two incidents. Offices: 14,000 lines a week, nine incidents." }
+          - { narrate: "It comes out 55/45, your way. Gus calls it \"a super fair outcome\", like it was his idea." }
+      - text: "70/30 works, no need to fight over it. I'll make ours stretch: after week 19, Bruno sits this round out, and that leaves room for a promotion."
+        verdict: ouch
+        effects: { boss: 1 }
+        flags: [bruno_zero]
+        reactions:
+          - { from: gus, text: "Love that. Super collaborative 🚀", mood: happy }
+          - { from: morgan, text: "Noted.", mood: neutral }
+          - { narrate: "The meeting ends 40 minutes early. Bruno doesn't know yet." }
+      - text: "Why rank at all? Same percentage for everyone, on both teams. Ranking by lines or tickets just teaches people to game the numbers."
+        verdict: oops
+        effects: { boss: 1 }
+        flags: [flat_raise]
+        needs: { credit: -1 }
+        to: team
+        reactions:
+          - { from: morgan, text: "Simple. Good.", mood: happy }
+          - { from: gus, text: "Honestly? Love it 🚀", mood: happy }
+          - { narrate: "Everyone gets 3%. Gus looks very relieved, which you'll think about later." }
+
+  - id: pulse-week-22
+    time: Week 22, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Not part of your review. Anonymous, as always." }
+
+  - id: kai-review
+    time: Week 23, Monday 11:00am
+    type: meeting
+    title: Review with Kai
+    attendees: [kai]
+    messages:
+      - { narrate: "You booked 15 minutes. You're on section 4 of 9.", if: reviews_admin }
+      - { narrate: "Section 4: \"Where do you see yourself in 5 years?\"" }
+      - { from: kai, text: "on a boat. no laptop 💀", mood: happy }
+    choices:
+      - text: "Ha. Then what should we avoid, so you don't rage-quit before the boat? And what would thriving here look like?"
+        verdict: great
+        effects: { delivery: -1 }
+        people: { kai: 1 }
+        needs: { freedom: 1 }
+        flags: [kai_thrive]
+        comments:
+          - { by: kai, text: "review was an actual conversation. weird. good weird" }
+        reactions:
+          - { from: kai, text: "...ok that's an actual question", mood: surprised }
+          - { from: kai, text: "thrive: own something end to end. the CLI. avoid: being the csv bug person forever", mood: happy }
+          - { narrate: "Kai gets the CLI. The CSV bug list gets nobody." }
+          - { in: dm-margo, from: margo, text: "who's on csv bugs now?? 🥺" }
+      - text: "Ha, same. I'll put \"growth\" so HR is happy, and we save the time for the bits that matter. Section 5: collaboration, 1 to 5?"
+        verdict: oops
+        people: { kai: -1 }
+        comments:
+          - { by: kai, text: "review was a form. we did the form 💀" }
+        reactions:
+          - { from: kai, text: "3. sure", mood: meh }
+          - { narrate: "Kai answers sections 5 to 9 in under four minutes. You both pretend that's normal." }
+      - text: "Let's take it seriously - it goes in your file, and Morgan reads these. Team lead? Staff engineer? I'd rather write something that helps you."
+        verdict: meh
+        people: { kai: -1 }
+        reactions:
+          - { from: kai, text: "uh. staff I guess", mood: neutral }
+          - { narrate: "You write \"staff engineer\". Kai has never wanted to be a staff engineer." }
+
+  - id: sam-review
+    time: Week 23, Monday 3:00pm
+    type: meeting
+    title: Review with Sam
+    attendees: [sam]
+    messages:
+      - { narrate: "You booked 15 minutes. Sam's self-review takes 15 seconds to read.", if: reviews_admin }
+      - { from: sam, text: "sorry it's so short. I didn't really do anything big", mood: meh }
+    choices:
+      - text: "Three lines undersells it. Let's write the rest together, right now."
+        verdict: great
+        people: { sam: 1 }
+        needs: { credit: 1 }
+        reactions:
+          - { from: sam, text: "oh. um. ok", mood: surprised }
+          - { narrate: "You read out Margo's line about the signup flow. Sam goes very quiet, then very red.", if: asked_impact }
+          - { narrate: "It takes 40 minutes to get it out of Sam: the signup flow cut drop-off by 12%. Sam told nobody.", unless: asked_impact }
+          - { from: sam, text: "can we put that in. the 12%. if that's ok", mood: happy }
+          - { narrate: "The review runs an hour over. Your 4pm with Margo becomes a 5:30pm with Margo." }
+      - text: "No need to apologise! What would you add if you had more time? Send me a longer version by Friday."
+        verdict: meh
+        needs: { credit: -1 }
+        reactions:
+          - { from: sam, text: "sure. sorry. by friday", mood: meh }
+          - { narrate: "Friday's version is four lines. The fourth one is \"sorry it's late\". Sam's review says \"great\" and doesn't say why. Neither will the raise." }
+      - text: "A self-review is your chance to sell yourself, Sam, and three lines won't get you a raise. Next time I need a lot more than this."
+        verdict: oops
+        people: { sam: -2 }
+        needs: { warmth: -1 }
+        comments:
+          - { by: sam, text: "my self-review was too short. noted. sorry" }
+        reactions:
+          - { from: sam, text: "sorry. yeah. I'll do better", mood: meh }
+
+  - id: jordan-case
+    if_any: [jordan_path, jordan_disclosed]
+    time: Week 23, Tuesday 10:00am
+    type: meeting
+    title: Review with Jordan
+    attendees: [jordan]
+    messages:
+      - { from: jordan, text: "it's been six months! I brought a doc 📝", mood: happy }
+      - { narrate: "The export job's incident review from week 8. Three action items, all done.", if: jordan_path }
+      - { narrate: "The leaked keys: disclosed the same day, the $38k waived, secret scanning on every repo.", if: jordan_disclosed }
+      - { from: jordan, text: "and also Sam asked me to review 4 PRs this month. people come to me now 👍", mood: happy }
+      - { from: jordan, text: "so. senior?", mood: neutral }
+    choices:
+      - text: "Yes. I'm putting you forward with this doc. I can't promise what Morgan says, but I'll argue for it."
+        verdict: great
+        people: { jordan: 2, kai: -1 }
+        needs: { credit: 1, purpose: 1 }
+        flags: [jordan_promoted]
+        comments:
+          - { by: kai, text: "jordan's going up for senior. deserved. would be nice to know what senior means for the rest of us" }
+        reactions:
+          - { from: jordan, text: "!!!", mood: happy }
+          - { from: jordan, text: "and also I made a backup slide in case Morgan asks 📝", mood: happy }
+      - text: "This is strong! What if we add one more cycle of things like this, so we go in with a sure thing?"
+        verdict: oops
+        people: { jordan: -2 }
+        needs: { credit: -1 }
+        comments:
+          - { by: jordan, text: "Did everything I was asked for senior. Got \"one more cycle\"." }
+        reactions:
+          - { from: jordan, text: "one more cycle", mood: meh }
+          - { from: jordan, text: "it's been six months. that WAS the cycle", mood: meh }
+      - text: "Promotions are Morgan's call, not mine, and Morgan likes a doc. I'll forward yours today and see what comes back."
+        verdict: meh
+        people: { jordan: -1 }
+        reactions:
+          - { from: jordan, text: "ok 👍", mood: neutral }
+          - { from: jordan, text: "could you forward it with a yes from you, maybe?", mood: meh }
+
+  - id: jordan-shrug
+    unless: [jordan_path, jordan_disclosed]
+    time: Week 23, Tuesday 10:00am
+    type: meeting
+    title: Review with Jordan
+    attendees: [jordan]
+    messages:
+      - { from: jordan, text: "self-review's in 👍 closed 41 tickets, hit my dates", mood: neutral }
+      - { from: jordan, text: "idk what else to put tbh", mood: meh }
+      - { narrate: "The biggest thing Jordan handled this half was the leaked keys. You both agreed nobody would hear about that.", if: hid_leak }
+    choices:
+      - text: "You asked me about senior six months ago. Still want it? Then let's go through what it takes."
+        verdict: great
+        people: { jordan: -1 }
+        needs: { purpose: 1 }
+        flags: [jordan_plan]
+        comments:
+          - { by: jordan, text: "Still not senior. But somebody finally wrote down what it takes. Six months late." }
+        reactions:
+          - { from: jordan, text: "...yes. still want it", mood: surprised }
+          - { from: jordan, text: "can I get it in writing? 📝", mood: neutral }
+          - { narrate: "You write it down. Jordan turns it into a checklist before the meeting ends." }
+      - text: "Solid half! You've waited almost two years and hit every date. I'll put you forward."
+        verdict: ouch
+        effects: { boss: -1 }
+        people: { jordan: 2 }
+        flags: [jordan_promoted_thin]
+        reactions:
+          - { from: jordan, text: "!!! really??", mood: happy }
+          - { in: dm-morgan, from: you, text: "Putting Jordan forward for senior." }
+          - { in: dm-morgan, from: morgan, text: "On what basis." }
+          - { in: dm-morgan, from: you, text: "...it's been almost two years?" }
+          - { in: dm-morgan, from: morgan, text: "Noted." }
+      - text: "Tickets and dates are the job. Senior means more than that, and there's nothing in here that shows it yet."
+        verdict: oops
+        people: { jordan: -3 }
+        needs: { credit: -1 }
+        comments:
+          - { by: jordan, text: "41 tickets, every date hit. Apparently that's the bare minimum. Good to know." }
+        reactions:
+          - { from: jordan, text: "ok.", mood: meh }
+          - { from: jordan, text: "good to know 👍", mood: meh }
+
+  - id: bruno-review
+    time: Week 23, Thursday 2:00pm
+    type: meeting
+    title: Review with Bruno
+    attendees: [bruno]
+    messages:
+      - { narrate: "Bruno's half: the export retries, the checkout reviews, more reviews than anyone. And week 19: \"As I said in comment 61, no.\" There was no comment 61." }
+      - { narrate: "Plus the AI review drafter, which half of Snackbox uses now.", if: bruno_automates }
+      - { from: bruno, text: "Let me guess. Comment 61.", mood: neutral }
+      - { from: bruno, text: "I edited the comments. It's done.", mood: neutral, if: bruno_heard }
+      - { from: bruno, text: "It's in my self-review. Section 3.2.", mood: neutral, unless: bruno_heard }
+    choices:
+      - text: "Week 19 gets one line. It wasn't only on you, and you fixed it. What do you do next time you disagree that hard?"
+        verdict: great
+        people: { bruno: 1 }
+        needs: { warmth: 1, freedom: 1 }
+        flags: [bruno_future]
+        reactions:
+          - { from: bruno, text: "...call them. after the second comment. not the 61st", mood: neutral }
+          - { from: bruno, text: "put that in the review", mood: happy }
+      - text: "Week 19 held up a release, and #519 sat for a week. To be fair to everyone else, I can't leave that out of your rating."
+        verdict: oops
+        people: { bruno: -3 }
+        needs: { warmth: -1 }
+        comments:
+          - { by: bruno, text: "Fixed my own mistake in week 19. Got a review about it anyway. The whole review." }
+        reactions:
+          - { from: bruno, text: "I fixed it. Section 3.2.", mood: meh }
+          - { from: bruno, text: "But sure.", mood: angry }
+      - text: "You fixed week 19 yourself, so it's not going in. Great half 🙌 What do you want to work on next?"
+        verdict: oops
+        people: { bruno: 1 }
+        flags: [bruno_unsaid]
+        reactions:
+          - { from: bruno, text: "Oh. ok. good", mood: happy }
+          - { narrate: "The review says \"great half\". The raise will say something else." }
+      - text: "Before the review part: are you and Dana ok now? I know week 19 was personal."
+        verdict: ouch
+        people: { bruno: -2 }
+        needs: { warmth: -1 }
+        comments:
+          - { by: bruno, text: "Asked about my private life in my performance review. Section 10, I guess." }
+        reactions:
+          - { from: bruno, text: "That's not in the template.", mood: angry }
+          - { from: bruno, text: "Next question.", mood: angry }
+
+  - id: bruno-money
+    unless: [bruno_unsaid, bruno_zero, flat_raise]
+    time: Week 23, Thursday 2:40pm
+    type: meeting
+    title: Review with Bruno
+    attendees: [bruno]
+    messages:
+      - { from: bruno, text: "And the money? Morgan's still signing them off, I heard.", mood: neutral }
+    choices:
+      - text: "No number until it's signed off, but it'll be smaller, because of the week 19 slip. A clean half next time, and it goes back up."
+        verdict: great
+        people: { bruno: -1 }
+        reactions:
+          - { from: bruno, text: "Smaller. ok.", mood: meh }
+          - { from: bruno, text: "Fair. Annoying. Fair.", mood: neutral }
+      - text: "Don't worry about the money. You'll get a raise, and I'll make sure it's a fair one 🙂"
+        verdict: oops
+        flags: [bruno_unsaid]
+        reactions:
+          - { from: bruno, text: "Good.", mood: happy }
+      - text: "1.5%. I'd rather you hear it from me than from a letter. I'll still fight for more."
+        verdict: meh
+        flags: [told_number]
+        reactions:
+          - { from: bruno, text: "1.5. ok.", mood: meh }
+          - { narrate: "Morgan hasn't signed anything off yet. You know that. Bruno doesn't." }
+
+  - id: letters
+    time: Week 24, Monday 10:00am
+    type: chat
+    channel: engineering
+    messages:
+      - { narrate: "Review letters are out." }
+      - { from: jordan, text: "SENIOR!!! 📝📝📝 and also thank you", if: jordan_promoted }
+      - { react: "🎉", by: sam, if: jordan_promoted }
+      - { from: kai, text: "deserved", if: jordan_promoted }
+      - { from: bruno, text: "New rule for my reviews: if we disagree twice, we call. Not 61 comments.", if: bruno_future }
+      - { from: dana, text: "same rule. fine.", if: bruno_future }
+      - { from: kai, text: "the CLI has a roadmap now. 3 items. I wrote a doc. yes, a doc 💀", if: kai_thrive }
+      - { from: jordan, text: "checklist for senior is pinned in my notes 📝 2 of 7 done already", if: jordan_plan }
+      - { narrate: "Bruno's letter says 2%. Bruno asks which number is real.", if: told_number }
+
+  - id: bruno-zero
+    if: bruno_zero
+    time: Week 24, Monday 10:30am
+    type: chat
+    channel: dm-bruno
+    people: { bruno: -3 }
+    comments:
+      - { by: bruno, text: "0% raise. For one bad week. Nobody mentioned the other 25." }
+    messages:
+      - { from: bruno, text: "Zero." }
+      - { from: bruno, text: "For one week of bad reviews. Not the export job. Not the CI. Zero." }
+      - { narrate: "Somewhere on the other team, Gus's people got 5%." }
+
+  - id: bruno-surprise
+    if: bruno_unsaid
+    unless: [bruno_zero, flat_raise]
+    time: Week 24, Monday 10:30am
+    type: chat
+    channel: dm-bruno
+    people: { bruno: -2 }
+    comments:
+      - { by: bruno, text: "\"Great half\", said my EM. The letter disagreed." }
+    messages:
+      - { from: bruno, text: "My raise is half of last year's." }
+      - { from: bruno, text: "You said great half. Which bit wasn't great?" }
+
+  - id: flat-raise
+    if: flat_raise
+    time: Week 24, Monday 11:00am
+    type: chat
+    channel: engineering
+    people: { jordan: -1, sam: -1 }
+    comments:
+      - { by: kai, text: "same raise as everyone. so effort is optional now 💀" }
+    messages:
+      - { narrate: "Everyone on both teams gets 3%." }
+      - { from: kai, text: "so did everyone get 3" }
+      - { from: dana, text: "yes." }
+      - { from: kai, text: "cool 💀" }
+
+  - id: jordan-bounced
+    if: jordan_promoted_thin
+    time: Week 24, Monday 11:30am
+    type: chat
+    channel: dm-jordan
+    people: { jordan: -3 }
+    comments:
+      - { by: jordan, text: "Was told I was getting senior. Then Morgan asked for evidence. There wasn't any." }
+    messages:
+      - { narrate: "Morgan sent Jordan's promotion back with one word: \"Evidence?\"" }
+      - { from: jordan, text: "so I'm not senior" }
+      - { from: jordan, text: "you said I was" }
+
+  - id: otto-letter
+    if: otto_fives
+    time: Week 24, Tuesday 9:15am
+    type: chat
+    channel: dm-otto
+    people: { otto: -2 }
+    comments:
+      - { by: otto, text: "5s all round, then the letter said \"meets expectations\". I already told my mum 😭" }
+    messages:
+      - { from: otto, text: "my letter says \"meets expectations\"" }
+      - { from: otto, text: "you said 5s all round 😭 I told my MUM" }
+
+  - id: pulse-week-24
+    time: Week 24, Friday 5:00pm
+    type: survey
+    channel: pulse
+    messages:
+      - { from: pulse, text: "📊 Pulse time! Rate your synergy, 1 to 5. Kidding. Anonymous, as always." }
