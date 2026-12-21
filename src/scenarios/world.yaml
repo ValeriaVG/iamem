@@ -29,6 +29,7 @@
 #   most), drive, distance, person (who) and score (trust: ">=8"). The best fit happens, or nothing. Each happens once
 #   per game, so write plenty. after: <id> waits for another behaviour; if/unless work like in episodes.
 #   {name} is the person's name; {tell} is their touchy subject's explanation.
+#   praise: true marks a thank-you to you; each person sends at most one an episode, so it stays special.
 
 company: Snackbox
 
@@ -158,7 +159,7 @@ behaviours:
   # Content: things going well look like something too.
   - { id: happy-shipped, stage: content, drive: goal, trust: ">=8", weight: 1, channel: engineering, text: "Shipped! Margo's numbers are already moving 📈" }
   - { id: happy-weekend, stage: content, drive: vision, trust: ">=8", weight: 1, channel: engineering, text: "Made the test suite 40% faster over the weekend. For fun. Don't tell anyone." }
-  - { id: happy-thanks, stage: content, distance: close, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
+  - { id: happy-thanks, praise: true, stage: content, distance: close, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
   - { id: happy-parade, stage: content, distance: distant, trust: ">=8", weight: 1, channel: engineering, narrate: "{name} reacts 🙌 to your standup notes. Coming from {name}, that's a parade." }
   - { id: happy-pair, stage: content, drive: goal, trust: ">=7", channel: engineering, text: "Anyone want to pair on the checkout bug after lunch? I'll bring snacks. we all have snacks" }
   - { id: happy-tool, stage: content, drive: vision, trust: ">=7", channel: engineering, text: "Wrote a tiny tool that tells you which test is flaky. It's called Flakey McFlakeface. Feedback welcome." }
@@ -167,7 +168,7 @@ behaviours:
 
   # Good moods, one person at a time. Only after you've met their needs one-to-one and they like you more than at the start.
   - { id: dana-timezone, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Fixed the flaky checkout test. It was a timezone. It's always a timezone." }
-  - { id: dana-doc, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and Margo reads all of it." }
+  - { id: dana-doc, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and Margo understands all of it." }
   - { id: bruno-ci, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Hot take: CI should take 4 minutes, not 14. Give me one Friday afternoon 🎧" }
   - { id: bruno-session, who: bruno, stage: content, trust: ">=8", channel: general, narrate: "Bruno runs a drop-in session on how the deploy pipeline works. Eleven people join. Margo understands about 40% of it, which she calls a personal best." }
   - { id: sam-dropoff, who: sam, stage: content, trust: ">=7", channel: engineering, text: "Margo says the new signup flow cut drop-off by 12%!! 🥹 that was my PR" }
@@ -198,14 +199,14 @@ behaviours:
   - { id: jordan-postmortem, if: jordan_path, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "made a post-mortem template! there's no \"whose fault\" field. on purpose 📝" }
   - { id: jordan-catch, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Heads up: the payment provider changes their API on the 1st. already got a branch 👀" }
   - { id: kai-docs, who: kai, stage: content, trust: ">=7", channel: engineering, text: "wrote docs for the CLI. yes, docs. I know." }
-  - { id: kai-joke, after: kai-docs, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
+  - { id: kai-joke, praise: true, after: kai-docs, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
   - { id: otto-fine, who: otto, unless: bruno_left, stage: content, trust: ">=7", channel: dm, text: "Bruno said my PR was \"fine\". is that good?? it sounds good" }
   - { id: otto-question, who: otto, stage: content, trust: ">=8", channel: engineering, text: "dumb question (I'm allowed those now): why do we have two user tables" }
 
   # More for anyone.
   - { id: happy-tickets, stage: content, drive: goal, trust: ">=8", channel: engineering, text: "Closed 14 tickets this week. Not to brag. (To brag.)" }
   - { id: happy-five-minutes, stage: content, distance: distant, trust: ">=8", channel: engineering, narrate: "{name} stays five extra minutes after standup to chat. Five whole minutes." }
-  - { id: happy-glad, stage: content, distance: close, trust: ">=9", channel: dm, text: "random but I'm really glad you're my manager. ok bye" }
+  - { id: happy-glad, praise: true, stage: content, distance: close, trust: ">=9", channel: dm, text: "random but I'm really glad you're my manager. ok bye" }
   - { id: subtle-meeting-exit, stage: subtle, channel: engineering, narrate: "{name} leaves the call the second it ends. No small talk. Not even a wave." }
   - { id: subtle-pr-fixes, stage: subtle, channel: engineering, narrate: "{name}'s latest PR description is just \"fixes\"." }
   - { id: frus-as-i-said, stage: frustrated, channel: engineering, narrate: "{name} replies to a three-day-old thread with \"as I said\"." }

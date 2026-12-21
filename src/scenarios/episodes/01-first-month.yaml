@@ -248,6 +248,7 @@ scenes:
           - { narrate: "Sam's PRs go to Jordan. Margo asks about them twice before Friday." }
       - text: "Of course! Could you just wrap up the two PRs first, so nothing's left hanging?"
         verdict: meh
+        away: [sam]
         flags: [sam_short_week]
         people: { sam: -1 }
         needs: { time: -1 }

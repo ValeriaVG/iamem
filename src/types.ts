@@ -70,6 +70,8 @@ export interface Behaviour extends Conditions {
   channel: string
   text?: string
   narrate?: string
+  /** A thank-you to you. At most one an episode from each person, so it stays special. */
+  praise?: boolean
   /** They tell you what's wrong: the need (or touchy subject) goes into what you know about them. */
   reveals?: boolean
   /** What this shows you about them, even when nothing's wrong. Goes into what you know about them. */

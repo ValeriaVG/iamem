@@ -82,7 +82,7 @@ scenes:
     if: invoices_decided
     messages:
       - { from: morgan, text: "Decided: Gus's team owns invoicing. Your team helps with the checkout side. Snack Swap stays." }
-      - { from: morgan, text: "You made me decide. Noted." }
+      - { from: morgan, text: "Thank you for making me decide. Ugh." }
 
   - id: monolith
     time: Week 14, Wednesday 11:00am

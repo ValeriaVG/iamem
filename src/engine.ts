@@ -69,6 +69,8 @@ export interface GameState {
   quit: string[]
   /** Who did something on their own last time, so one person doesn't take over. */
   lastActor?: string
+  /** The episode each person last thanked you in, so praise comes at most once an episode per person. */
+  praised?: Record<string, number>
   /** Who is off, and the last week they're off (from a scene's "Week N" time). */
   away?: Record<string, number>
   /** The last thing each person (team or stakeholder) said this episode, for the debrief. */
@@ -487,6 +489,7 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
     const shown = (x: string) => Object.values(state.minds).some((m) => m.done.includes(x))
     if (shown(b.id) || (b.after && !shown(b.after)) || !allowed(b, state)) return false
     if ((state.away?.[id] ?? -1) >= weekOf(upcomingScene)) return false
+    if (b.praise && state.praised?.[id] === episode) return false
     return id !== state.lastActor && !!c && !!state.channels[c] && c !== lastScene.channel && c !== upcomingScene.channel
   }
   const pick = pickBehaviour(world, state.minds, state.scores, state.seed, can)
@@ -508,6 +511,7 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
     minds,
     seed: pick.seed,
     lastActor: id,
+    ...(b.praise ? { praised: { ...state.praised, [id]: episode } } : {}),
     channels: { ...state.channels, [channel]: [...state.channels[channel], item] },
     unread: { ...state.unread, [channel]: (state.unread[channel] ?? 0) + 1 },
   }
