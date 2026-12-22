@@ -1,5 +1,5 @@
 # I am EM, episode 2. See 01-first-month.yaml for how episode files work.
-# Flags and scores carry over from episode 1 if the player finished it (e.g. bruno_sidelined from the naming fight).
+# Events and scores carry over from episode 1 if the player finished it (e.g. bruno_sidelined from the naming fight).
 
 id: month-two
 number: 2
@@ -15,9 +15,21 @@ endings:
   perfect: { title: "Bus factor: five", text: "Bruno booked a whole week off, and nobody panicked. Jordan ran the incident review, and Margo believes your dates now." }
   good: { title: Mostly under control, text: "Fewer fires than last month. A couple were yours, and you put them out yourself." }
   mixed: { title: Month three can't be worse, text: "(It can.)" }
-  bad: { title: Bruno is the team now, text: "Everyone else is updating their CVs." }
+  bad: { title: Bruno is the team now, text: "Everyone else has stopped replying." }
 
 scenes:
+  # Dana quit at the end of episode 1. Everyone comes in and sees the desk.
+  - id: dana-gone
+    if: dana.here=left
+    serious: true
+    time: Week 5, Monday 9:00am
+    type: chat
+    channel: general
+    messages:
+      - { narrate: "Dana's last day was Friday. The desk is empty, except for the plant." }
+      - { from: jordan, text: "I'm watering it 👍" }
+      - { from: sam, text: "who approves the deploys now" }
+
   - id: export-ask
     time: Week 5, Monday 10:02am
     type: chat
@@ -31,7 +43,7 @@ scenes:
         to: [jordan, kai]
         verdict: great
         effects: { delivery: 1 }
-        flags: [export_checked]
+        event: export_checked
         comments:
           - { by: kai, text: "EM asked us before committing to a date. Wild. Love it." }
         reactions:
@@ -44,7 +56,7 @@ scenes:
         to: [jordan, kai]
         verdict: ouch
         effects: { boss: 1 }
-        flags: [promised_export]
+        event: promised_export
         comments:
           - { by: jordan, text: "Found out from Margo that we're shipping the export Friday. Cool." }
         reactions:
@@ -55,7 +67,7 @@ scenes:
         says: [borrowed_deadline]
         to: [jordan, kai]
         verdict: oops
-        flags: [promised_export]
+        event: promised_export
         comments:
           - { by: kai, text: "Apparently we're shipping the export Friday? Who decided that?" }
         reactions:
@@ -79,10 +91,10 @@ scenes:
       - { from: sam, text: "hey. can I not pair with Bruno for a while?" }
       - { from: sam, text: "it's fine. it's just. yeah" }
     choices:
-      - text: "Thanks for telling me, I know that wasn't easy. Yes, pair with Dana this sprint. And I'll talk to Bruno about how we do reviews here."
+      - text: "Thanks for telling me, I know that wasn't easy. Yes, pair with someone else this sprint. And I'll talk to Bruno about how we do reviews here."
         needs: { warmth: 1 }
         verdict: great
-        flags: [sam_protected]
+        event: sam_protected
         comments:
           - { by: sam, text: "Raised something awkward and it was actually handled. Didn't expect that." }
           - { by: dana, text: "Got a pairing block on top of the webhook refactor. Sam's great. My roadmap isn't." }
@@ -90,20 +102,20 @@ scenes:
         reactions:
           - { from: sam, text: "thank you 🙏" }
           - { from: sam, text: "honestly I don't even mind the feedback. I just can't learn anything from 'lol no'" }
-          - { narrate: "Dana's calendar grows a pairing block. Dana looks at it for a long time." }
+          - { narrate: "Dana's calendar grows a pairing block. Dana looks at it for a long time.", with: [dana] }
       - text: "Bruno can be blunt, but honestly he's the best reviewer we've got - you'll learn more from him than anyone. Try asking him to explain? I'll keep an eye on it."
         needs: { credit: -1 }
         people: { sam: -1 }
         says: [comparison]
         verdict: ouch
         effects: { trust: -1 }
-        flags: [more_like_bruno]
+        event: more_like_bruno
         comments:
           - { by: sam, text: "Asked for help, was told Bruno is the best reviewer we've got. Cool." }
         reactions:
           - { from: sam, text: "ok" }
           - { narrate: "Sam's status changes to 🎧 and stays that way for a week." }
-      - text: "Of course, no problem at all - pairing styles don't always click, and that's nobody's fault. I'll move you to Dana from tomorrow, and let's check in next week."
+      - text: "Of course, no problem at all - pairing styles don't always click, and that's nobody's fault. I'll move you to someone else from tomorrow, and let's check in next week."
         verdict: meh
         people: { sam: 1 }
         reactions:
@@ -121,7 +133,8 @@ scenes:
         needs: { adoption: 1 }
         verdict: great
         effects: { delivery: -1 }
-        flags: [framed_bruno]
+        event: framed_bruno
+        sets: { bruno.reviews: explaining }
         reactions:
           - { from: bruno, text: "...huh.", mood: surprised, unless: [bruno_sidelined, "bruno<7"] }
           - { from: bruno, text: "I never thought about it this way.", mood: neutral, unless: [bruno_sidelined, "bruno<7"] }
@@ -132,7 +145,8 @@ scenes:
       - text: "Quick one, I'll be fast: could you soften the review comments a little? Even a 🙂 goes a long way. People are a bit sensitive."
         verdict: meh
         people: { bruno: -1 }
-        flags: [ignored_bruno, softened_bruno]
+        event: softened_bruno
+        sets: { bruno.reviews: emoji }
         comments:
           - { by: kai, text: "Bruno's reviews have emoji now. Still no explanations." }
         reactions:
@@ -142,7 +156,8 @@ scenes:
         needs: { warmth: -1 }
         people: { bruno: -2 }
         verdict: ouch
-        flags: [bruno_defensive]
+        event: bruno_defensive
+        sets: { bruno.reviews: clipped }
         comments:
           - { by: bruno, text: "Apparently I'm the problem now. Noted." }
         reactions:
@@ -150,7 +165,7 @@ scenes:
           - { narrate: "Bruno spends the afternoon trying to work out who complained." }
 
   - id: bruno-show-me
-    if: framed_bruno
+    if: bruno.reviews=explaining
     if_any: [bruno_sidelined, "bruno<7"]
     time: Week 5, Wednesday 2:12pm
     type: meeting
@@ -162,7 +177,7 @@ scenes:
       - text: "Okay. Show me. Next time you review one of Sam's PRs, I'll sit in."
         needs: { freedom: 1 }
         verdict: great
-        flags: [bruno_show_me]
+        event: bruno_show_me
         reactions:
           - { from: bruno, text: "...fine. But you'll see.", mood: meh }
       - text: "Fair - not everyone's at your level yet, and three times is a lot. Could you write down how the export job works? Then nobody has to ask you again."
@@ -171,7 +186,8 @@ scenes:
         to: [dana, sam, jordan, kai]
         verdict: ouch
         effects: { trust: -1 }
-        flags: [bruno_unchanged]
+        event: bruno_unchanged
+        sets: { bruno.reviews: lol_no }
         comments:
           - { by: dana, text: "Heard we're 'not at Bruno's level yet'. The doc is nice, I guess." }
         reactions:
@@ -179,12 +195,14 @@ scenes:
           - { narrate: "The doc arrives on Friday. Its first line is \"This should be obvious, but\"." }
       - text: "Hey, I hear you're frustrated, and that's fair. But let's not use words like that about the team - everyone here is trying their best, and it doesn't help anyone, least of all you."
         verdict: meh
-        flags: [bruno_unchanged]
+        event: bruno_unchanged
+        sets: { bruno.reviews: lol_no }
         reactions:
           - { from: bruno, text: "Whatever.", mood: meh }
 
   - id: dana-pairing
     if: sam_protected
+    with: [dana, sam]
     time: Week 5, Thursday 10:30am
     type: chat
     channel: engineering
@@ -216,7 +234,7 @@ scenes:
       - text: "Okay, small reset: I did say Friday-ish, not a hard Friday, and the team found a few edge cases. Can we tell them early next week instead?"
         verdict: ouch
         effects: { boss: -2 }
-        flags: [gaslit_margo]
+        event: gaslit_margo
         reactions:
           - { from: margo, text: "you said Friday. the 'ish' is new" }
           - { from: margo, text: "I can scroll up" }
@@ -228,8 +246,10 @@ scenes:
         comments:
           - { by: jordan, text: "We never promised Friday. Nobody even asked us." }
         reactions:
-          - { from: margo, text: "oh! ok, I'll tell Dana the customers are upset then" }
-          - { narrate: "Margo does tell Dana. Dana remembers that nobody asked." }
+          - { from: margo, text: "oh! ok, I'll tell Dana the customers are upset then", with: [dana] }
+          - { from: margo, text: "oh! ok, I'll tell the team the customers are upset then", if: dana.here=left }
+          - { narrate: "Margo does tell Dana. Dana remembers that nobody asked.", with: [dana] }
+          - { narrate: "Margo does tell the team. The team remembers that nobody asked.", if: dana.here=left }
 
   - id: export-thursday-good
     unless: promised_export
@@ -243,7 +263,7 @@ scenes:
   # You said no to Sam's time off in episode 1. This time Sam doesn't ask.
   - id: sam-sick
     if: sam_no_time_off
-    unless: [sam_left, dana_left]
+    with: [sam, dana]
     time: Week 6, Monday 8:50am
     type: chat
     channel: engineering
@@ -260,7 +280,7 @@ scenes:
   # Episode 1's board demo comes back, one way or the other.
   - id: demo-link
     if: demo_faked
-    unless: [dana_left, jordan_left, kai_left]
+    with: [dana, jordan, kai]
     time: Week 6, Wednesday 4:20pm
     type: chat
     channel: general
@@ -303,8 +323,8 @@ scenes:
     title: Team meeting
     attendees: [dana, bruno, sam, jordan, kai]
     messages:
-      - { narrate: "One item on the agenda: \"pulse\". Dana added it. It's bad again, and everyone has read the comments.", unless: dana_left }
-      - { narrate: "One item on the agenda: \"pulse\". It's bad again, and everyone has read the comments.", if: dana_left }
+      - { narrate: "One item on the agenda: \"pulse\". Dana added it. It's bad again, and everyone has read the comments.", with: [dana] }
+      - { narrate: "One item on the agenda: \"pulse\". It's bad again, and everyone has read the comments.", if: dana.here=left }
       - { from: dana, text: "So. The pulse.", mood: meh }
       - { from: kai, text: "it's not the snacks", mood: neutral }
       - { narrate: "Everyone looks at you." }
@@ -312,7 +332,8 @@ scenes:
       - text: "A good part of that is me. So: I won't promise anything about your work before I've asked you, and bad news comes from me first. If I slip, call it out."
         verdict: great
         effects: { delivery: -1 }
-        flags: [owned_up]
+        event: owned_up
+        sets: { you.word: kept }
         comments:
           - { by: kai, text: "EM said the right things in the team meeting. I'll believe it when I've seen it for a while." }
         reactions:
@@ -347,7 +368,7 @@ scenes:
           - { narrate: "The rest of the meeting is about whether you're sleeping enough. Nobody writes anything down." }
 
   - id: promotion-ask
-    flags: [jordan_asked]
+    event: jordan_asked
     time: Week 7, Thursday 11:00am
     type: meeting
     title: 1:1 with Jordan
@@ -361,7 +382,8 @@ scenes:
         needs: { purpose: 1 }
         verdict: great
         people: { jordan: -3 }
-        flags: [jordan_path]
+        event: jordan_path
+        sets: { jordan.senior: path }
         comments:
           - { by: jordan, text: "Didn't get the promotion. Did get a plan. Still a bit gutted tbh." }
         reactions:
@@ -371,14 +393,16 @@ scenes:
       - text: "You've earned a real answer, and 18 months is a long time. Let me put your name forward to Morgan this cycle and see what comes back - I'll push for it."
         verdict: ouch
         people: { jordan: 2 }
-        flags: [pleased_jordan]
+        event: pleased_jordan
+        sets: { jordan.senior: promised }
         reactions:
           - { from: jordan, text: "!!! thank you!!", mood: happy }
       - text: "Honestly, promotions are Morgan's call, and budgets are tight this cycle. Let's keep doing what you're doing and revisit in six months?"
         needs: { purpose: -1 }
         people: { jordan: -2 }
         verdict: ouch
-        flags: [jordan_told_six_months]
+        event: jordan_told_six_months
+        sets: { jordan.senior: put_off }
         comments:
           - { by: jordan, text: "Asked about growth. Got 'revisit in six months'. Again." }
         reactions:
@@ -386,8 +410,8 @@ scenes:
           - { from: jordan, text: "That's what my last manager said.", mood: meh }
 
   - id: jordan-leads
-    flags: [jordan_reviewed]
-    if: jordan_path
+    event: jordan_reviewed
+    if: jordan.senior=path
     time: Week 8, Monday 9:30am
     type: chat
     channel: engineering
@@ -398,7 +422,7 @@ scenes:
       - { react: "🙌", by: sam }
 
   - id: jordan-so
-    if: pleased_jordan
+    if: jordan.senior=promised
     time: Week 8, Monday 9:30am
     type: chat
     channel: dm-jordan
@@ -409,7 +433,8 @@ scenes:
         needs: { purpose: 1 }
         verdict: great
         people: { jordan: -1 }
-        flags: [jordan_path, jordan_reviewed]
+        event: jordan_path_late
+        sets: { jordan.senior: path }
         reactions:
           - { from: jordan, text: "oh." }
           - { from: jordan, text: "ok. honestly that's more useful than a yes. I'll take the incident review" }
@@ -417,15 +442,15 @@ scenes:
         needs: { purpose: -1 }
         people: { jordan: -2 }
         verdict: ouch
-        flags: [jordan_told_soon]
+        event: jordan_told_soon
+        sets: { jordan.senior: put_off }
         comments:
           - { by: jordan, text: "Still waiting on that promotion chat. 'Soon.'" }
         reactions:
           - { from: jordan, text: "ok 👍" }
 
   - id: bruno-reviews
-    if: framed_bruno
-    unless: bruno_unchanged
+    if: bruno.reviews=explaining
     time: Week 8, Monday 11:00am
     type: chat
     channel: engineering
@@ -441,16 +466,17 @@ scenes:
       - { from: bruno, text: "booked a week off, two weeks from now. first time in two years. sam has the export job 🏖️" }
 
   - id: bruno-same
-    if_any: [ignored_bruno, bruno_defensive, bruno_unchanged]
+    unless: bruno.reviews=explaining
+    with: [bruno]
     time: Week 8, Monday 11:00am
     type: chat
     channel: engineering
     messages:
       - { narrate: "PR #447 by Sam. Reviewed by Bruno." }
-      - { from: bruno, text: "lol no", unless: [softened_bruno, bruno_defensive] }
-      - { from: bruno, text: "lol no 🙂", if: softened_bruno }
-      - { from: bruno, text: "No.", if: bruno_defensive, unless: softened_bruno }
-      - { narrate: "Polite now. Still nothing to learn from.", if: bruno_defensive, unless: softened_bruno }
+      - { from: bruno, text: "lol no", if: bruno.reviews=lol_no }
+      - { from: bruno, text: "lol no 🙂", if: bruno.reviews=emoji }
+      - { from: bruno, text: "No.", if: bruno.reviews=clipped }
+      - { narrate: "Polite now. Still nothing to learn from.", if: bruno.reviews=clipped }
       - { narrate: "PR #447 sits there for three days. Then Sam closes it." }
 
   - id: margo-screenshot
@@ -467,4 +493,4 @@ scenes:
     type: survey
     channel: pulse
     messages:
-      - { from: pulse, text: "📊 Two months in! Your pulse, hot off the press." }
+      - { from: pulse, text: "📊 Pulse time! Hot off the press." }

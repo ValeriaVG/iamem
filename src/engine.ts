@@ -1,7 +1,7 @@
 import { parse } from 'yaml'
 import worldSource from './scenarios/world.yaml?raw'
 import { fade, feel, freshMind, hurt, pickBehaviour, rand, stageOf } from './minds'
-import type { Audience, Beat, Behaviour, Choice, Comment, Conditions, EndingKey, Episode, Item, Mind, Mood, Need, Scene, Stats, StatKey, SurveyResult, World } from './types'
+import type { Audience, Beat, Behaviour, Choice, Comment, Conditions, EndingKey, Episode, Happens, Item, Mind, Mood, Need, Scene, Stats, StatKey, SurveyResult, World } from './types'
 
 export const world = parse(worldSource) as World
 
@@ -48,7 +48,8 @@ export interface GameState {
   /** Anonymous comments waiting for the next survey. */
   pendingComments: Comment[]
   surveys: SurveyResult[]
-  flags: string[]
+  /** Everything that happened, in order. What's true about people follows from it (stateOf). */
+  events: string[]
   /** Scene id to the index of the choice you made. */
   picks: Record<string, number>
   channels: Record<string, Item[]>
@@ -71,6 +72,10 @@ export interface GameState {
   lastActor?: string
   /** The episode each person last thanked you in, so praise comes at most once an episode per person. */
   praised?: Record<string, number>
+  /** What the pulses in earlier episodes said, so nobody writes the same thing again. */
+  heard?: string[]
+  /** The week each side story happened in: once per game, even if whoever it was about has left, and its follow-up waits for a later week. */
+  acted?: Record<string, number>
   /** Who is off, and the last week they're off (from a scene's "Week N" time). */
   away?: Record<string, number>
   /** The last thing each person (team or stakeholder) said this episode, for the debrief. */
@@ -100,7 +105,7 @@ export function scene(state: GameState): Scene {
 
 // ---------- Conditions ----------
 
-type Facts = Pick<GameState, 'flags' | 'scores' | 'surveys' | 'baseline'>
+type Facts = Pick<GameState, 'events' | 'scores' | 'surveys' | 'baseline' | 'away'> & { week?: number }
 
 /** What a check compares: the last pulse (enps), the one before it (last_enps), or a person's score. */
 function factValue(name: string, facts: Facts): number | undefined {
@@ -110,10 +115,32 @@ function factValue(name: string, facts: Facts): number | undefined {
   return facts.scores[name]
 }
 
-/** A flag name, or a check like "bruno<7" or "enps<-20". */
+/** What each event changes about people, collected from everything that can make one happen. */
+const changes = new Map<string, Record<string, string>>()
+for (const x of [
+  ...(world.behaviours ?? []),
+  ...episodes.flatMap((e) => e.scenes).flatMap((s) => [s, ...(s.messages ?? []), ...(s.choices ?? []).flatMap((c) => [c, ...(c.reactions ?? [])])]),
+] as Happens[]) if (x.event && x.sets) changes.set(x.event, x.sets)
+
+/** Whether someone is around this week. */
+function hereOf(id: string, facts: Pick<Facts, 'events' | 'away' | 'week'>): 'working' | 'away' | 'left' {
+  if (gone(facts, id)) return 'left'
+  return (facts.away?.[id] ?? -1) >= (facts.week ?? 0) ? 'away' : 'working'
+}
+
+/** What's true about someone now ("jordan.senior"). Nothing is stored: it follows from what happened, in order. */
+export function stateOf(key: string, facts: Facts): string | undefined {
+  const [id, field] = key.split('.')
+  if (field === 'here') return hereOf(id, facts)
+  return facts.events.reduce<string | undefined>((value, event) => changes.get(event)?.[key] ?? value, world.states?.[id]?.[field]?.[0])
+}
+
+/** An event, a check like "bruno<7" or "enps<-20", or someone's state: "jordan.senior=checklist|sent_back". */
 function holds(condition: string, facts: Facts) {
+  const state = condition.match(/^(\w+\.\w+)=([\w|]+)$/)
+  if (state) return state[2].split('|').includes(stateOf(state[1], facts) ?? '')
   const m = condition.match(/^(\w+)\s*(<=|>=|<|>|=)\s*(-?\d+)$/)
-  if (!m) return facts.flags.includes(condition)
+  if (!m) return facts.events.includes(condition)
   const value = factValue(m[1], facts)
   if (value === undefined) return false
   const n = Number(m[3])
@@ -137,6 +164,7 @@ function allowed(c: Conditions, facts: Facts) {
   if (!list(c.if).every((x) => holds(x, facts))) return false
   if (c.if_any && !c.if_any.some((x) => holds(x, facts))) return false
   if (list(c.unless).some((x) => holds(x, facts))) return false
+  if (c.with?.some((id) => hereOf(id, facts) !== 'working')) return false
   return true
 }
 
@@ -177,7 +205,8 @@ function applyPeople(scores: Record<string, number>, trust = 0, people: Record<s
 
 /** Comments tagged with how much their author's score just moved, so the survey can keep the biggest reaction. */
 function weighed(comments: Comment[] = [], before: Record<string, number>, after: Record<string, number>): Comment[] {
-  return comments.map((c) => ({ ...c, weight: Math.abs((after[c.by] ?? 0) - (before[c.by] ?? 0)) }))
+  // Whoever had already left doesn't fill in the survey.
+  return comments.filter((c) => c.by in before || typeof world.cast[c.by]?.score !== 'number').map((c) => ({ ...c, weight: Math.abs((after[c.by] ?? 0) - (before[c.by] ?? 0)) }))
 }
 
 function hash(text: string) {
@@ -187,19 +216,19 @@ function hash(text: string) {
 function runSurvey(state: GameState, s: Scene): SurveyResult {
   const result = enps(state.scores)
   const said = new Set(state.pendingComments.map((c) => c.by))
+  // What every earlier pulse said: the same line again makes the survey read like a template.
+  const used = new Set<string>([...(state.heard ?? []), ...state.surveys.flatMap((r) => r.comments)])
   // Frustrated or worse, with nothing specific to say: they say what hurts, in their own (anonymous) words.
   const hints: string[] = []
   for (const id of Object.keys(state.scores)) {
     const mind = state.minds[id]
     if (said.has(id) || !mind || ['content', 'subtle'].includes(stageOf(mind))) continue
-    const pool = (world.survey_hints?.[hurt(mind)!] ?? []).filter((t) => !hints.includes(t))
+    const pool = (world.survey_hints?.[hurt(mind)!] ?? []).filter((t) => !hints.includes(t) && !used.has(t))
     if (!pool.length) continue
     hints.push(pool[hash(s.id + id) % pool.length])
     said.add(id)
   }
   // Pick a different filler for each person, so two people never post the exact same comment.
-  // Nor the same one as in the last pulse: it makes the survey read like a template.
-  const used = new Set<string>(state.surveys.flatMap((r) => r.comments))
   const fillers = Object.keys(state.scores)
     .filter((id) => !said.has(id))
     .map((id) => {
@@ -232,16 +261,28 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
 const PROGRESS_KEY = 'iamem-progress-v1'
 
 interface Progress {
-  flags: string[]
+  events: string[]
   scores: Record<string, number>
   stats: Stats
   minds?: Record<string, Mind>
   seed?: number
+  /** The last pulse, which is what the next episode starts from. */
+  enps?: number
+  /** What people wrote in every pulse so far. */
+  comments?: string[]
+  acted?: Record<string, number>
+}
+
+/** Older saves kept events as flags, and dana_stays meant two things: turning down an offer, and staying after the #519 week. */
+function fromFlags(flags: string[] = []): string[] {
+  const later = ['made_it_personal', 'pried', 'told_morgan'].some((f) => flags.includes(f)) && !flags.includes('dana_to_offices')
+  return flags.map((f) => (f === 'dana_stays' ? (later ? 'dana_stays_for_now' : 'dana_wants_to_lead') : f))
 }
 
 export function loadProgress(): Record<string, Progress> {
   try {
-    return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}')
+    const all: Record<string, Progress & { flags?: string[] }> = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}')
+    return Object.fromEntries(Object.entries(all).map(([id, { flags, ...p }]) => [id, { ...p, events: p.events ?? fromFlags(flags) }]))
   } catch {
     return {}
   }
@@ -250,7 +291,7 @@ export function loadProgress(): Record<string, Progress> {
 function saveProgress(state: GameState) {
   try {
     const all = loadProgress()
-    all[state.episodeId] = { flags: state.flags, scores: state.scores, stats: state.stats, minds: state.minds, seed: state.seed }
+    all[state.episodeId] = { events: state.events, scores: state.scores, stats: state.stats, minds: state.minds, seed: state.seed, enps: finalEnps(state), comments: [...(state.heard ?? []), ...state.surveys.flatMap((r) => r.comments)], acted: state.acted }
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(all))
   } catch {
     /* storage can be full or disabled; the game still works */
@@ -292,7 +333,7 @@ export function initialState(): GameState {
     scores,
     pendingComments: [],
     surveys: [],
-    flags: [],
+    events: [],
     picks: {},
     channels: emptyChannels(),
     unread: {},
@@ -322,19 +363,21 @@ function stateFor(episodeId: string, seed: number): GameState {
   }
   // Newcomers start fresh, everyone else carries on, and whoever left stays gone.
   const scores = Object.fromEntries(
-    Object.entries({ ...fresh, ...carried.scores }).filter(([id]) => !carried.flags.includes(`${id}_left`)),
+    Object.entries({ ...fresh, ...carried.scores }).filter(([id]) => !carried.events.includes(`${id}_left`)),
   )
   const [minds, s] = mindsFor(scores, carried.minds, carried.seed ?? seed)
   return {
     ...base,
-    flags: carried.flags,
+    events: carried.events,
     scores,
     minds,
     seed: s,
     stats: carried.stats,
+    heard: carried.comments,
+    acted: carried.acted,
     // Compare against the team as it was at the end of last month: newcomers haven't answered a survey yet.
     baseline: {
-      enps: enps(Object.fromEntries(Object.entries(scores).filter(([id]) => id in carried.scores))).enps,
+      enps: carried.enps ?? enps(Object.fromEntries(Object.entries(scores).filter(([id]) => id in carried.scores))).enps,
       label: `End of ep. ${previous.number}`,
     },
   }
@@ -355,18 +398,18 @@ function rehire(state: GameState, returns: Record<string, number>): GameState {
     seed,
     minds,
     scores: { ...state.scores, ...returns },
-    flags: state.flags.filter((f) => !(f.endsWith('_left') && back(f.slice(0, -'_left'.length)))),
+    events: state.events.filter((f) => !(f.endsWith('_left') && back(f.slice(0, -'_left'.length)))),
     quit: state.quit.filter((id) => !back(id)),
   }
 }
 
 /** Someone who was on the team and isn't any more (left by a choice, or quit). */
-function gone(state: Pick<GameState, 'flags'>, id?: string) {
-  return !!id && state.flags.includes(`${id}_left`)
+function gone(state: Pick<GameState, 'events'>, id?: string) {
+  return !!id && state.events.includes(`${id}_left`)
 }
 
 /** Lines from people who left don't show up, even if the episode didn't plan for them leaving. */
-function present(state: Pick<GameState, 'flags'>, b: Beat) {
+function present(state: Pick<GameState, 'events'>, b: Beat) {
   return !gone(state, b.from) && !gone(state, b.by) && !gone(state, b.typing)
 }
 
@@ -377,12 +420,13 @@ function attending(state: GameState, s: Scene) {
 
 /** Scenes with someone who left (a 1:1, their DM) are skipped. Bigger meetings go ahead without them. */
 function playable(state: GameState, s: Scene) {
-  if (!allowed(s, state)) return false
+  const facts = { ...state, week: weekOf(s) }
+  if (!allowed(s, facts)) return false
   if (s.type === 'meeting' && attending(state, s).length < Math.min(2, s.attendees?.length ?? 0)) return false
   const dm = world.channels.find((c) => c.id === s.channel)?.dm
   if (gone(state, dm)) return false
   // Everyone who had a line here has left: there's nothing to show.
-  return s.type === 'survey' || !!s.returns || !!s.choices?.length || s.messages.some((b) => allowed(b, state) && present(state, b))
+  return s.type === 'survey' || !!s.returns || !!s.choices?.length || s.messages.some((b) => allowed(b, facts) && present(state, b))
 }
 
 /** The next scene whose conditions hold, starting at `from`. */
@@ -404,14 +448,14 @@ function enterScene(before: GameState, index: number): GameState {
   const s = currentEpisode(before).scenes[index]
   // Whoever comes back is on the team before the scene plays, so their own lines show up.
   const state = s.returns ? rehire(before, s.returns) : before
-  let beats = s.messages.filter((b) => allowed(b, state) && present(state, b))
+  let beats = s.messages.filter((b) => allowed(b, { ...state, week: weekOf(s) }) && present(state, b))
   let next: GameState = { ...state, sceneIndex: index, phase: 'waiting', typing: null, meeting: null }
   if (s.effects || s.people) {
     const stats = { ...state.stats }
     for (const k of Object.keys(stats) as StatKey[]) stats[k] = clamp(stats[k] + (s.effects?.[k] ?? 0))
     next = { ...next, stats, scores: applyPeople(state.scores, s.effects?.trust, s.people) }
   }
-  next = happen(next, s.flags)
+  next = happen(next, s)
   if (s.deficits) next = { ...next, minds: addDeficits(next.minds, s.deficits) }
   if (s.comments) next = { ...next, pendingComments: [...next.pendingComments, ...weighed(s.comments, state.scores, next.scores)] }
   if (s.away) next = { ...next, away: { ...next.away, ...Object.fromEntries(s.away.map((id) => [id, weekOf(s)])) } }
@@ -441,8 +485,8 @@ function advance(prev: GameState, from: number): GameState {
     // Furious at the end of the month: they hand in their notice.
     const quit = Object.keys(state.scores).filter((id) => state.minds[id] && stageOf(state.minds[id]) === 'furious')
     const scores = Object.fromEntries(Object.entries(state.scores).filter(([id]) => !quit.includes(id)))
-    const flags = [...new Set([...state.flags, ...quit.map((id) => `${id}_left`)])]
-    const done = { ...state, scores, flags, quit, screen: 'debrief' as const, meeting: null }
+    const events = [...new Set([...state.events, ...quit.map((id) => `${id}_left`)])]
+    const done = { ...state, scores, events, quit, screen: 'debrief' as const, meeting: null }
     saveProgress(done)
     return done
   }
@@ -496,22 +540,24 @@ function remember(state: GameState, from: string, text: string, toYou = false): 
   return toYou ? { ...state, said, felt: { ...state.felt, [from]: text } } : { ...state, said }
 }
 
-/** Between scenes, someone on the team may do something on their own, depending on how they feel. */
 /** The week a scene happens in, from its time ("Week 3, Friday 5:00pm"). */
 function weekOf(s: Scene): number {
   return Number(/Week (\d+)/.exec(s.time ?? '')?.[1] ?? 0)
 }
 
+/** Between scenes, someone on the team may do something on their own, depending on how they feel. */
 function between(state: GameState, lastScene: Scene, upcomingScene: Scene): GameState {
   const episode = currentEpisode(state).number
   const channelFor = (id: string, b: Behaviour) =>
     b.channel === 'dm' ? world.channels.find((c) => c.dm === id && (c.joins ?? 1) <= episode)?.id : b.channel
   // Not into the channel you just left or the one the next scene uses: it would read like part of that scene.
-  const off = (id: string) => (state.away?.[id] ?? -1) >= weekOf(upcomingScene) || !!upcomingScene.away?.includes(id)
+  // It shows up under the last scene's date, so whoever was off then still is.
+  const off = (id: string) => (state.away?.[id] ?? -1) >= weekOf(lastScene) || !!upcomingScene.away?.includes(id)
   const can = (id: string, b: Behaviour) => {
     const c = channelFor(id, b)
-    const shown = (x: string) => Object.values(state.minds).some((m) => m.done.includes(x))
-    if (shown(b.id) || (b.after && !shown(b.after)) || !allowed(b, state)) return false
+    const shown = (x: string) => x in (state.acted ?? {}) || Object.values(state.minds).some((m) => m.done.includes(x))
+    if (shown(b.id) || (b.after && !shown(b.after)) || !allowed(b, { ...state, week: weekOf(upcomingScene) })) return false
+    if (b.after && state.acted?.[b.after] === weekOf(upcomingScene)) return false
     if (off(id) || (b.about && (off(b.about) || gone(state, b.about)))) return false
     if (b.stage === 'content' && (lastScene.serious || upcomingScene.serious)) return false
     if (b.praise && state.praised?.[id] === episode) return false
@@ -532,10 +578,11 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
     ? { kind: 'narrate', text: fill(b.narrate) }
     : { kind: 'msg', from: id, text: fill(b.text ?? ''), reactions: [] }
   return {
-    ...happen(item.kind === 'msg' ? remember(state, id, item.text, true) : state, b.flags),
+    ...happen(item.kind === 'msg' ? remember(state, id, item.text, true) : state, b),
     minds,
     seed: pick.seed,
     lastActor: id,
+    acted: { ...state.acted, [b.id]: weekOf(upcomingScene) },
     ...(b.praise ? { praised: { ...state.praised, [id]: episode } } : {}),
     channels: { ...state.channels, [channel]: [...state.channels[channel], item] },
     unread: { ...state.unread, [channel]: (state.unread[channel] ?? 0) + 1 },
@@ -562,13 +609,13 @@ function applyFeelings(state: GameState, s: Scene, choice: Choice, scores: Recor
   return { minds, scores: applyPeople(scores, 0, felt.delta) }
 }
 
-/** Something happened: remember it as a flag, so later scenes, messages and side stories can depend on it. */
-function happen(state: GameState, flags?: string[]): GameState {
-  return flags?.length ? { ...state, flags: [...new Set([...state.flags, ...flags])] } : state
+/** Something happened: remember it, so later scenes, messages and side stories can depend on it. */
+function happen(state: GameState, x: Happens): GameState {
+  return x.event ? { ...state, events: [...new Set([...state.events, x.event])] } : state
 }
 
 function applyBeat(state: GameState, beat: Beat): GameState {
-  return happen(showBeat(state, beat), beat.flags)
+  return happen(showBeat(state, beat), beat)
 }
 
 function showBeat(state: GameState, beat: Beat): GameState {
@@ -689,11 +736,11 @@ export function reducer(state: GameState, action: Action): GameState {
       const felt = applyFeelings(state, s, choice, applyPeople(state.scores, effects.trust, choice.people, choice.leaves))
       const scores = felt.scores
       const left = (choice.leaves ?? []).map((id) => `${id}_left`)
-      const flags = [...new Set([...state.flags, ...(choice.flags ?? []), ...left])]
+      const events = [...new Set([...happen(state, choice).events, ...left])]
       const away = { ...state.away, ...Object.fromEntries((choice.away ?? []).map((id) => [id, weekOf(s)])) }
       const target = (choice.post && choice.post.channel) || state.target
       // Whoever leaves because of this choice still gets their last line, so check who was here before it.
-      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { ...state, flags, scores }) && present(state, b))
+      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { ...state, events, scores, week: weekOf(s) }) && present(state, b))
       const mine: Beat[] = choice.post === false ? [] : [{ from: 'you', text: (choice.post && choice.post.text) || choice.text }]
       const next: GameState = {
         ...state,
@@ -701,7 +748,7 @@ export function reducer(state: GameState, action: Action): GameState {
         scores,
         minds: felt.minds,
         pendingComments: [...state.pendingComments, ...weighed(choice.comments, state.scores, scores)],
-        flags,
+        events,
         away,
         picks: { ...state.picks, [s.id]: action.index },
         phase: 'react',
@@ -763,7 +810,7 @@ export function choiceOrder(s: Scene, gameSeed: number): number[] {
 }
 
 /**
- * For writing scenes (dev server only): /?scene=5/release&flags=pried,dana_heard opens that scene with those flags set,
+ * For writing scenes (dev server only): /?scene=5/release&events=pried,dana_heard opens that scene with those events set,
  * and again after every reload. It opens even if the scene's own conditions don't hold; its lines still check theirs.
  */
 export function jumpTo(search: string): GameState | null {
@@ -773,11 +820,11 @@ export function jumpTo(search: string): GameState | null {
   const index = ep?.scenes.findIndex((s) => s.id === id) ?? -1
   if (!ep || index < 0) return null
   const start = stateFor(ep.id, 1)
-  const flags = [...new Set([...start.flags, ...(params.get('flags') ?? '').split(',').filter(Boolean)])]
-  return arrive({ ...start, flags }, index)
+  const events = [...new Set([...start.events, ...(params.get('events') ?? '').split(',').filter(Boolean)])]
+  return arrive({ ...start, events }, index)
 }
 
-export const SAVE_KEY = 'iamem-save-v8'
+export const SAVE_KEY = 'iamem-save-v9'
 
 /** Loads a game in progress. You always land on the title screen, with the option to continue. */
 export function load(): GameState {

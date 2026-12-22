@@ -1,6 +1,6 @@
 # I am EM, episode 3. See 01-first-month.yaml for how episode files work.
 # High stakes, high trust. Otto joins the team (world.yaml, joins: 3).
-# Flags from episode 2 used here: jordan_path. Leaving the team (leaves:) also sets <id>_left, e.g. otto_left.
+# From episode 2: where Jordan stands with senior (jordan.senior).
 
 id: month-three
 number: 3
@@ -41,6 +41,7 @@ scenes:
       - { from: kai, text: "no" }
       - { from: kai, text: "the onboarding doc's cleanup script points at prod. checking backups" }
       - { from: kai, text: "last successful backup: 61 days ago 💀" }
+      - { narrate: "The onboarding doc's cleanup script points at prod. The last successful backup is 61 days old. Kai would have known where to look.", if: kai.here=left }
       - { narrate: "Six hours of orders are gone. Customers are already asking where their snacks are." }
       - { from: rex, text: "Who is this person and why do they have prod access?" }
     choices:
@@ -48,7 +49,7 @@ scenes:
         verdict: great
         effects: { boss: 1, trust: 1 }
         people: { otto: 1 }
-        flags: [rex_updates]
+        event: rex_updates
         comments:
           - { by: kai, text: "Prod went down and the first thing the EM did was NOT look for someone to blame. First time for me." }
         reactions:
@@ -59,7 +60,8 @@ scenes:
         verdict: ouch
         effects: { boss: 1, trust: -2 }
         leaves: [otto]
-        flags: [fired_otto]
+        event: fired_otto
+        sets: { you.word: broken }
         comments:
           - { by: kai, text: "New person got fired for following our own onboarding doc. Noted. Not touching anything ever again." }
           - { by: sam, text: "Scared to make mistakes now. Which means scared to ship." }
@@ -69,7 +71,7 @@ scenes:
       - text: "Rex, I am SO sorry. This is completely on me - I should have checked that onboarding doc on my first day, and the backups too. I take full responsibility. Really, I'm so sorry 🙏🙏"
         verdict: oops
         effects: { boss: -1 }
-        flags: [apologised]
+        event: apologised
         reactions:
           - { from: rex, text: "ok. is it fixed?" }
           - { narrate: "It is not fixed. You were apologising." }
@@ -88,7 +90,7 @@ scenes:
         needs: { knowledge: 1 }
         people: { otto: 1 }
         verdict: great
-        flags: [otto_ok]
+        event: otto_ok
         comments:
           - { by: otto, text: "Deleted prod in my first week and my manager's first question was how to stop it happening again. I'm staying forever." }
         reactions:
@@ -97,7 +99,7 @@ scenes:
       - text: "Omg no, I'm SO sorry, this is on me, I should have read that doc before you started. Are you ok?? I'm so sorry"
         verdict: oops
         people: { otto: 1 }
-        flags: [apologised_otto]
+        event: apologised_otto
         reactions:
           - { from: otto, text: "no I'M sorry" }
           - { from: otto, text: "...are we both just sorry now?" }
@@ -106,7 +108,8 @@ scenes:
         verdict: ouch
         effects: { trust: -2 }
         leaves: [otto]
-        flags: [fired_otto]
+        event: fired_otto_by_dm
+        sets: { you.word: broken }
         reactions:
           - { narrate: "Otto logs off. The onboarding doc stays exactly the way it was." }
 
@@ -116,14 +119,15 @@ scenes:
     channel: incidents
     messages:
       - { from: kai, text: "restored from the read replica. we lost 20 minutes of orders, not six hours 🙌" }
-      - { from: margo, text: "KAI 😭🙏 emailing the 14 affected customers now" }
+      - { from: margo, text: "KAI 😭🙏 emailing the 14 affected customers now", with: [kai] }
+      - { narrate: "The orders come back from the read replica. Twenty minutes are missing, not six hours.", if: kai.here=left }
+      - { from: margo, text: "THEY'RE BACK 😭🙏 emailing the 14 affected customers now", if: kai.here=left }
       - { from: rex, text: "Thanks for the updates every 30 min. That's how I want to hear about fires.", if: rex_updates }
       - { from: rex, text: "Also please stop apologising and just tell me what's happening", if: apologised }
-      - { from: otto, text: "wrote down everything I ran, step by step, for the post-mortem 📝", unless: fired_otto }
+      - { from: otto, text: "wrote down everything I ran, step by step, for the post-mortem 📝" }
 
   - id: bruno-off
-    if: framed_bruno
-    unless: bruno_unchanged
+    if: bruno.reviews=explaining
     time: Week 10, Monday 9:00am
     type: chat
     channel: engineering
@@ -145,17 +149,16 @@ scenes:
       - { from: pulse, text: "📊 Pulse time! Rough two weeks, huh. Comments are anonymous, as always." }
 
   - id: bruno-back
-    if: framed_bruno
-    unless: bruno_unchanged
+    if: bruno.reviews=explaining
     time: Week 11, Monday 9:10am
     type: chat
     channel: engineering
     people: { bruno: 1, sam: 2 }
     messages:
       - { from: bruno, text: "back. read every PR from last week" }
-      - { from: bruno, text: "sam, the 3am export fix was correct. one comment." }
+      - { from: bruno, text: "sam, the 3am export fix was correct. one comment.", with: [sam] }
       - { from: sam, text: "ONE comment 🥹" }
-      - { narrate: "Bruno looks rested. Sam sleeps in on Tuesday, and nobody says a word." }
+      - { narrate: "Bruno looks rested. Sam sleeps in on Tuesday, and nobody says a word.", with: [sam] }
 
   - id: morgan-secret
     time: Week 11, Monday 4:00pm
@@ -168,25 +171,27 @@ scenes:
     choices:
       - text: "I'd prefer not to know unless a decision is made."
         verdict: great
-        flags: [prefer_not_to_know]
+        event: prefer_not_to_know
         reactions:
           - { from: morgan, text: "...fair. Forget I said anything.", mood: neutral }
           - { narrate: "You will not forget. But you stopped Morgan mid-sentence, and half a sentence is all you have." }
       - text: "Wait - is this confirmed? If not, let's not talk about it until it is."
         verdict: meh
         effects: { boss: -1 }
-        flags: [knows_secret]
+        event: knows_secret
         reactions:
           - { from: morgan, text: "I'm... your manager. But sure.", mood: meh }
           - { from: morgan, text: "Just - there might be layoffs. That's all.", mood: meh }
       - text: "Oh no. How many? Is it engineering? Is it ME?"
         verdict: oops
-        flags: [knows_secret]
+        event: knows_secret
         reactions:
           - { from: morgan, text: "There might be layoffs. Nothing's decided. Don't tell anyone.", mood: meh }
           - { narrate: "You spend the evening refreshing your CV, which is not the same as nothing being decided." }
 
   - id: dana-offer
+    event: dana_has_offer
+    sets: { dana.staying: offer }
     serious: true
     time: Week 11, Wednesday 11:00am
     type: meeting
@@ -203,7 +208,8 @@ scenes:
         needs: { fear: 1 }
         people: { dana: 1 }
         verdict: great
-        flags: [dana_stays]
+        event: dana_wants_to_lead
+        sets: { dana.staying: wants_to_lead }
         comments:
           - { by: dana, text: "Told my EM I had an offer. Got asked what I actually want instead of a guilt trip. Still here." }
         reactions:
@@ -214,7 +220,8 @@ scenes:
         needs: { fear: -1 }
         verdict: ouch
         effects: { trust: -2, boss: -2 }
-        flags: [leaked_layoffs]
+        event: leaked_layoffs
+        sets: { you.word: broken }
         comments:
           - { by: dana, text: "Asked about layoffs. Got a 'yes, maybe' and a request for a referral." }
           - { by: jordan, text: "Heard there might be layoffs?? Nobody will say anything official." }
@@ -225,7 +232,8 @@ scenes:
         verdict: ouch
         effects: { trust: -3 }
         leaves: [dana]
-        flags: [fired_dana]
+        event: fired_dana
+        sets: { you.word: broken }
         comments:
           - { by: kai, text: "Dana asked an honest question and got fired. I'm not asking anything ever." }
         reactions:
@@ -234,13 +242,16 @@ scenes:
       - text: "There are no layoffs, I promise - your job is completely safe here. I'd hate to lose you, you're the heart of this team. Whatever they offered, what would it take to keep you?"
         verdict: oops
         people: { dana: 1 }
+        event: dana_promised_safety
+        sets: { dana.staying: settled }
         reactions:
           - { from: dana, text: "...okay. If you say so.", mood: neutral }
           - { narrate: "You don't know that. You made sure you wouldn't.", if: prefer_not_to_know }
           - { narrate: "You don't know that. If anything, you know the opposite.", if: knows_secret }
 
   - id: leaked-keys
-    flags: [leaked_keys]
+    event: leaked_keys
+    sets: { jordan.leak: unreported }
     serious: true
     time: Week 11, Sunday 8:12am
     type: chat
@@ -250,18 +261,20 @@ scenes:
       - { narrate: "Cloud billing alert: $38,000 spent overnight. Someone is mining crypto on Snackbox's account." }
       - { from: jordan, text: "I pushed the cloud keys to a public repo by accident. I rotated them already." }
       - { from: jordan, text: "Can we just... not tell anyone? I'll fix the bill somehow." }
-      - { narrate: "Jordan has been trying so hard to spot problems before anyone else does. This one, Jordan spotted first.", if: jordan_path }
+      - { narrate: "Jordan has been trying so hard to spot problems before anyone else does. This one, Jordan spotted first.", if: jordan.senior=path }
     choices:
       - text: "I understand it was an honest mistake, but it's a serious security incident and we can't keep it quiet. Report it yourself: tell security and post it in #incidents. I'll back you up."
         needs: { fear: 1 }
         verdict: great
-        flags: [jordan_disclosed]
+        event: jordan_disclosed
+        sets: { jordan.leak: disclosed }
         reactions:
           - { from: jordan, text: "...yeah. ok. writing it now" }
       - text: "Okay. This stays between us."
         verdict: ouch
         people: { jordan: 1 }
-        flags: [hid_leak]
+        event: hid_leak
+        sets: { jordan.leak: kept_secret, you.word: broken }
         reactions:
           - { from: jordan, text: "thank you thank you thank you 🙏" }
       - text: "Reminder for everyone: Jordan leaked our cloud keys and cost us $38k. Please check what you push. Don't be like Jordan."
@@ -270,14 +283,16 @@ scenes:
         people: { jordan: -2 }
         verdict: ouch
         effects: { trust: -2 }
-        flags: [humiliated_jordan]
+        event: humiliated_jordan
+        sets: { jordan.leak: shamed, you.word: broken }
         post: { channel: engineering }
         reactions:
           - { narrate: "Nobody posts in #engineering for the rest of the day." }
       - text: "Okay, first: thank you for telling me straight away. Leave it with me - I'll report it to security and post in #incidents myself, and I'll keep your name out of it. Go get some rest."
         needs: { fear: 1 }
         verdict: meh
-        flags: [jordan_shielded]
+        event: jordan_shielded
+        sets: { jordan.leak: name_withheld }
         reactions:
           - { from: jordan, text: "really?? thank you 🙏" }
           - { in: incidents, from: you, text: "Security incident: our cloud keys were exposed overnight and used to run crypto miners, about $38k. Keys are rotated. More soon." }
@@ -287,7 +302,7 @@ scenes:
     time: Week 11, Sunday 9:05am
     type: chat
     channel: incidents
-    if: jordan_disclosed
+    if: jordan.leak=disclosed
     people: { jordan: 1 }
     effects: { trust: 1 }
     messages:
@@ -300,8 +315,8 @@ scenes:
 
   # You kept Jordan's name out of it. Security kept asking.
   - id: security-knows
-    if: jordan_shielded
-    unless: jordan_left
+    if: jordan.leak=name_withheld
+    with: [jordan]
     time: Week 12, Tuesday 10:00am
     type: chat
     channel: incidents
@@ -316,11 +331,12 @@ scenes:
       - { from: morgan, text: "I'd rather have heard it from one of you." }
 
   - id: leak-found
-    flags: [leak_found]
+    event: leak_found
+    sets: { jordan.leak: found_out }
     time: Week 12, Tuesday 10:00am
     type: chat
     channel: dm-morgan
-    if: hid_leak
+    if: jordan.leak=kept_secret
     effects: { boss: -3 }
     people: { jordan: -2 }
     messages:
@@ -332,17 +348,17 @@ scenes:
     time: Week 12, Thursday 10:00am
     type: chat
     channel: engineering
-    if: humiliated_jordan
+    if: jordan.leak=shamed
     effects: { trust: -1 }
     messages:
-      - { narrate: "Kai finds a password in an old commit. Kai deletes it and tells nobody." }
+      - { narrate: "Kai finds a password in an old commit. Kai deletes it and tells nobody.", with: [kai] }
       - { narrate: "Nobody wants to be the next \"don't be like Jordan\"." }
 
   - id: same-again
     time: Week 12, Thursday 3:02pm
     type: chat
     channel: incidents
-    if: fired_otto
+    if: otto.here=left
     effects: { boss: -2, delivery: -2 }
     messages:
       - { from: bruno, text: "uh" }
@@ -355,7 +371,7 @@ scenes:
     time: Week 12, Thursday 3:02pm
     type: chat
     channel: engineering
-    unless: fired_otto
+    with: [otto]
     messages:
       - { from: otto, text: "PR: removed the prod credentials from the onboarding doc 🙈 and the cleanup script now refuses to run on prod" }
       - { from: kai, text: "backups fixed too. tested a restore this time. it works 🎉" }
@@ -364,8 +380,8 @@ scenes:
 
   # The promise from episode 2's team meeting (owned_up). Keeping it doesn't earn anything yet; it takes until episode 4.
   - id: kai-counts
-    if: owned_up
-    unless: [kai_left, fired_otto, fired_dana, leaked_layoffs, humiliated_jordan, hid_leak]
+    if: you.word=kept
+    with: [kai]
     time: Week 12, Friday 11:00am
     type: chat
     channel: engineering
@@ -375,9 +391,8 @@ scenes:
       - { from: kai, text: "I know. not saying anything. just counting 👀" }
 
   - id: week-seven-quoted
-    if: owned_up
-    if_any: [fired_otto, fired_dana, leaked_layoffs, humiliated_jordan]
-    unless: kai_left
+    if: [owned_up, you.word=broken]
+    with: [kai]
     time: Week 12, Friday 11:00am
     type: chat
     channel: engineering
@@ -387,11 +402,11 @@ scenes:
     messages:
       - { from: kai, text: "my list from the pulse meeting has something on it now" }
       - { react: "😶", by: jordan }
-      - { narrate: "Jordan's notes from that meeting are still pinned in the channel. Somebody unpins them." }
+      - { narrate: "The notes from that meeting are still pinned in the channel. Somebody unpins them." }
 
   - id: pulse-week-12
     time: Week 12, Friday 5:00pm
     type: survey
     channel: pulse
     messages:
-      - { from: pulse, text: "📊 Pulse time! You made it through month three. Anonymous, as always." }
+      - { from: pulse, text: "📊 Pulse time! You made it. Anonymous, as always." }

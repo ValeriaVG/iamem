@@ -54,7 +54,8 @@ function run({ world, episodes, reducer, initialState, scene, choiceOrder, endin
   function step(action) {
     const before = s
     s = reducer(s, action)
-    for (const [id, items] of Object.entries(s.channels)) {
+    // The scene's own channel last: what happened elsewhere came first.
+    for (const [id, items] of Object.entries(s.channels).sort(([a], [b]) => (a === s.target) - (b === s.target))) {
       const old = before.channels[id] ?? []
       items.forEach((it, i) => {
         const was = old[i]

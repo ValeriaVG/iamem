@@ -30,7 +30,7 @@ Episodes live in `src/scenarios/episodes/`, and the cast and channels in `src/sc
       people: { jordan: 1 }             # changes to one person's score
       comments:                          # shows up anonymously in the next pulse survey
         - { by: jordan, text: "EM handled Rex well." }
-      flags: [some_flag]                 # later messages can use `if: some_flag`
+      event: jordan_got_a_plan           # what happened; later messages can use `if: jordan_got_a_plan`
       reactions:
         - { from: rex, text: "ok good q" }
         - { react: "👀", by: dana }

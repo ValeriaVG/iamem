@@ -2,9 +2,9 @@
 # Review season. Answers: stories/round-10-performance-reviews.md.
 # A review (twice a year at Snackbox) is the time to talk about where someone wants to go: HR's template is the tempting wrong answer
 # all episode (treating it as admin, too nice, too strict). Jordan's question from episode 2 comes back:
-# Jordan has a case if the player gave Jordan things to show (jordan_path, jordan_disclosed), and a shrug otherwise.
+# Jordan has a case if the player gave Jordan things to show (jordan.senior=path, jordan.leak=disclosed), and a shrug otherwise.
 # Bruno gets the hard review for week 19 of episode 5, which happens on every path. It's one line, then the future.
-# Flags from earlier episodes used here: jordan_path, jordan_disclosed, hid_leak, bruno_heard, bruno_automates.
+# From earlier episodes: jordan.senior, jordan.leak, bruno_heard, bruno_automates.
 
 id: month-six
 number: 6
@@ -25,19 +25,21 @@ endings:
 
 scenes:
   - id: dana-rehired
-    if: dana_left
+    if: dana.here=left
+    event: dana_back_again
+    sets: { dana.staying: settled }
     time: Week 21, Monday 9:00am
     type: chat
     channel: general
     returns: { dana: 6 }
     messages:
-      - { narrate: "Dana is back from Offices. Gus calls it \"a super exciting reverse transfer 🚀\".", if: dana_to_offices }
+      - { narrate: "Dana is back from Offices after less than a week. Gus calls it \"a super exciting reverse transfer 🚀\".", if: dana_to_offices }
       - { narrate: "Dana's new job didn't work out. \"Daily sales sync.\" Morgan rehired Dana.", unless: dana_to_offices }
       - { from: dana, text: "hi. again. don't make it weird." }
       - { react: "🪴", by: jordan }
 
   - id: bruno-rehired
-    if: bruno_left
+    if: bruno.here=left
     time: Week 21, Monday 9:05am
     type: chat
     channel: general
@@ -47,7 +49,7 @@ scenes:
       - { from: bruno, text: "Back. Who touched the export job." }
 
   - id: jordan-rehired
-    if: jordan_left
+    if: jordan.here=left
     time: Week 21, Monday 9:10am
     type: chat
     channel: general
@@ -57,7 +59,7 @@ scenes:
       - { from: jordan, text: "back!! 👍 and also I brought my own post-mortem template this time 📝" }
 
   - id: sam-rehired
-    if: sam_left
+    if: sam.here=left
     time: Week 21, Monday 9:15am
     type: chat
     channel: general
@@ -67,7 +69,7 @@ scenes:
       - { from: sam, text: "hi again 🙏 sorry. it's good to be back" }
 
   - id: kai-rehired
-    if: kai_left
+    if: kai.here=left
     time: Week 21, Monday 9:20am
     type: chat
     channel: general
@@ -77,7 +79,7 @@ scenes:
       - { from: kai, text: "back. they had a weekly sync about the weekly sync 💀" }
 
   - id: otto-rehired
-    if: otto_left
+    if: otto.here=left
     time: Week 21, Monday 9:25am
     type: chat
     channel: general
@@ -100,15 +102,15 @@ scenes:
         effects: { delivery: -1 }
         reactions:
           - { from: morgan, text: "An hour each. Noted." }
-          - { in: dm-margo, from: margo, text: "your calendar is just... reviews?? for three weeks?? 😅" }
+          - { in: dm-margo, from: margo, text: "your calendar is just... reviews?? all week?? 😅" }
           - { in: dm-margo, from: margo, text: "ok. I'll do the roadmap with Dana then 🙏" }
-      - text: "Same. I'll do them all on Wednesday and get back to the roadmap. We talk every week anyway."
+      - text: "Same. Fifteen minutes each, and I'm back on the roadmap. We talk every week anyway."
         verdict: ouch
         effects: { boss: 1, delivery: 1 }
-        flags: [reviews_admin]
+        event: reviews_admin
         reactions:
           - { from: morgan, text: "Good." }
-          - { narrate: "You book six 15-minute slots on Wednesday. The template has nine sections." }
+          - { narrate: "You book six 15-minute slots. The template has nine sections." }
       - text: "Can I skip the template and just have a normal 1:1 with each of them? Nine sections of HR questions isn't how anyone talks about their career."
         verdict: meh
         effects: { boss: -1 }
@@ -123,7 +125,8 @@ scenes:
     messages:
       - { in: dm-sam, from: sam, text: "sent my self-review. it's three lines. sorry 🙏" }
       - { in: dm-kai, from: kai, text: "self-review done. tl;dr built stuff. see git log" }
-      - { in: dm-dana, from: dana, text: "Self-review's in. Shipped checkout. Webhooks. Fine." }
+      - { in: dm-dana, from: dana, text: "Self-review's in. Shipped checkout. Webhooks. Fine.", unless: dana_rehired }
+      - { in: dm-dana, from: dana, text: "Self-review's in. It's short. I wasn't here for most of it.", if: dana_rehired }
       - { in: dm-bruno, from: bruno, text: "Sent mine. 4 pages. There's a table of contents." }
       - { in: dm-bruno, from: bruno, text: "Section 3.2 is PR #519. One line: \"Not my best week. Fixed.\"" }
       - { narrate: "Otto gave himself 5/5 in all nine sections. Under \"Weaknesses\": \"I care too much 😭\"." }
@@ -141,7 +144,7 @@ scenes:
       - text: "Allowed! It's your view of your half, and I'm not arguing anyone down. Which 5 are you proudest of? 🎉"
         verdict: oops
         people: { otto: 2 }
-        flags: [otto_fives]
+        event: otto_fives
         reactions:
           - { from: otto, text: "!!!!!! 5s ALL ROUND 🎉🎉" }
           - { from: otto, text: "telling my mum" }
@@ -168,13 +171,13 @@ scenes:
       - text: "For reviews: what did each of them do that had an impact on your work? Good and bad, a line each."
         verdict: great
         effects: { delivery: -1 }
-        flags: [asked_impact]
+        event: asked_impact
         reactions:
           - { from: margo, text: "oh. that's a real question 😅" }
           - { from: margo, text: "give me till wednesday. the pricing page can wait a day 🙏" }
       - text: "Could you rate each of them 1-5? Then your feedback is comparable across the whole team, and it takes you two minutes 🙏"
         verdict: oops
-        flags: [asked_ratings]
+        event: asked_ratings
         reactions:
           - { from: margo, text: "5 5 5 5 5 5 🥺" }
           - { from: margo, text: "they're all lovely!! that was easy" }
@@ -191,7 +194,8 @@ scenes:
     channel: dm-margo
     messages:
       - { from: margo, text: "ok!! a line each, as promised. it's not a line each" }
-      - { from: margo, text: "jordan: the incident notes mean I can explain outages to rex without crying. minus: sends me 3 docs when I need 1 sentence 😅" }
+      - { from: margo, text: "jordan: the incident notes mean I can explain outages to rex without crying. minus: sends me 3 docs when I need 1 sentence 😅", if_any: [jordan_reviewed, jordan_path_late, jordan_disclosed] }
+      - { from: margo, text: "jordan: has never missed a date. not one!! minus: I have to ask, or I never hear what's going on 😅", unless: [jordan_reviewed, jordan_path_late, jordan_disclosed] }
       - { from: margo, text: "sam: the signup flow cut drop-off by 12%!! sam told nobody. minus: I never know when sam's stuck" }
       - { from: margo, text: "bruno: my fixes ship the same day now, CI is so fast. minus: the #519 week. you know the week" }
       - { from: margo, text: "kai: the CLI saves me an hour a week. minus: I don't understand one word kai says 🥲" }
@@ -213,7 +217,7 @@ scenes:
       - text: "Before we split anything, let's agree what \"crushed it\" means for both teams - what customers got, what broke, what shipped - and split on that."
         verdict: great
         effects: { boss: -1 }
-        flags: [fair_pool]
+        event: fair_pool
         reactions:
           - { from: morgan, text: "So another meeting.", mood: meh }
           - { from: gus, text: "Love it. Super excited to align 🚀", mood: happy }
@@ -222,7 +226,7 @@ scenes:
       - text: "70/30 works, no need to fight over it. I'll make ours stretch: after the #519 week, Bruno sits this round out, and that leaves room for a promotion."
         verdict: ouch
         effects: { boss: 1 }
-        flags: [bruno_zero]
+        event: bruno_zero
         reactions:
           - { from: gus, text: "Love that. Super collaborative 🚀", mood: happy }
           - { from: morgan, text: "Noted.", mood: neutral }
@@ -230,7 +234,7 @@ scenes:
       - text: "Why rank at all? Same percentage for everyone, on both teams. Ranking by lines or tickets just teaches people to game the numbers."
         verdict: oops
         effects: { boss: 1 }
-        flags: [flat_raise]
+        event: flat_raise
         needs: { credit: -1 }
         to: team
         reactions:
@@ -260,7 +264,7 @@ scenes:
         effects: { delivery: -1 }
         people: { kai: 1 }
         needs: { freedom: 1 }
-        flags: [kai_thrive]
+        event: kai_thrive
         comments:
           - { by: kai, text: "review was an actual conversation. weird. good weird" }
         reactions:
@@ -318,19 +322,19 @@ scenes:
           - { from: sam, text: "sorry. yeah. I'll do better", mood: meh }
 
   - id: jordan-case
-    flags: [jordan_case]
-    if_any: [jordan_path, jordan_disclosed]
+    event: jordan_case
+    if_any: [jordan.senior=path, jordan.leak=disclosed]
     time: Week 23, Tuesday 10:00am
     type: meeting
     title: Review with Jordan
     attendees: [jordan]
     messages:
-      - { from: jordan, text: "you told me what you'd need to see! so I wrote down when you saw it 📝", mood: happy, if: jordan_path }
+      - { from: jordan, text: "you told me what you'd need to see! so I wrote down when you saw it 📝", mood: happy, if: jordan.senior=path }
       - { from: jordan, text: "you said six months. it's been four. I brought a doc early 📝", mood: happy, if: jordan_told_six_months }
       - { from: jordan, text: "you said \"soon\"! I brought a doc, to help soon along 📝", mood: happy, if: jordan_told_soon }
-      - { from: jordan, text: "I brought a doc! 📝", mood: happy, unless: [jordan_path, jordan_told_six_months, jordan_told_soon] }
-      - { narrate: "The export job's incident review Jordan ran. Three action items, all done.", if: jordan_reviewed }
-      - { narrate: "The leaked keys: disclosed the same day, the $38k waived, secret scanning on every repo.", if: jordan_disclosed }
+      - { from: jordan, text: "I brought a doc! 📝", mood: happy, if: jordan.senior=unanswered }
+      - { narrate: "The export job's incident review Jordan ran. Three action items, all done.", if_any: [jordan_reviewed, jordan_path_late] }
+      - { narrate: "The leaked keys: disclosed the same day, the $38k waived, secret scanning on every repo.", if: jordan.leak=disclosed }
       - { from: jordan, text: "and also Sam asked me to review 4 PRs this month. people come to me now 👍", mood: happy }
       - { from: jordan, text: "so. senior?", mood: neutral }
     choices:
@@ -338,7 +342,8 @@ scenes:
         verdict: great
         people: { jordan: 2, kai: -1 }
         needs: { credit: 1, purpose: 1 }
-        flags: [jordan_promoted]
+        event: jordan_promoted
+        sets: { jordan.senior: promoted }
         comments:
           - { by: kai, text: "jordan made senior. deserved. would be nice to know what senior means for the rest of us" }
         reactions:
@@ -348,6 +353,8 @@ scenes:
         verdict: oops
         people: { jordan: -2 }
         needs: { credit: -1 }
+        event: jordan_one_more_cycle
+        sets: { jordan.senior: waiting }
         comments:
           - { by: jordan, text: "Did everything I was asked for senior. Got \"one more cycle\"." }
         reactions:
@@ -356,12 +363,14 @@ scenes:
       - text: "Promotions are Morgan's call, not mine, and Morgan likes a doc. I'll forward yours today and see what comes back."
         verdict: meh
         people: { jordan: -1 }
+        event: jordan_forwarded
+        sets: { jordan.senior: waiting }
         reactions:
           - { from: jordan, text: "ok 👍", mood: neutral }
           - { from: jordan, text: "could you forward it with a yes from you, maybe?", mood: meh }
 
   - id: jordan-shrug
-    unless: [jordan_path, jordan_disclosed]
+    unless: jordan_case
     time: Week 23, Tuesday 10:00am
     type: meeting
     title: Review with Jordan
@@ -369,14 +378,15 @@ scenes:
     messages:
       - { from: jordan, text: "self-review's in 👍 closed 41 tickets, hit my dates", mood: neutral }
       - { from: jordan, text: "idk what else to put tbh", mood: meh }
-      - { from: jordan, text: "I left the cloud keys out. everyone knows that one", mood: meh, if: humiliated_jordan }
-      - { narrate: "The biggest thing Jordan handled this half was the leaked keys. You both agreed nobody would hear about that.", if: hid_leak }
+      - { from: jordan, text: "I left the cloud keys out. everyone knows that one", mood: meh, if: jordan.leak=shamed }
+      - { narrate: "The biggest thing Jordan handled this half was the leaked keys. You kept that between you, until Finance asked. It's not in the self-review.", if: jordan.leak=kept_secret|found_out }
     choices:
       - text: "You asked me about senior a while back, and I never gave you a real answer. Still want it? Then let's go through what it takes."
         verdict: great
         people: { jordan: -1 }
         needs: { purpose: 1 }
-        flags: [jordan_plan]
+        event: jordan_plan
+        sets: { jordan.senior: checklist }
         comments:
           - { by: jordan, text: "Still not senior. But somebody finally wrote down what it takes." }
         reactions:
@@ -387,7 +397,8 @@ scenes:
         verdict: ouch
         effects: { boss: -1 }
         people: { jordan: 2 }
-        flags: [jordan_promoted_thin]
+        event: jordan_promoted_thin
+        sets: { jordan.senior: put_forward }
         reactions:
           - { from: jordan, text: "!!! really??", mood: happy }
           - { in: dm-morgan, from: you, text: "Putting Jordan forward for senior." }
@@ -396,6 +407,8 @@ scenes:
           - { in: dm-morgan, from: morgan, text: "Noted." }
       - text: "Tickets and dates are the job. Senior means more than that, and there's nothing in here that shows it yet."
         verdict: oops
+        event: jordan_told_no
+        sets: { jordan.senior: told_no }
         people: { jordan: -3 }
         needs: { credit: -1 }
         comments:
@@ -410,7 +423,8 @@ scenes:
     title: Review with Bruno
     attendees: [bruno]
     messages:
-      - { narrate: "Bruno's half: the export retries, the checkout reviews, more reviews than anyone. And PR #519: \"As I said in comment 61, no.\" There was no comment 61." }
+      - { narrate: "Bruno's half: the export retries, the checkout reviews, more reviews than anyone. And PR #519: \"As I said in comment 61, no.\" There was no comment 61.", unless: paired_them }
+      - { narrate: "Bruno's half: the webhook rework, the checkout reviews, more reviews than anyone. And PR #519: \"As I said in comment 61, no.\" There was no comment 61.", if: paired_them }
       - { narrate: "Plus the AI review drafter, which half of Snackbox uses now.", if: bruno_automates }
       - { from: bruno, text: "Let me guess. Comment 61.", mood: neutral }
       - { from: bruno, text: "I edited the comments. It's done.", mood: neutral, if: bruno_heard }
@@ -420,7 +434,7 @@ scenes:
         verdict: great
         people: { bruno: 1 }
         needs: { warmth: 1, freedom: 1 }
-        flags: [bruno_future]
+        event: bruno_future
         reactions:
           - { from: bruno, text: "...call them. after the second comment. not the 61st", mood: neutral }
           - { from: bruno, text: "put that in the review", mood: happy }
@@ -436,7 +450,7 @@ scenes:
       - text: "You fixed #519 yourself, so it's not going in. Great half 🙌 What do you want to work on next?"
         verdict: oops
         people: { bruno: 1 }
-        flags: [bruno_unsaid]
+        event: bruno_unsaid
         reactions:
           - { from: bruno, text: "Oh. ok. good", mood: happy }
           - { narrate: "The review says \"great half\". The raise will say something else." }
@@ -467,15 +481,15 @@ scenes:
           - { from: bruno, text: "Fair. Annoying. Fair.", mood: neutral }
       - text: "Don't worry about the money. You'll get a raise, and I'll make sure it's a fair one 🙂"
         verdict: oops
-        flags: [bruno_unsaid]
+        event: bruno_raise_unsaid
         reactions:
           - { from: bruno, text: "Good.", mood: happy }
       - text: "1.5%. I'd rather you hear it from me than from a letter. I'll still fight for more."
         verdict: meh
-        flags: [told_number]
+        event: told_number
         reactions:
           - { from: bruno, text: "1.5. ok.", mood: meh }
-          - { narrate: "Morgan hasn't signed anything off yet. You know that. Bruno doesn't." }
+          - { narrate: "Morgan hasn't signed anything off yet. 1.5 is your own guess." }
 
   - id: letters
     time: Week 24, Monday 10:00am
@@ -483,13 +497,13 @@ scenes:
     channel: engineering
     messages:
       - { narrate: "Review letters are out." }
-      - { from: jordan, text: "SENIOR!!! 📝📝📝 and also thank you", if: jordan_promoted }
-      - { react: "🎉", by: sam, if: jordan_promoted }
-      - { from: kai, text: "deserved", if: jordan_promoted }
+      - { from: jordan, text: "SENIOR!!! 📝📝📝 and also thank you", if: jordan.senior=promoted }
+      - { react: "🎉", by: sam, if: jordan.senior=promoted }
+      - { from: kai, text: "deserved", if: jordan.senior=promoted }
       - { from: bruno, text: "New rule for my reviews: if we disagree twice, we call. Not 61 comments.", if: bruno_future }
       - { from: dana, text: "same rule. fine.", if: bruno_future }
       - { from: kai, text: "the CLI has a roadmap now. 3 items. I wrote a doc. yes, a doc 💀", if: kai_thrive }
-      - { from: jordan, text: "checklist for senior is pinned in my notes 📝 2 of 7 done already", if: jordan_plan }
+      - { from: jordan, text: "checklist for senior is pinned in my notes 📝 2 of 7 done already", if: jordan.senior=checklist }
       - { narrate: "Bruno's letter says 2%. Bruno asks which number is real.", if: told_number }
 
   - id: bruno-zero
@@ -506,17 +520,18 @@ scenes:
       - { narrate: "Somewhere on the other team, Gus's people got 5%." }
 
   - id: bruno-surprise
-    if: bruno_unsaid
+    if_any: [bruno_unsaid, bruno_raise_unsaid]
     unless: [bruno_zero, flat_raise]
     time: Week 24, Monday 10:30am
     type: chat
     channel: dm-bruno
     people: { bruno: -2 }
     comments:
-      - { by: bruno, text: "\"Great half\", said my EM. The letter disagreed." }
+      - { by: bruno, text: "The review sounded good. The letter didn't. Same EM." }
     messages:
       - { from: bruno, text: "My raise is half of last year's." }
-      - { from: bruno, text: "You said great half. Which bit wasn't great?" }
+      - { from: bruno, text: "You said great half. Which bit wasn't great?", if: bruno_unsaid }
+      - { from: bruno, text: "You said don't worry about the money. So I didn't.", if: bruno_raise_unsaid }
 
   - id: flat-raise
     if: flat_raise
@@ -533,7 +548,9 @@ scenes:
       - { from: kai, text: "cool 💀" }
 
   - id: jordan-bounced
-    if: jordan_promoted_thin
+    event: jordan_sent_back
+    sets: { jordan.senior: sent_back }
+    if: jordan.senior=put_forward
     time: Week 24, Monday 11:30am
     type: chat
     channel: dm-jordan
@@ -543,7 +560,7 @@ scenes:
     messages:
       - { narrate: "Morgan sent Jordan's promotion back with one word: \"Evidence?\"" }
       - { from: jordan, text: "so I'm not senior" }
-      - { from: jordan, text: "you said I was" }
+      - { from: jordan, text: "I thought being put forward meant yes" }
 
   - id: otto-letter
     if: otto_fives

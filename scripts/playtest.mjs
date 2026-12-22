@@ -1,8 +1,8 @@
 // Plays the real engine without a browser, thousands of times, and reports what players would run into.
 //   npm run playtest                 every episode, in order, by different kinds of player
 //   npm run playtest -- 5            each scene of episode 5: how often it plays and in how many versions
-//   npm run playtest -- 5 release    every version of one scene, with the flags that lead to it
-// Read the versions of a scene like a player would: two flags that contradict each other show up right there.
+//   npm run playtest -- 5 release    every version of one scene, with what led to it
+// Read the versions of a scene like a player would: two events that contradict each other show up right there.
 import { createServer } from 'vite'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -35,7 +35,7 @@ try {
   rmSync(cacheDir, { recursive: true, force: true })
 }
 
-async function main({ episodes, reducer, initialState, scene, endingFor, finalEnps }) {
+async function main({ world, episodes, reducer, initialState, scene, endingFor, finalEnps, stateOf }) {
   // Same dice on every run, so a change in the report comes from a change in the game.
   let seed = 42
   const rnd = () => {
@@ -68,10 +68,12 @@ async function main({ episodes, reducer, initialState, scene, endingFor, finalEn
     throw new Error(`episode ${epArg} has no scene "${sceneArg}". It has: ${target.scenes.map((s) => s.id).join(', ')}`)
   }
 
+  const team = Object.keys(world.cast).filter((id) => typeof world.cast[id].score === 'number')
   const seenScenes = new Map() // scene object -> times played
   const seenLines = new Set() // line objects that were shown to someone
+  const absent = new Set() // lines that name someone who has left
   const oddities = new Set() // things that shouldn't happen to any player
-  const versions = new Map() // scene object -> Map(what it says -> { lines, count, flags: Set })
+  const versions = new Map() // scene object -> Map(what it says -> { lines, count, why: Map })
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
   /** When a scene happens, in minutes, so time never runs backwards. */
@@ -82,10 +84,10 @@ async function main({ episodes, reducer, initialState, scene, endingFor, finalEn
 
   /** Plays one episode from start to debrief. */
   function play(ep, pick) {
-    const ownFlags = new Set(ep.scenes.flatMap((s) => (s.choices ?? []).flatMap((c) => c.flags ?? [])))
     let s = reducer(initialState(), { type: 'start', episode: ep.id, seed: Math.floor(rnd() * 2 ** 31) })
     let entered = -1
     let before = null
+    let awayBefore = undefined
     for (let steps = 0; s.screen === 'play'; steps++) {
       const sc = scene(s)
       if (steps > 5000) throw new Error(`episode ${ep.number} never ends: stuck at "${sc.id}"`)
@@ -96,31 +98,51 @@ async function main({ episodes, reducer, initialState, scene, endingFor, finalEn
         s.queue.forEach((b) => seenLines.add(b))
         if (!s.queue.length && !sc.choices?.length) oddities.add(`episode ${ep.number}, ${sc.id}: can play with nothing in it`)
         if (before && minutes(sc) < minutes(before)) oddities.add(`episode ${ep.number}, ${sc.id} (${sc.time}): plays after ${before.id} (${before.time})`)
+        if (before?.choices && sc.choices && minutes(sc) === minutes(before)) oddities.add(`episode ${ep.number}, ${sc.id}: plays right after ${before.id}, at the same time. If it's one or the other, check the first one's event`)
         before = sc
-        if (ep === target) note(sc, s, ownFlags)
+        const facts = { ...s, away: awayBefore, week: Math.floor(minutes(sc) / 60 / 24 / 7) }
+        for (const b of s.queue) if (b.from in s.scores && stateOf(`${b.from}.here`, facts) === 'away') oddities.add(`episode ${ep.number}, ${sc.id}: ${b.from} is off this week, but says "${(b.text ?? '').slice(0, 50)}"`)
+        naming(ep, sc, s, [...s.queue, ...(sc.choices ?? [])])
+        if (ep === target) note(sc, s)
       }
+      awayBefore = s.away
       if (s.phase === 'choose') {
+        const was = s
         s = reducer(s, { type: 'choose', index: pick(sc.choices) })
         s.queue.forEach((b) => seenLines.add(b))
+        naming(ep, sc, was, s.queue)
       } else s = reducer(s, { type: s.phase === 'done' ? 'next' : 'tick' })
     }
     return s
   }
 
-  function note(sc, s, ownFlags) {
-    // Flags that matter here: the ones set this episode, and any the scene itself asks about.
-    const asked = new Set([sc, ...sc.messages].flatMap((x) => [x.if, x.if_any, x.unless].flat()))
-    const flags = s.flags.filter((f) => ownFlags.has(f) || asked.has(f)).sort()
+  /** Lines that name a teammate who's gone. Sometimes that's the point, so read them. */
+  function naming(ep, sc, s, lines) {
+    for (const id of team) {
+      if (id in s.scores || (world.cast[id].joins ?? 1) > ep.number) continue
+      for (const b of lines) {
+        const text = b.narrate ?? b.text ?? ''
+        if (new RegExp(`\\b${world.cast[id].name}\\b`, 'i').test(text)) absent.add(`episode ${ep.number}, ${sc.id}: ${id} has left, but "${text.slice(0, 90)}"`)
+      }
+    }
+  }
+
+  function note(sc, s) {
+    const asked = [...new Set([sc, ...sc.messages].flatMap((x) => [x.if, x.if_any, x.unless].flat()))].filter(Boolean)
+    // The events the scene asks about, and what's true about the people it asks about.
+    const states = [...new Set(asked.map((c) => /^(\w+\.\w+)=/.exec(c)?.[1]).filter(Boolean))]
+    const facts = { ...s, week: Math.floor(minutes(sc) / 60 / 24 / 7) }
+    const facts_ = [...s.events.filter((f) => asked.includes(f)), ...states.map((k) => `${k}=${stateOf(k, facts)}`)].sort()
     const lines = s.queue.filter((b) => !b.survey).map((b) => b.narrate ?? (b.react ? `[${b.by} ${b.react}]` : b.typing ? '' : `${b.from}: ${b.text}`)).filter(Boolean)
     const key = lines.join('\n')
     if (!versions.has(sc)) versions.set(sc, new Map())
     const all = versions.get(sc)
-    if (!all.has(key)) all.set(key, { lines, count: 0, flags: new Map() })
+    if (!all.has(key)) all.set(key, { lines, count: 0, why: new Map() })
     const v = all.get(key)
     v.count++
     // Only what the scene asks about tells versions apart; the rest is noise.
-    const relevant = flags.filter((f) => asked.has(f)).join(' + ') || '(none of the flags it checks)'
-    v.flags.set(relevant, (v.flags.get(relevant) ?? 0) + 1)
+    const relevant = facts_.join(' + ') || '(nothing it checks)'
+    v.why.set(relevant, (v.why.get(relevant) ?? 0) + 1)
   }
 
   const report = new Map()
@@ -150,7 +172,7 @@ async function main({ episodes, reducer, initialState, scene, endingFor, finalEn
     console.log(`Episode ${target.number}, ${sc.id} (${sc.time}): ${all.length} version(s)\n`)
     all.forEach((v, i) => {
       console.log(`── ${i + 1}, seen ${v.count}×`)
-      for (const [f, n] of [...v.flags].sort((a, b) => b[1] - a[1])) console.log(`   when ${f} (${n}×)`)
+      for (const [f, n] of [...v.why].sort((a, b) => b[1] - a[1])) console.log(`   when ${f} (${n}×)`)
       v.lines.forEach((l) => console.log(`     ${l}`))
       console.log('')
     })
@@ -177,6 +199,8 @@ async function main({ episodes, reducer, initialState, scene, endingFor, finalEn
   }
 
   if (oddities.size) console.log(`\nLooks wrong:\n${[...oddities].map((o) => `  ! ${o}`).join('\n')}`)
+
+  if (absent.size && target) console.log(`\nNames someone who has left (fine if that's the point):\n${[...absent].filter((a) => a.startsWith(`episode ${target.number},`)).map((a) => `  ? ${a}`).join('\n')}`)
 
   // Written but never shown to anyone: usually conditions that can't be true together, or a line in a scene that never plays.
   const unseen = []

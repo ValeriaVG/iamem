@@ -2,7 +2,7 @@
 // Run with: npm run check
 import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'yaml'
-import { buildGraph, eventProblems, linkProblems } from './story-graph.mjs'
+import { buildGraph, wordProblems, gaps, linkProblems, makes, stateCheck } from './story-graph.mjs'
 
 const root = new URL('../src/scenarios/', import.meta.url)
 const verdicts = new Set(['great', 'meh', 'oops', 'ouch'])
@@ -67,27 +67,29 @@ const dir = new URL('episodes/', root)
 const files = readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort()
 const episodes = files.map((f) => [f, read(new URL(f, dir), f)]).filter(([, ep]) => ep)
 
-// Flags set anywhere, so conditions can be checked for typos. Later episodes can use earlier flags.
+// Everything that can happen, so conditions can be checked for typos.
 // Anyone on the team can quit (furious at the end of an episode), so <id>_left exists for all of them.
-const setFlags = new Set([...team].map((id) => `${id}_left`))
+const happens = new Set([...team].map((id) => `${id}_left`))
 for (const [, ep] of episodes)
   for (const s of ep.scenes ?? []) {
-    for (const x of [s, ...(s.messages ?? []), ...(s.choices ?? []).flatMap((c) => c.reactions ?? [])]) for (const f of x.flags ?? []) setFlags.add(f)
-    for (const c of s.choices ?? []) {
-      for (const f of c.flags ?? []) setFlags.add(f)
-      for (const id of c.leaves ?? []) setFlags.add(`${id}_left`)
-    }
+    for (const x of [s, ...(s.messages ?? []), ...(s.choices ?? []).flatMap((c) => c.reactions ?? [])]) for (const f of makes(x)) happens.add(f)
+    for (const c of s.choices ?? []) for (const f of makes(c)) happens.add(f)
   }
-for (const b of world.behaviours ?? []) for (const f of b.flags ?? []) setFlags.add(f)
+for (const b of world.behaviours ?? []) for (const f of makes(b)) happens.add(f)
 
 const conditionList = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v])
 const checkConditions = (file, where, item) => {
+  if (item.flags) fail(file, `${where}: use event: instead of flags:, one per choice or scene, and sets: for what it changes`)
+  for (const id of conditionList(item.with)) if (!team.has(id)) fail(file, `${where}: with "${id}", who isn't on the team`)
   for (const c of [...conditionList(item.if), ...conditionList(item.if_any), ...conditionList(item.unless)]) {
+    if (stateCheck(c)) continue // checked with the whole story, below
+    if (String(c).includes('.')) fail(file, `${where}: "${c}" should look like jordan.senior=checklist, without spaces`)
+    if (/_left$/.test(c)) fail(file, `${where}: "${c}": use with: [${c.slice(0, -5)}], or ${c.slice(0, -5)}.here=left`)
     const score = String(c).match(/^(\w+)\s*(<=|>=|<|>|=)\s*(-?\d+)$/)
     if (score) {
       if (!team.has(score[1]) && !['enps', 'last_enps'].includes(score[1])) fail(file, `${where}: "${score[1]}" in "${c}" has no score`)
-    } else if (!setFlags.has(c)) {
-      fail(file, `${where}: condition "${c}" is never set by any choice (typo?)`)
+    } else if (!happens.has(c)) {
+      fail(file, `${where}: condition "${c}" never happens (typo?)`)
     }
   }
 }
@@ -143,6 +145,7 @@ for (const [file, ep] of episodes) {
       for (const t of c.says ?? []) if (!touchy.has(t)) fail(file, `${w}: unknown touchy subject "${t}"`)
       if (c.to !== undefined && c.to !== 'team') for (const id of [c.to].flat()) if (!team.has(id)) fail(file, `${w}: to: "${id}" isn't on the team`)
       checkDeficits(file, w, c.deficits)
+      if (c.flags) fail(file, `${w}: use event: instead of flags:, and sets: for what it changes`)
       c.reactions?.forEach((b) => checkBeat(w, b))
     })
   }
@@ -163,7 +166,7 @@ for (const [file, ep] of episodes) {
 
 // Lines that talk about an event too early, or to players it never happened to (world.yaml watch_words).
 const graph = buildGraph(world, episodes.map(([, ep]) => ep))
-for (const p of eventProblems(graph)) fail('story', p)
+for (const p of wordProblems(graph)) fail('story', p)
 for (const p of linkProblems(graph, world)) fail('story', p)
 // A side story that names a teammate shouldn't happen while that teammate is away.
 for (const l of graph.lines.filter((x) => x.at.startsWith('side/'))) {
@@ -172,14 +175,15 @@ for (const l of graph.lines.filter((x) => x.at.startsWith('side/'))) {
 }
 
 // The weeks count from the player's first day, and that can be any day of the year. Only the time dividers show them.
-const calendar = /\bweek \d+|\bQ[1-4]\b|\b(january|february|march|april|june|july|august|september|october|november|december|christmas)\b/i
+const calendar = /\bweek \d+|\bmonth (one|two|three|four|five|six|seven|eight|nine|\d+)\b|\b(one|two|three|four|five|six|\d+)[- ]months?[- ](in|pulse)\b|\bQ[1-4]\b|\b(january|february|march|april|june|july|august|september|october|november|december|christmas)\b/i
 for (const l of graph.lines) {
   const m = calendar.exec(l.text)
   if (m) fail('story', `${l.at}: "${m[0]}" - nobody at Snackbox counts from the player's first day, and the player can start any time of year`)
 }
 
-// Not wrong, but worth a look: choices the story promises to remember and never brings up again.
-const used = new Set([...graph.flags.filter((f) => f.how !== 'sets').map((f) => f.flag), ...graph.story.flatMap((e) => [...e.because])])
+// Not wrong, but worth a look: scenes with lines for most of someone's situations, and things that never come up again.
+const used = new Set([...graph.uses.filter((f) => f.how !== 'sets').map((f) => f.event), ...graph.story.flatMap((e) => [...e.because])])
+notes.push(...gaps(graph, world))
 const loose = graph.story.filter((e) => !used.has(e.id)).length
 if (loose) notes.push(`${loose} things happen and never come up again: see them with npm run graph`)
 for (const n of notes) console.log(`· ${n}`)

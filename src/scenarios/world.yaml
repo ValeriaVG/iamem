@@ -66,9 +66,9 @@ cast:
 
 # Used when a team member has nothing specific to say in a survey. Empty text means they skipped the comment box.
 survey_fillers:
-  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", "", "No notes.", "Would recommend. Have recommended, actually.", "Got real work done. Nobody interrupted.", "Best team I've been on. Don't let it go to anyone's head.", "Nothing to report, in a good way."]
-  passive: ["Fine.", "ok", "", "", "Busy week.", "It's a job. It's a decent one.", "Too many meetings, but fewer than before.", "Ask me again in two weeks.", "Snacks are good."]
-  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last time.", "Does anyone read these?", "I'd rather not say.", "See my previous comment.", "Tired."]
+  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", "", "No notes.", "Would recommend. Have recommended, actually.", "Got real work done. Nobody interrupted.", "Best team I've been on. Don't let it go to anyone's head.", "Nothing to report, in a good way.", "Got help when I asked for it.", "Left on time every day. Every day!", "I know what I'm doing next week. Rare.", "Found a bug and nobody panicked.", "Learned something. Won't say from whom.", "Said no to a meeting. Nothing bad happened.", "Standup was four minutes. More of that.", "Laughed out loud in a retro. Didn't know you could.", "My friends complain about work. I just listen.", "Asked a stupid question. Got a normal answer.", "Didn't think about work on Sunday.", "Someone thanked me. In public. I'm fine.", "Can we keep it like this please.", "I had nothing to complain about, so here's this.", "Finished something. All of it.", "10/10, and I don't give 10s.", "Closed my laptop at five and nobody noticed.", "I'd come back after a holiday."]
+  passive: ["Fine.", "ok", "", "", "Busy week.", "It's a job. It's a decent one.", "Too many meetings, but fewer than before.", "Ask me again in two weeks.", "Snacks are good.", "Could be worse. Has been worse.", "Mostly fine, with some Thursdays.", "Can't complain. Tried.", "Some good days in there.", "Seven. It's always seven.", "Better than my last job. Low bar.", "Nothing on fire near me.", "Depends which day you ask."]
+  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last time.", "Does anyone read these?", "I'd rather not say.", "See my previous comment.", "Tired.", "Skipped lunch twice.", "Plans changed again.", "I had more to say last time.", "It's been a lot.", "I've stopped writing long answers.", "Counting the days to my holiday.", "Muted most channels.", "Is it Friday.", "I used to like Mondays.", "Work's fine. The rest of it isn't.", "Ran out of ways to say it.", "My to-do list has a to-do list."]
 
 channels:
   - { id: general, name: general }
@@ -109,18 +109,38 @@ survey_hints:
   fear: ["Worried about what's coming."]
   touchy: ["Some of the things management says... 😬", "Words matter. Just saying."]
 
-# Events: things that happened in this playthrough. An event is a flag, set by a choice, a scene, a message or a side
-# story (flags: [leaked_keys]), and anything later can depend on it (if: leaked_keys). `npm run graph` works out the rest:
-# - because: the events its scene depends on, or the event the scene itself starts
-# - participants: who was there, so who can talk about it first-hand
-# - affected: whose score it moves, and who writes about it in the pulse
-# Only list an event here to add links the episodes can't show.
-events:
-  jordan_case: { because: [jordan_reviewed, jordan_disclosed] }
-  jordan_shielded: { affected: [jordan] }
+# What's true right now about a person (or a project): named fields, one value at a time. The first value is the start.
+# Only events change them (event: jordan_got_checklist, sets: { jordan.senior: checklist }), and scenes and lines check
+# them with if: jordan.senior=checklist (or several: jordan.senior=checklist|sent_back).
+# Everybody on the team also has .here, which the engine keeps: working, away (off this week) or left.
+# Add a field only when several later scenes need to know. For a one-off callback, check the event itself.
+states:
+  jordan:
+    # Jordan's question from episode 2.
+    #   promised: you said you'd put Jordan forward, with nothing to show for it yet. put_off: "six months", "soon".
+    #   path: knows what senior takes. put_forward: with Morgan, no answer yet. sent_back: Morgan said "Evidence?".
+    #   waiting: brought a good doc, didn't get a yes. told_no: "tickets and dates are the job".
+    senior: [unanswered, promised, put_off, path, waiting, told_no, checklist, put_forward, sent_back, promoted]
+    # What you did about the leaked cloud keys. not_seen: it never came up (or the player started later).
+    leak: [not_seen, unreported, disclosed, kept_secret, found_out, shamed, name_withheld]
+  dana:
+    # Whether Dana is staying. offer: has one from another company. for_now: stayed after you talked about Dana to others.
+    staying: [settled, offer, wants_to_lead, for_now, in_offices]
+  bruno:
+    # How Bruno reviews. explaining: says what's wrong and why. emoji: "lol no 🙂". clipped: "No."
+    reviews: [lol_no, explaining, emoji, clipped]
+  you:
+    # The promise from the pulse meeting: no surprises, nothing promised without asking. Without that meeting it never says kept.
+    word: [not_given, kept, broken]
+  invoices:
+    # Who builds invoicing for Offices. two_weeks: you said your team would have it done by then.
+    plan: [undecided, looking_into, decided, two_weeks, nobodys]
+  romance:
+    # Dana and Bruno. out_loud: you joked about it, hinted at it, told Morgan or told them you don't mind, and the fun went out of it.
+    talk: [unsaid, out_loud]
 
 # Words that give away what a line is about, so `npm run check` can spot one that comes too early.
-# happens: the scene where it happens (or side/<behaviour>). only_if: the flag for players it happened to.
+# happens: the scene where it happens (or side/<behaviour>). only_if: the event for players it happened to.
 watch_words:
   sam_signup_win: { words: "12%|signup flow", happens: 6/margo-answers }
   onboarding_doc: { words: "onboarding doc", happens: 3/otto-joins }
@@ -132,7 +152,7 @@ watch_words:
 
 behaviours:
   # Subtle: you notice right away, if you're looking.
-  - { id: subtle-thumbs, stage: subtle, channel: engineering, narrate: "{name} reacts to the standup notes with 👍. Just 👍. {name} normally uses at least four emoji." }
+  - { id: subtle-thumbs, stage: subtle, channel: engineering, narrate: "{name} reacts to the standup notes with 👍. Just 👍. Last time there was a whole sentence." }
   - { id: subtle-focus, stage: subtle, channel: general, narrate: "{name}'s status says 🎧 Focus time. It has said Focus time all day." }
   - { id: subtle-ticket, stage: subtle, need: purpose, channel: engineering, text: "is there a ticket for this or are we vibing" }
   - { id: subtle-as-told, stage: subtle, need: freedom, channel: engineering, text: "ok. I'll do it the way the ticket says." }
@@ -183,7 +203,7 @@ behaviours:
   - { id: happy-shipped, who: jordan, stage: content, trust: ">=8", weight: 1, channel: engineering, text: "Shipped! Margo's numbers are already moving 📈" }
   - { id: happy-weekend, who: bruno, stage: content, trust: ">=8", weight: 1, channel: engineering, text: "Made the test suite 40% faster over the weekend. For fun. Don't tell anyone." }
   - { id: happy-thanks, who: sam, praise: true, stage: content, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
-  - { id: happy-parade, stage: content, distance: distant, trust: ">=8", weight: 1, channel: engineering, narrate: "{name} reacts 🙌 to your standup notes. Coming from {name}, that's a parade." }
+  - { id: happy-parade, who: dana, stage: content, trust: ">=8", weight: 1, channel: engineering, narrate: "Dana reacts 🙌 to your standup notes. Coming from Dana, that's a parade." }
   - { id: happy-pair, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Anyone want to pair on the checkout bug after lunch? I'll bring snacks. we all have snacks" }
   - { id: happy-tool, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Wrote a tiny tool that tells you which test is flaky. It's called Flakey McFlakeface. Feedback welcome." }
   - { id: happy-sandwich, stage: content, distance: close, trust: ">=7", channel: general, narrate: "{name} posts a photo of their lunch in #general. It's a very good sandwich. Seven people react with 🥪." }
@@ -219,9 +239,9 @@ behaviours:
   - { id: bruno-dead-code, who: bruno, stage: content, trust: ">=8", channel: engineering, text: "Deleted 3,000 lines of dead code. Best day of my year. Don't @ me." }
   - { id: sam-debug-notes, who: sam, stage: content, trust: ">=7", channel: engineering, text: "wrote up how I debug flaky payments, in case it helps anyone. sorry if it's long" }
   - { id: sam-volunteers, after: sam-cookies-again, who: sam, stage: content, trust: ">=8", channel: engineering, narrate: "Sam volunteers for on-call over the long weekend. Nobody asked. Sam says it's quiet and the snacks are free." }
-  - { id: jordan-postmortem, if: jordan_path, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "made a post-mortem template! there's no \"whose fault\" field. on purpose 📝" }
+  - { id: jordan-postmortem, if_any: [jordan_path, jordan_path_late], who: jordan, stage: content, trust: ">=7", channel: engineering, text: "made a post-mortem template! there's no \"whose fault\" field. on purpose 📝" }
   - { id: jordan-catch, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Heads up: the payment provider changes their API on the 1st. already got a branch 👀" }
-  - { id: kai-docs, who: kai, stage: content, trust: ">=7", channel: engineering, text: "wrote docs for the CLI. yes, docs. I know." }
+  - { id: kai-docs, who: kai, stage: content, trust: ">=7", channel: engineering, text: "the CLI has a README now. it's longer than the CLI 💀" }
   - { id: kai-joke, praise: true, after: kai-docs, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
   - { id: otto-fine, who: otto, about: bruno, stage: content, trust: ">=7", channel: dm, text: "Bruno said my PR was \"fine\". is that good?? it sounds good" }
   - { id: otto-question, who: otto, stage: content, trust: ">=8", channel: engineering, text: "dumb question (I'm allowed those now): why do we have two user tables" }

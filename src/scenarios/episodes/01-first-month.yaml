@@ -3,11 +3,14 @@
 # How an episode file works (for contributors):
 # - scenes: played in order. type is chat (in a channel), meeting (a 1:1 or group call) or survey (the pulse).
 # - Conditions decide whether a scene or a message shows up. They work on scenes, messages and reactions:
-#     if: some_flag            only when an earlier choice set this flag (or a list: all of them)
+#     if: fired_dana           only when this event happened (or a list: all of them)
 #     if_any: [a, b]           when at least one is true
-#     unless: some_flag        hide when the flag is set (or a list: hide if any is set)
+#     unless: fired_dana       hide when it happened (or a list: hide if any did)
 #   A condition can also check a score, e.g. "bruno<7" or "dana>=9",
 #   or the team's last pulse and the one before it: "enps<-20", "last_enps<0".
+#     with: [dana, bruno]      only while all of them are around (not gone, not off this week)
+#     if: jordan.senior=path   what's true about a person now; path|waiting means either. The fields are in ../world.yaml
+#                              `states`. Everybody has .here: working, away or left.
 #   Meetings with several people go ahead without whoever has left; a 1:1 with them is skipped.
 # - messages: what happens before you choose. A chat scene with no choices just plays out.
 # - choices: what you can do. Each choice has:
@@ -15,7 +18,8 @@
 #     effects: delivery, boss (your manager's confidence), and trust (added to every team member's score)
 #     people:  changes to individual team members' scores, e.g. { dana: 2, bruno: -1 }
 #     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
-#     flags:   remembered for later scenes and later episodes (delayed consequences!)
+#     event:   what happened, remembered for later scenes and episodes (delayed consequences!), and
+#     sets:    what it changes about a person, e.g. { jordan.senior: checklist }. See "Events and state" below.
 #     post:    what gets posted as your message (defaults to text; false posts nothing; channel: posts elsewhere)
 #     away: [sam] if this choice sends someone off for the rest of the week (no side-story moments from them until next week)
 #     reactions: messages and emoji reactions that follow your choice. Add in: <channel> to put one in another channel
@@ -27,13 +31,17 @@
 #              or the whole team in a public channel.
 #     deficits: e.g. { sam: [time] }. Scenes can have deficits too: what people are dealing with when the scene plays.
 # - serious: true on a scene keeps happy side-story moments away from it, right before and right after.
-# - Scenes and messages can have flags: too, for things that happen without a choice.
+# - Events and state. event: jordan_got_a_plan says what happened, on a choice, scene, message or side story. It's remembered for good and
+#   can only happen in one scene. sets: { jordan.senior: checklist } says what it changes about a person.
+#   Check the event for "remember when", and the state for "how things are now".
+#   When a scene's choices change a state, a scene that's the alternative to it should check its event (unless: jordan_case),
+#   or both will play.
 # - A scene with no choices can still change things when it plays: effects, people, comments, away and deficits.
 #   Use it for consequences: someone covering for a colleague who's off, then getting their point back.
 # - endings: what the debrief says (perfect, good, mixed, bad), by the share of good choices: a great counts 1, a meh half.
 #   A team with a negative eNPS takes one step off perfect or good, at -50 or worse the best you can get is mixed, and a team at +50 or more never gets the bad one (endingFor in src/engine.ts).
 # - After writing scenes, run `npm run playtest` for the numbers and `npm run playtest -- 5 release` to read every
-#   version of episode 5's "release" scene, with the flags that lead to each.
+#   version of episode 5's "release" scene, with what led to each.
 
 id: first-month
 number: 1
@@ -73,7 +81,7 @@ scenes:
         to: [dana, jordan, kai]
         comments:
           - { by: jordan, text: "Heard from Rex that we're shipping billing in 3 days?? First I've heard of it." }
-        flags: [promised_3_days]
+        event: promised_3_days
         reactions:
           - { from: margo, text: "!!!!!!" }
           - { from: margo, text: "telling Rex RIGHT NOW 🎉" }
@@ -99,7 +107,7 @@ scenes:
         needs: { purpose: 1 }
         comments:
           - { by: dana, text: "New EM took deploy approvals off my plate. Cautiously optimistic." }
-        flags: [dana_offloaded]
+        event: dana_offloaded
         reactions:
           - { from: dana, text: "...", mood: surprised }
           - { from: dana, text: "Deploy approvals. And the Thursday sync with sales. Take them. Please.", mood: happy }
@@ -110,14 +118,14 @@ scenes:
         people: { dana: -1 }
         needs: { space: -1 }
         comments:
-          - { by: dana, text: "Our new manager told me about their teams of 40. Twice." }
+          - { by: dana, text: "Our new manager told me about their teams of 40. I hadn't asked." }
         reactions:
           - { from: dana, text: "Cool.", mood: meh }
           - { narrate: "Dana's camera is still on. Dana is mostly looking at another tab." }
       - text: "Honestly? Fair. The team clearly runs well, so I'll mostly stay out of your way. Just shout if you ever need anything!"
         verdict: meh
         needs: { space: 1 }
-        flags: [dana_left_alone]
+        event: dana_left_alone
         comments:
           - { by: dana, text: "New manager seems fine. Haven't really needed them yet." }
         reactions:
@@ -164,7 +172,7 @@ scenes:
         comments:
           - { by: jordan, text: "Got yelled at in public by my own manager at 9pm. Cool cool cool." }
           - { by: dana, text: "Management sided with the CEO against us. Cool." }
-        flags: [trashed_team]
+        event: trashed_team
         reactions:
           - { from: rex, text: "THAT's the energy i want 🔥" }
           - { from: jordan, text: "..." }
@@ -191,7 +199,7 @@ scenes:
     choices:
       - text: "Hey Sam! I've noticed you seem a bit less engaged lately. Is it something personal, or something I could help with? Either is totally fine."
         verdict: great
-        flags: [sam_opened_up]
+        event: sam_opened_up
         people: { sam: 1 }
         needs: { warmth: 1 }
         comments:
@@ -211,7 +219,7 @@ scenes:
         comments:
           - { by: sam, text: "Some of us are going through things." }
           - { by: bruno, text: "Public callouts in #general? Really?" }
-        flags: [called_out_sam]
+        event: called_out_sam
         reactions:
           - { narrate: "Sam does not reply. Sam's status changes to 🏠" }
           - { react: "😬", by: bruno }
@@ -246,7 +254,7 @@ scenes:
       - text: "Of course. Take the week, I'll sort out the PRs with Jordan."
         verdict: great
         away: [sam]
-        flags: [sam_week_off]
+        event: sam_week_off
         effects: { delivery: -1 }
         people: { jordan: -2 }
         needs: { time: 1 }
@@ -258,7 +266,7 @@ scenes:
       - text: "Of course! Could you just wrap up the two PRs first, so nothing's left hanging?"
         verdict: meh
         away: [sam]
-        flags: [sam_short_week]
+        event: sam_short_week
         people: { sam: -1 }
         needs: { time: -1 }
         comments:
@@ -268,7 +276,7 @@ scenes:
           - { narrate: "Sam's PRs land at 1:47am. Sam is off on Thursday and Friday." }
       - text: "No."
         verdict: ouch
-        flags: [sam_no_time_off]
+        event: sam_no_time_off
         effects: { delivery: 1, boss: 1, trust: -1 }
         people: { sam: -2 }
         needs: { time: -1, warmth: -1 }
@@ -330,7 +338,7 @@ scenes:
         to: [bruno, dana]
         comments:
           - { by: bruno, text: "Decisions here get made by picking a favourite. Not sure my input matters." }
-        flags: [bruno_sidelined]
+        event: bruno_sidelined
         reactions:
           - { react: "😶", by: bruno }
           - { narrate: "The PR merges. Bruno's review comments get a lot shorter. On all PRs." }
@@ -362,7 +370,7 @@ scenes:
         effects: { boss: 1 }
         needs: { purpose: 1, freedom: 1 }
         to: team
-        flags: [demo_real]
+        event: demo_real
         comments:
           - { by: kai, text: "Good to know we're demoing real stuff, not smoke and mirrors." }
         reactions:
@@ -375,7 +383,7 @@ scenes:
         effects: { boss: 1, trust: -2 }
         needs: { credit: -1, freedom: -1 }
         to: team
-        flags: [demo_faked]
+        event: demo_faked
         comments:
           - { by: jordan, text: "Told we're 'too slow' while being asked to fake a demo. Updating my CV." }
         reactions:
@@ -386,7 +394,7 @@ scenes:
       - text: "No. We don't do fake demos."
         verdict: meh
         effects: { boss: -2, trust: 1 }
-        flags: [demo_refused]
+        event: demo_refused
         comments:
           - { by: dana, text: "Heard our EM pushed back on a fake demo. Respect." }
         reactions:
@@ -396,7 +404,7 @@ scenes:
         effects: { boss: 2 }
         needs: { purpose: -1 }
         to: team
-        flags: [demo_faked]
+        event: demo_faked
         comments:
           - { by: kai, text: "Spent Thursday making screenshots of a feature that doesn't exist. Fun." }
         reactions:
@@ -408,4 +416,4 @@ scenes:
     type: survey
     channel: pulse
     messages:
-      - { from: pulse, text: "📊 Your one-month pulse! Big moment. No pressure. (Some pressure.)" }
+      - { from: pulse, text: "📊 Your second pulse! Big moment. No pressure. (Some pressure.)" }

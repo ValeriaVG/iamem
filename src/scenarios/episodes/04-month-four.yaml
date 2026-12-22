@@ -1,6 +1,6 @@
 # I am EM, episode 4. See 01-first-month.yaml for how episode files work.
 # A second team. Snackbox raised money, so no layoffs: there's a new team, Snackbox for Offices, and its EM, Gus (world.yaml, joins: 4).
-# Flags from episode 3 used here: knows_secret, prefer_not_to_know.
+# Events from episode 3 used here: knows_secret, prefer_not_to_know.
 
 id: month-four
 number: 4
@@ -31,7 +31,7 @@ scenes:
       - { from: morgan, text: "Please welcome Gus, the EM of the new Offices team 👋" }
       - { from: gus, text: "Hey all! Super excited. Big believer in moving fast 🚀" }
       - { react: "🎉", by: margo }
-      - { react: "👋", by: otto, unless: otto_left }
+      - { react: "👋", by: otto, with: [otto] }
       - { from: jordan, text: "so... no layoffs then? asking for the whole team", if: leaked_layoffs }
       - { from: kai, text: "another EM. there are two of you now" }
 
@@ -50,7 +50,8 @@ scenes:
         to: team
         verdict: great
         effects: { boss: 1 }
-        flags: [invoices_decided]
+        event: invoices_decided
+        sets: { invoices.plan: decided }
         comments:
           - { by: kai, text: "Heard invoicing came up and our EM didn't just sign us up for it. Appreciated." }
         reactions:
@@ -58,7 +59,8 @@ scenes:
           - { from: margo, text: "thank you, Snack Swap lives 🙏", mood: happy }
       - text: "Sure, we can look into it! Sounds like a really interesting one, and I'm sure we can figure something out between us."
         verdict: oops
-        flags: [look_into_it]
+        event: look_into_it
+        sets: { invoices.plan: looking_into }
         reactions:
           - { from: rex, text: "Great 👍", mood: happy }
           - { narrate: "Everyone in the room writes down something different. Gus writes down nothing." }
@@ -68,7 +70,8 @@ scenes:
         to: [kai, sam, jordan]
         verdict: ouch
         effects: { boss: 1 }
-        flags: [yes_invoices]
+        event: yes_invoices
+        sets: { invoices.plan: two_weeks, you.word: broken }
         comments:
           - { by: sam, text: "We're doing invoicing now? On top of checkout AND Snack Swap? Since when?" }
         reactions:
@@ -79,7 +82,7 @@ scenes:
     time: Week 13, Friday 4:10pm
     type: chat
     channel: dm-morgan
-    if: invoices_decided
+    if: invoices.plan=decided
     messages:
       - { from: morgan, text: "Decided: Gus's team owns invoicing. Your team helps with the checkout side. Snack Swap stays." }
       - { from: morgan, text: "Thank you for making me decide. Ugh." }
@@ -100,28 +103,28 @@ scenes:
         to: team
         verdict: great
         effects: { boss: 1 }
-        flags: [gus_walkthrough, claimed_checkout]
+        event: gus_walkthrough
         reactions:
           - { from: rex, text: "Oh. So it's the provider. Can we chase them?", mood: neutral }
           - { from: gus, text: "Oh! Super, would love that walkthrough 🚀", mood: surprised }
           - { from: morgan, text: "Good. Next item.", mood: happy }
       - text: "Good question, and there's a lot of context there, so I don't want to take up everyone's time with it now. Let's take that offline and I'll make sure we close the loop."
         verdict: meh
-        flags: [took_offline]
+        event: took_offline
         reactions:
           - { from: rex, text: "Sure. Monolith thing sounds right though.", mood: neutral }
           - { from: gus, text: "Happy to share how we did it at my old place 🚀", mood: happy }
       - text: "Monolith?! Your head is a monolith!"
         verdict: ouch
         effects: { boss: -2 }
-        flags: [snapped_gus]
+        event: snapped_gus
         reactions:
           - { from: gus, text: "...wow. Ok.", mood: angry }
           - { narrate: "There's a long pause. Morgan writes something down. It isn't about checkout." }
       - text: "(Say nothing.)"
         verdict: oops
         post: false
-        flags: [said_nothing]
+        event: said_nothing
         reactions:
           - { from: rex, text: "Makes sense. Let's look into the monolith.", mood: happy }
           - { narrate: "Morgan looks at you a bit longer, and moves on." }
@@ -134,7 +137,7 @@ scenes:
     messages:
       - { from: gus, text: "hey, before the walkthrough: I looked at the repo" }
       - { from: gus, text: "it's very much not a monolith 😅 my bad" }
-      - { from: gus, text: "will loop you in first next time 🚀", if: claimed_checkout }
+      - { from: gus, text: "will loop you in first next time 🚀" }
 
   - id: monolith-project
     time: Week 14, Thursday 10:00am
@@ -170,14 +173,14 @@ scenes:
     type: chat
     channel: general
     messages:
-      - { from: gus, text: "Offices team shipped 14,000 lines of AI-generated code this week 🚀🤖" }
+      - { from: gus, text: "Offices team shipped 14,000 lines of AI-generated code last week 🚀🤖" }
       - { narrate: "Attached: a leaderboard of AI usage per engineer, for both teams. Bruno is top of your team's column." }
       - { from: rex, text: "love this energy 🔥 can your team get on this too? @you" }
       - { react: "🚀", by: gus }
     choices:
       - text: "Wow, 14k lines?! Impressive! What's your secret for reviewing it so fast?!"
         verdict: great
-        flags: [asked_review]
+        event: asked_review
         comments:
           - { by: kai, text: "EM asked who's reviewing 14k lines. In #general. With a straight face. Legend." }
         reactions:
@@ -190,7 +193,8 @@ scenes:
         says: [borrowed_deadline, comparison]
         verdict: ouch
         effects: { boss: 1 }
-        flags: [leaderboard_race]
+        event: leaderboard_race
+        sets: { you.word: broken }
         comments:
           - { by: sam, text: "Apparently we're competing on lines of code now. With AI. Ok." }
         reactions:
@@ -215,7 +219,7 @@ scenes:
       - text: "Big one! How confident are you in it? Are you ready to be on call after merging it?"
         needs: { freedom: 1 }
         verdict: great
-        flags: [bruno_oncall]
+        event: bruno_oncall
         reactions:
           - { from: bruno, text: "on call. like at 3am" }
           - { from: bruno, text: "...ok I haven't read the middle part" }
@@ -223,7 +227,7 @@ scenes:
       - text: "Approved! Love the initiative, this is exactly what Rex asked for. AI is the future, and we're not going to be the team that gets left behind 🚀"
         verdict: ouch
         effects: { delivery: -1 }
-        flags: [merged_big_pr]
+        event: merged_big_pr
         comments:
           - { by: kai, text: "Someone approved a huge AI PR without reading it. Including the EM." }
         reactions:
@@ -251,7 +255,7 @@ scenes:
         needs: { adoption: 1 }
         people: { bruno: 1 }
         verdict: great
-        flags: [bruno_automates]
+        event: bruno_automates
         comments:
           - { by: bruno, text: "Asked my EM how to show I do AI. Got a question back. It worked. Don't tell them." }
         reactions:
@@ -274,17 +278,17 @@ scenes:
     type: chat
     channel: general
     messages:
-      - { from: rex, text: "Invoicing for Offices launches in 3 weeks! 🎉 Promised it to our first big customer (400 people!!)", unless: yes_invoices }
-      - { from: rex, text: "Invoicing for Offices launches next week! 🎉 Promised it to our first big customer (400 people!!)", if: yes_invoices }
-      - { from: gus, text: "my team's on it!! checkout team helping. love a cross-team moment 🚀", if: invoices_decided }
-      - { from: kai, text: "day 9 of invoicing. I see PDFs when I close my eyes", if: yes_invoices }
+      - { from: rex, text: "Invoicing for Offices launches in 3 weeks! 🎉 Promised it to our first big customer (400 people!!)", unless: invoices.plan=two_weeks }
+      - { from: rex, text: "Invoicing for Offices launches next week! 🎉 Promised it to our first big customer (400 people!!)", if: invoices.plan=two_weeks }
+      - { from: gus, text: "my team's on it!! checkout team helping. love a cross-team moment 🚀", if: invoices.plan=decided }
+      - { from: kai, text: "day 9 of invoicing. I see PDFs when I close my eyes", if: invoices.plan=two_weeks }
       - { react: "🎉", by: margo }
 
   - id: nobodys-project
     time: Week 15, Thursday 9:20am
     type: chat
     channel: dm-gus
-    if: look_into_it
+    if: invoices.plan=looking_into
     messages:
       - { narrate: "You ask around. Margo: \"isn't Gus doing it??\"" }
       - { from: gus, text: "I thought you were? You said you'd look into it 🤷" }
@@ -295,7 +299,7 @@ scenes:
     type: meeting
     title: 1:1 with Morgan
     attendees: [morgan]
-    if: look_into_it
+    if: invoices.plan=looking_into
     messages:
       - { from: morgan, text: "So. Invoicing. Three weeks, and I can't find who's building it.", mood: neutral }
     choices:
@@ -304,7 +308,8 @@ scenes:
         to: team
         verdict: great
         effects: { boss: 1 }
-        flags: [invoices_sorted]
+        event: invoices_sorted
+        sets: { invoices.plan: decided }
         reactions:
           - { from: morgan, text: "Gus's team takes it, you help with checkout. Done.", mood: happy }
           - { from: morgan, text: "Options. Good. More of that.", mood: neutral }
@@ -314,7 +319,8 @@ scenes:
         to: [kai, sam, jordan]
         verdict: ouch
         effects: { boss: 1 }
-        flags: [yes_invoices]
+        event: yes_invoices_late
+        sets: { invoices.plan: two_weeks, you.word: broken }
         comments:
           - { by: kai, text: "Invoicing, checkout and Snack Swap. At the same time. The EM said 'nights and weekends' out loud." }
         reactions:
@@ -323,7 +329,8 @@ scenes:
       - text: "I only said I'd look into it. Not really my project."
         verdict: ouch
         effects: { boss: -1 }
-        flags: [invoices_dropped]
+        event: invoices_dropped
+        sets: { invoices.plan: nobodys }
         reactions:
           - { from: morgan, text: "Then whose is it?", mood: meh }
           - { narrate: "Nobody's, it turns out." }
@@ -332,7 +339,7 @@ scenes:
     time: Week 16, Wednesday 4:00pm
     type: chat
     channel: general
-    if: invoices_dropped
+    if: invoices.plan=nobodys
     effects: { boss: -2, delivery: -2 }
     messages:
       - { from: rex, text: "Update: our first Offices customer went with another vendor. They needed invoices." }
@@ -343,7 +350,7 @@ scenes:
     time: Week 16, Wednesday 11:40pm
     type: chat
     channel: engineering
-    if: yes_invoices
+    if: invoices.plan=two_weeks
     people: { sam: -1, jordan: -1 }
     deficits: { sam: [time], jordan: [time] }
     messages:
@@ -355,10 +362,10 @@ scenes:
     time: Week 16, Wednesday 2:00pm
     type: chat
     channel: engineering
-    if_any: [invoices_decided, invoices_sorted]
+    if: invoices.plan=decided
     messages:
       - { from: gus, text: "invoicing: first test invoice generated 🧾 your checkout hook works perfectly" }
-      - { from: dana, text: "checkout side of invoicing is mine btw. someone had to", if: dana_stays }
+      - { from: dana, text: "checkout side of invoicing is mine btw. someone had to", if: dana_wants_to_lead }
       - { from: sam, text: "and Snack Swap is in beta 🔄" }
       - { react: "🎉", by: margo }
 
@@ -385,14 +392,14 @@ scenes:
       - { from: sam, text: "\"praise: good test names.\"" }
       - { from: sam, text: "...Bruno said PRAISE. screenshotting this" }
       - { from: bruno, text: "AI 🍸" }
-      - { from: otto, text: "can I have the Bruno bot too", unless: otto_left }
+      - { from: otto, text: "can I have the Bruno bot too", with: [otto] }
       - { from: gus, text: "wait, can you show my team?" }
       - { from: rex, text: "this is the AI stuff I meant 🔥" }
 
   # Ten weeks after the second bad pulse, if the promise from episode 2 held all the way (owned_up).
   - id: list-deleted
-    if: owned_up
-    unless: [kai_left, fired_otto, fired_dana, leaked_layoffs, humiliated_jordan, hid_leak, yes_invoices, leaderboard_race]
+    if: you.word=kept
+    with: [kai]
     time: Week 16, Friday 11:00am
     type: chat
     channel: engineering
@@ -408,4 +415,4 @@ scenes:
     type: survey
     channel: pulse
     messages:
-      - { from: pulse, text: "📊 Pulse time! Month four, done. Anonymous, as always." }
+      - { from: pulse, text: "📊 Pulse time! Another one done. Anonymous, as always." }

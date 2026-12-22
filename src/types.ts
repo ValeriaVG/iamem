@@ -53,7 +53,7 @@ export interface Mind {
 }
 
 /** Something a team member does on their own between scenes, picked by how they feel. */
-export interface Behaviour extends Conditions {
+export interface Behaviour extends Conditions, Happens {
   id: string
   /** Only once this other behaviour has happened (in this game). */
   after?: string
@@ -78,8 +78,6 @@ export interface Behaviour extends Conditions {
   reveals?: boolean
   /** What this shows you about them, even when nothing's wrong. Goes into what you know about them. */
   weight?: number
-  /** What this makes happen, remembered as flags (like a choice's `flags`). */
-  flags?: string[]
 }
 
 export interface Comment {
@@ -89,7 +87,7 @@ export interface Comment {
   weight?: number
 }
 
-/** Shows something only when earlier choices (flags) or scores allow it. A condition is a flag name a score check like "bruno<7", or a pulse check like "enps<-20". */
+/** Shows something only when what happened before or the scores allow it. A condition is an event, a state check like "jordan.senior=path", a score check like "bruno<7", or a pulse check like "enps<-20". */
 export interface Conditions {
   /** All of these must be true. */
   if?: string | string[]
@@ -97,10 +95,19 @@ export interface Conditions {
   if_any?: string[]
   /** Hidden if any of these is true. */
   unless?: string | string[]
+  /** Only while all of these people are around: not gone, and not off this week. */
+  with?: string[]
+}
+
+/** Something that happened. Each event has one scene it can happen in, and is remembered for good. */
+export interface Happens {
+  event?: string
+  /** What the event changes about people, e.g. { jordan.senior: promoted }. The fields and values are in world.yaml `states`. */
+  sets?: Record<string, string>
 }
 
 /** One step of a script: a message, a narration, an emoji reaction or a typing indicator. */
-export interface Beat extends Conditions {
+export interface Beat extends Conditions, Happens {
   from?: string
   text?: string
   mood?: Mood
@@ -110,19 +117,16 @@ export interface Beat extends Conditions {
   typing?: string
   /** Post this in another channel instead of the scene's (e.g. what you tell the team after a meeting). */
   in?: string
-  /** What this makes happen, remembered as flags (like a choice's `flags`). */
-  flags?: string[]
   /** Internal: where the survey card goes. */
   survey?: boolean
 }
 
-export interface Choice {
+export interface Choice extends Happens {
   text: string
   verdict: Verdict
   effects?: Effects
   people?: Record<string, number>
   comments?: Comment[]
-  flags?: string[]
   reactions?: Beat[]
   /** Team members who leave because of this choice. They drop out of the team and its eNPS for good. */
   leaves?: string[]
@@ -140,14 +144,12 @@ export interface Choice {
   deficits?: Record<string, Need[]>
 }
 
-export interface Scene extends Conditions {
+export interface Scene extends Conditions, Happens {
   id: string
   time: string
   type: 'chat' | 'meeting' | 'survey'
   channel?: string
   title?: string
-  /** What this makes happen, remembered as flags (like a choice's `flags`). */
-  flags?: string[]
   attendees?: string[]
   /** Something hard is going on: no happy side-story moments right before or after. */
   serious?: boolean
@@ -198,8 +200,8 @@ export interface World {
   /** Touchy subjects: one per person, picked at random unless the cast sets one. */
   touchy?: Record<string, { tell: string }>
   behaviours?: Behaviour[]
-  /** Links between events (flags) that the scripts can't work out from the episodes. */
-  events?: Record<string, { because?: string[]; participants?: string[]; affected?: string[] }>
+  /** What can be true about a person or a project, one value at a time: jordan -> senior -> [unanswered, promoted...]. The first value is the start. */
+  states?: Record<string, Record<string, string[]>>
   /** Words that give away what a line is about. Only the scripts read these. */
   watch_words?: Record<string, { words: string; happens: string; only_if?: string }>
   /** Pulse comments from people who are frustrated or worse, by what hurts. */
