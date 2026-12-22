@@ -41,6 +41,7 @@ Then:
 ```sh
 npm install
 npm run check   # validates every scenario file
+npm run playtest -- 2 lol-no   # every version of one scene (episode 2, "lol-no")
 npm run dev     # play it
 ```
 

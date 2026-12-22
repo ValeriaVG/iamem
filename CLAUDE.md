@@ -6,6 +6,11 @@ An open-source web game that teaches engineering management. The situations are 
 
 - `npm run dev`: play locally
 - `npm run check`: validate scenario files (run after every YAML edit)
+- `npm run playtest`: play the real engine a few thousand times and report endings, eNPS, and lines nobody ever sees (about 6 seconds)
+- `npm run playtest -- 5 release`: read every version of one scene, with the flags that lead to it. Do this for every new scene with conditions, before calling it done
+- `npm run graph -- jordan` (a person, an event or `2/scene-id`): what happened, who was there, who it affected and what came of it. Without a name it lists loose ends. Look here before writing a callback
+- `npm run play -- /tmp/me.json start 1`, then `npm run play -- /tmp/me.json 2`: the game as text, without verdicts, for blind playtests by models
+- `localhost:5173/?scene=5/release&flags=pried,dana_heard` (dev server only): open one scene with those flags, again after every reload
 - `npm run build`: check, type-check and build to `dist/`
 
 ## Where content comes from
@@ -17,13 +22,16 @@ An open-source web game that teaches engineering management. The situations are 
 
 ## Writing scenes
 
-- The cast, channels and survey fillers live in `src/scenarios/world.yaml`; each episode is a file in `src/scenarios/episodes/`. The header of `01-first-month.yaml` documents every field, including conditions (`if`, `if_any`, `unless`, score checks like `"bruno<7"`).
+- The cast, channels and survey fillers live in `src/scenarios/world.yaml`; each episode is a file in `src/scenarios/episodes/`. The header of `01-first-month.yaml` documents every field, including conditions (`if`, `if_any`, `unless`, score checks like `"bruno<7"`, pulse checks like `"enps<-20"`).
 - Flags and team scores carry over from the previous episode if the player finished it; `start_scores` covers players who start an episode directly.
+- Events are flags. A choice, scene, message or side story makes one happen (`flags: [leaked_keys]`), and anything that refers to it later checks it (`if: leaked_keys`), so nobody mentions something this player never saw.
 - A mistake scene should only happen if the player actually made the mistake earlier (branch on a flag), never be forced on them.
 - Tone: cute and funny. Mistakes are funny because they're relatable, never cruel.
 - Quote text values: an unquoted colon breaks the YAML.
 - Every choice is a trade-off: a great one costs something the player can see (a pulse comment, a slipped date, someone grumbling), and a wrong one gets them something first. Wrong answers should sound like what a well-meaning new EM would actually say.
 - Tag choices with whose needs they hit (`needs:`, `to:`, `says:`): that drives moods, side stories and quitting (`src/minds.ts`). Side-story moments live in `world.yaml` `behaviours`; each happens once per game, and happy ones only after you've talked to that person directly.
+- The player can join at any time of year, and week numbers count from their first day. Characters and the narrator never say week numbers, months or dates; they refer to what happened ("the #519 week", "the pulse meeting").
+- Happy side-story messages have one owner (`who:`). Mark scenes where something hard happens `serious: true`, so nobody celebrates next to them.
 - Your own messages to another channel go in reactions with `in: <channel>`, not in a narration.
 - The debrief only quotes stakeholders' real lines from the episode. Never write lines they didn't say in the game.
 - Choices should move specific people's scores (`people:`) and leave anonymous `comments:` for the next pulse survey. That's what makes the eNPS feel real.

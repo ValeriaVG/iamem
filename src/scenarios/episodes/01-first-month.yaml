@@ -6,10 +6,12 @@
 #     if: some_flag            only when an earlier choice set this flag (or a list: all of them)
 #     if_any: [a, b]           when at least one is true
 #     unless: some_flag        hide when the flag is set (or a list: hide if any is set)
-#   A condition can also check a score, e.g. "bruno<7" or "dana>=9".
+#   A condition can also check a score, e.g. "bruno<7" or "dana>=9",
+#   or the team's last pulse and the one before it: "enps<-20", "last_enps<0".
+#   Meetings with several people go ahead without whoever has left; a 1:1 with them is skipped.
 # - messages: what happens before you choose. A chat scene with no choices just plays out.
 # - choices: what you can do. Each choice has:
-#     verdict: great | meh | oops | ouch   (shown in the debrief, never during play)
+#     verdict: great | meh | oops | ouch   (never shown to the player; the verdicts decide the ending)
 #     effects: delivery, boss (your manager's confidence), and trust (added to every team member's score)
 #     people:  changes to individual team members' scores, e.g. { dana: 2, bruno: -1 }
 #     comments: anonymous comments that show up in the next pulse survey, e.g. [{ by: dana, text: "..." }]
@@ -24,9 +26,14 @@
 #     to:      who needs and says land on: a list of people, or team. Defaults to the DM, the meeting's attendees,
 #              or the whole team in a public channel.
 #     deficits: e.g. { sam: [time] }. Scenes can have deficits too: what people are dealing with when the scene plays.
+# - serious: true on a scene keeps happy side-story moments away from it, right before and right after.
+# - Scenes and messages can have flags: too, for things that happen without a choice.
 # - A scene with no choices can still change things when it plays: effects, people, comments, away and deficits.
 #   Use it for consequences: someone covering for a colleague who's off, then getting their point back.
-# - endings: what the debrief says, by how many situations you nailed (perfect, good, mixed, bad).
+# - endings: what the debrief says (perfect, good, mixed, bad), by the share of good choices: a great counts 1, a meh half.
+#   A team with a negative eNPS takes one step off perfect or good, at -50 or worse the best you can get is mixed, and a team at +50 or more never gets the bad one (endingFor in src/engine.ts).
+# - After writing scenes, run `npm run playtest` for the numbers and `npm run playtest -- 5 release` to read every
+#   version of episode 5's "release" scene, with the flags that lead to each.
 
 id: first-month
 number: 1
@@ -170,10 +177,11 @@ scenes:
         comments:
           - { by: jordan, text: "Nobody had my back on Thursday." }
         reactions:
-          - { from: jordan, text: "Actually the app is NOT slow. p95 is within SLO if you exclude mobile, and also nobody has given us time for perf work since Q2, and also" }
+          - { from: jordan, text: "Actually the app is NOT slow. p95 is within SLO if you exclude mobile, and also nobody has given us time for perf work in months, and also" }
           - { from: rex, text: "so it IS slow on mobile" }
 
   - id: sam-quiet
+    serious: true
     time: Week 2, Wednesday 11:30am
     type: chat
     channel: dm-sam
@@ -227,6 +235,7 @@ scenes:
           - { narrate: "Sam is late to standup again on Thursday. Camera off." }
 
   - id: sam-time-off
+    serious: true
     if: sam_opened_up
     time: Week 2, Wednesday 11:41am
     type: chat
@@ -324,7 +333,7 @@ scenes:
         flags: [bruno_sidelined]
         reactions:
           - { react: "😶", by: bruno }
-          - { narrate: "The PR merges. Bruno stops leaving comments on PRs. On all PRs." }
+          - { narrate: "The PR merges. Bruno's review comments get a lot shorter. On all PRs." }
       - text: "Let's call it fetchBillingDataV2Final. Decision made."
         verdict: ouch
         effects: {}

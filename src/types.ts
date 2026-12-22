@@ -64,6 +64,8 @@ export interface Behaviour extends Conditions {
   drive?: Drive
   distance?: Distance
   who?: string
+  /** A teammate this mentions. It doesn't happen while they're off or gone. */
+  about?: string
   /** A score check on the person, e.g. ">=8". */
   trust?: string
   /** engineering, general or dm (their DM with you, if there is one; otherwise engineering). */
@@ -76,6 +78,8 @@ export interface Behaviour extends Conditions {
   reveals?: boolean
   /** What this shows you about them, even when nothing's wrong. Goes into what you know about them. */
   weight?: number
+  /** What this makes happen, remembered as flags (like a choice's `flags`). */
+  flags?: string[]
 }
 
 export interface Comment {
@@ -85,7 +89,7 @@ export interface Comment {
   weight?: number
 }
 
-/** Shows something only when earlier choices (flags) or scores allow it. A condition is a flag name or a score check like "bruno<7". */
+/** Shows something only when earlier choices (flags) or scores allow it. A condition is a flag name a score check like "bruno<7", or a pulse check like "enps<-20". */
 export interface Conditions {
   /** All of these must be true. */
   if?: string | string[]
@@ -106,6 +110,8 @@ export interface Beat extends Conditions {
   typing?: string
   /** Post this in another channel instead of the scene's (e.g. what you tell the team after a meeting). */
   in?: string
+  /** What this makes happen, remembered as flags (like a choice's `flags`). */
+  flags?: string[]
   /** Internal: where the survey card goes. */
   survey?: boolean
 }
@@ -140,7 +146,11 @@ export interface Scene extends Conditions {
   type: 'chat' | 'meeting' | 'survey'
   channel?: string
   title?: string
+  /** What this makes happen, remembered as flags (like a choice's `flags`). */
+  flags?: string[]
   attendees?: string[]
+  /** Something hard is going on: no happy side-story moments right before or after. */
+  serious?: boolean
   messages: Beat[]
   choices?: Choice[]
   /** For scenes without choices: what the scene itself changes when it plays. */
@@ -188,6 +198,10 @@ export interface World {
   /** Touchy subjects: one per person, picked at random unless the cast sets one. */
   touchy?: Record<string, { tell: string }>
   behaviours?: Behaviour[]
+  /** Links between events (flags) that the scripts can't work out from the episodes. */
+  events?: Record<string, { because?: string[]; participants?: string[]; affected?: string[] }>
+  /** Words that give away what a line is about. Only the scripts read these. */
+  watch_words?: Record<string, { words: string; happens: string; only_if?: string }>
   /** Pulse comments from people who are frustrated or worse, by what hurts. */
   survey_hints?: Partial<Record<Need | 'touchy', string[]>>
 }

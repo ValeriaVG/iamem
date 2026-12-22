@@ -29,6 +29,8 @@
 #   most), drive, distance, person (who) and score (trust: ">=8"). The best fit happens, or nothing. Each happens once
 #   per game, so write plenty. after: <id> waits for another behaviour; if/unless work like in episodes.
 #   {name} is the person's name; {tell} is their touchy subject's explanation.
+#   about: <person> is for lines that mention a teammate: they don't happen while that person is off or gone.
+#   Happy messages in someone's own words need a who:, so they always sound like the same person. Only narration can be anyone's.
 #   praise: true marks a thank-you to you; each person sends at most one an episode, so it stays special.
 
 company: Snackbox
@@ -64,9 +66,9 @@ cast:
 
 # Used when a team member has nothing specific to say in a survey. Empty text means they skipped the comment box.
 survey_fillers:
-  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", ""]
-  passive: ["Fine.", "ok", "", "", "Busy week."]
-  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last time."]
+  promoter: ["Good week 👍", "Team's in a good place.", "Happy here tbh", "", "No notes.", "Would recommend. Have recommended, actually.", "Got real work done. Nobody interrupted.", "Best team I've been on. Don't let it go to anyone's head.", "Nothing to report, in a good way."]
+  passive: ["Fine.", "ok", "", "", "Busy week.", "It's a job. It's a decent one.", "Too many meetings, but fewer than before.", "Ask me again in two weeks.", "Snacks are good."]
+  detractor: ["Too many fires.", "Not sure where we're heading.", "", "Same as last time.", "Does anyone read these?", "I'd rather not say.", "See my previous comment.", "Tired."]
 
 channels:
   - { id: general, name: general }
@@ -106,6 +108,27 @@ survey_hints:
   knowledge: ["Would love some help ramping up."]
   fear: ["Worried about what's coming."]
   touchy: ["Some of the things management says... 😬", "Words matter. Just saying."]
+
+# Events: things that happened in this playthrough. An event is a flag, set by a choice, a scene, a message or a side
+# story (flags: [leaked_keys]), and anything later can depend on it (if: leaked_keys). `npm run graph` works out the rest:
+# - because: the events its scene depends on, or the event the scene itself starts
+# - participants: who was there, so who can talk about it first-hand
+# - affected: whose score it moves, and who writes about it in the pulse
+# Only list an event here to add links the episodes can't show.
+events:
+  jordan_case: { because: [jordan_reviewed, jordan_disclosed] }
+  jordan_shielded: { affected: [jordan] }
+
+# Words that give away what a line is about, so `npm run check` can spot one that comes too early.
+# happens: the scene where it happens (or side/<behaviour>). only_if: the flag for players it happened to.
+watch_words:
+  sam_signup_win: { words: "12%|signup flow", happens: 6/margo-answers }
+  onboarding_doc: { words: "onboarding doc", happens: 3/otto-joins }
+  comment_61: { words: "comment 61|#519", happens: 5/sideways }
+  checkout_monolith: { words: "monolith", happens: 4/monolith }
+  kais_list: { words: "keeping a list|list from the pulse meeting|list btw", happens: 2/bad-pulse-meeting, only_if: owned_up }
+  flakey_tool: { words: "Flakey", happens: side/happy-tool }
+  ottos_button: { words: "MY button|the button at", happens: side/otto-button }
 
 behaviours:
   # Subtle: you notice right away, if you're looking.
@@ -157,12 +180,12 @@ behaviours:
   - { id: tell-touchy, stage: [subtle, frustrated, angry], need: touchy, trust: ">=8", reveals: true, weight: 1.5, channel: dm, text: "{tell}" }
 
   # Content: things going well look like something too.
-  - { id: happy-shipped, stage: content, drive: goal, trust: ">=8", weight: 1, channel: engineering, text: "Shipped! Margo's numbers are already moving 📈" }
-  - { id: happy-weekend, stage: content, drive: vision, trust: ">=8", weight: 1, channel: engineering, text: "Made the test suite 40% faster over the weekend. For fun. Don't tell anyone." }
-  - { id: happy-thanks, praise: true, stage: content, distance: close, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
+  - { id: happy-shipped, who: jordan, stage: content, trust: ">=8", weight: 1, channel: engineering, text: "Shipped! Margo's numbers are already moving 📈" }
+  - { id: happy-weekend, who: bruno, stage: content, trust: ">=8", weight: 1, channel: engineering, text: "Made the test suite 40% faster over the weekend. For fun. Don't tell anyone." }
+  - { id: happy-thanks, who: sam, praise: true, stage: content, trust: ">=9", weight: 1, channel: dm, text: "thanks for this week btw 💜" }
   - { id: happy-parade, stage: content, distance: distant, trust: ">=8", weight: 1, channel: engineering, narrate: "{name} reacts 🙌 to your standup notes. Coming from {name}, that's a parade." }
-  - { id: happy-pair, stage: content, drive: goal, trust: ">=7", channel: engineering, text: "Anyone want to pair on the checkout bug after lunch? I'll bring snacks. we all have snacks" }
-  - { id: happy-tool, stage: content, drive: vision, trust: ">=7", channel: engineering, text: "Wrote a tiny tool that tells you which test is flaky. It's called Flakey McFlakeface. Feedback welcome." }
+  - { id: happy-pair, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Anyone want to pair on the checkout bug after lunch? I'll bring snacks. we all have snacks" }
+  - { id: happy-tool, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Wrote a tiny tool that tells you which test is flaky. It's called Flakey McFlakeface. Feedback welcome." }
   - { id: happy-sandwich, stage: content, distance: close, trust: ">=7", channel: general, narrate: "{name} posts a photo of their lunch in #general. It's a very good sandwich. Seven people react with 🥪." }
   - { id: happy-reviews, stage: content, distance: distant, trust: ">=7", channel: engineering, narrate: "{name} reviews three PRs before 10am. Each review is one sentence long and correct." }
 
@@ -171,7 +194,7 @@ behaviours:
   - { id: dana-doc, who: dana, stage: content, trust: ">=8", channel: engineering, narrate: "Dana writes a design doc nobody asked for. It's two pages long and Margo understands all of it." }
   - { id: bruno-ci, who: bruno, stage: content, trust: ">=7", channel: engineering, text: "Hot take: CI should take 4 minutes, not 14. Give me one Friday afternoon 🎧" }
   - { id: bruno-session, who: bruno, stage: content, trust: ">=8", channel: general, narrate: "Bruno runs a drop-in session on how the deploy pipeline works. Eleven people join. Margo understands about 40% of it, which she calls a personal best." }
-  - { id: sam-dropoff, who: sam, stage: content, trust: ">=7", channel: engineering, text: "Margo says the new signup flow cut drop-off by 12%!! 🥹 that was my PR" }
+  - { id: sam-dropoff, who: sam, stage: content, trust: ">=7", channel: engineering, text: "margo says nobody's complained about password resets in two weeks 🥹 that was my PR" }
   - { id: sam-cookies, who: sam, stage: content, trust: ">=8", channel: general, narrate: "Sam brings homemade cookies shaped like the Snackbox logo. Slightly lopsided. Gone by 10:15." }
   - { id: jordan-mondays, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "Found out why support tickets spike on Mondays. Fix is up 📉" }
   - { id: jordan-mentor, who: jordan, stage: content, trust: ">=8", channel: general, narrate: "Jordan offers to mentor the new data analyst. By lunch there's a doc. Three docs, actually." }
@@ -192,21 +215,21 @@ behaviours:
   # More of each person, some only if the story went a certain way.
   - { id: dana-sales-sync, who: dana, if: dana_offloaded, stage: content, trust: ">=8", channel: dm, text: "I'm taking the Thursday sales sync back. Someone has to stop them promising things. Don't make it weird." }
   - { id: dana-estimate, who: dana, stage: content, trust: ">=7", channel: engineering, text: "Estimate: 6 days. Not 5, not \"about a week\". 6." }
-  - { id: bruno-kind-review, who: bruno, if: bruno_show_me, unless: sam_left, stage: content, trust: ">=7", channel: engineering, narrate: "Bruno reviews one of Sam's PRs. Three comments, each with an example and a reason. Sam replies with 🙏." }
+  - { id: bruno-kind-review, who: bruno, about: sam, if: bruno_show_me, stage: content, trust: ">=7", channel: engineering, narrate: "Bruno reviews one of Sam's PRs. Three comments, each with an example and a reason. Sam replies with 🙏." }
   - { id: bruno-dead-code, who: bruno, stage: content, trust: ">=8", channel: engineering, text: "Deleted 3,000 lines of dead code. Best day of my year. Don't @ me." }
   - { id: sam-debug-notes, who: sam, stage: content, trust: ">=7", channel: engineering, text: "wrote up how I debug flaky payments, in case it helps anyone. sorry if it's long" }
-  - { id: sam-volunteers, after: sam-cookies-again, who: sam, stage: content, trust: ">=8", channel: engineering, narrate: "Sam volunteers for on-call over the holiday week. Nobody asked. Sam says it's quiet and the snacks are free." }
+  - { id: sam-volunteers, after: sam-cookies-again, who: sam, stage: content, trust: ">=8", channel: engineering, narrate: "Sam volunteers for on-call over the long weekend. Nobody asked. Sam says it's quiet and the snacks are free." }
   - { id: jordan-postmortem, if: jordan_path, who: jordan, stage: content, trust: ">=7", channel: engineering, text: "made a post-mortem template! there's no \"whose fault\" field. on purpose 📝" }
   - { id: jordan-catch, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Heads up: the payment provider changes their API on the 1st. already got a branch 👀" }
   - { id: kai-docs, who: kai, stage: content, trust: ">=7", channel: engineering, text: "wrote docs for the CLI. yes, docs. I know." }
   - { id: kai-joke, praise: true, after: kai-docs, who: kai, stage: content, trust: ">=8", channel: dm, text: "you're alright, for a manager." }
-  - { id: otto-fine, who: otto, unless: bruno_left, stage: content, trust: ">=7", channel: dm, text: "Bruno said my PR was \"fine\". is that good?? it sounds good" }
+  - { id: otto-fine, who: otto, about: bruno, stage: content, trust: ">=7", channel: dm, text: "Bruno said my PR was \"fine\". is that good?? it sounds good" }
   - { id: otto-question, who: otto, stage: content, trust: ">=8", channel: engineering, text: "dumb question (I'm allowed those now): why do we have two user tables" }
 
   # More for anyone.
-  - { id: happy-tickets, stage: content, drive: goal, trust: ">=8", channel: engineering, text: "Closed 14 tickets this week. Not to brag. (To brag.)" }
+  - { id: happy-tickets, who: jordan, stage: content, trust: ">=8", channel: engineering, text: "Closed 14 tickets this week. Not to brag. (To brag.)" }
   - { id: happy-five-minutes, stage: content, distance: distant, trust: ">=8", channel: engineering, narrate: "{name} stays five extra minutes after standup to chat. Five whole minutes." }
-  - { id: happy-glad, praise: true, stage: content, distance: close, trust: ">=9", channel: dm, text: "random but I'm really glad you're my manager. ok bye" }
+  - { id: happy-glad, who: otto, praise: true, stage: content, trust: ">=9", channel: dm, text: "random but I'm really glad you're my manager. ok bye" }
   - { id: subtle-meeting-exit, stage: subtle, channel: engineering, narrate: "{name} leaves the call the second it ends. No small talk. Not even a wave." }
   - { id: subtle-pr-fixes, stage: subtle, channel: engineering, narrate: "{name}'s latest PR description is just \"fixes\"." }
   - { id: frus-as-i-said, stage: frustrated, channel: engineering, narrate: "{name} replies to a three-day-old thread with \"as I said\"." }

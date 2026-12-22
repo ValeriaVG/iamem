@@ -134,7 +134,7 @@ scenes:
     messages:
       - { from: gus, text: "hey, before the walkthrough: I looked at the repo" }
       - { from: gus, text: "it's very much not a monolith 😅 my bad" }
-      - { from: gus, text: "my bad!! will loop you in first next time 🚀", if: claimed_checkout }
+      - { from: gus, text: "will loop you in first next time 🚀", if: claimed_checkout }
 
   - id: monolith-project
     time: Week 14, Thursday 10:00am
@@ -179,7 +179,7 @@ scenes:
         verdict: great
         flags: [asked_review]
         comments:
-          - { by: kai, text: "EM asked who's reviewing 14k lines. In #general. With a smiley. Legend." }
+          - { by: kai, text: "EM asked who's reviewing 14k lines. In #general. With a straight face. Legend." }
         reactions:
           - { from: gus, text: "...reviewing" }
           - { from: rex, text: "good question actually. Gus?" }
@@ -388,6 +388,20 @@ scenes:
       - { from: otto, text: "can I have the Bruno bot too", unless: otto_left }
       - { from: gus, text: "wait, can you show my team?" }
       - { from: rex, text: "this is the AI stuff I meant 🔥" }
+
+  # Ten weeks after the second bad pulse, if the promise from episode 2 held all the way (owned_up).
+  - id: list-deleted
+    if: owned_up
+    unless: [kai_left, fired_otto, fired_dana, leaked_layoffs, humiliated_jordan, hid_leak, yes_invoices, leaderboard_race]
+    time: Week 16, Friday 11:00am
+    type: chat
+    channel: engineering
+    effects: { trust: 1 }
+    messages:
+      - { from: kai, text: "deleted the list btw" }
+      - { from: otto, text: "what list" }
+      - { from: kai, text: "from that pulse meeting. before your time. nothing ever went on it" }
+      - { react: "🥹", by: sam }
 
   - id: pulse-week-16
     time: Week 16, Friday 5:00pm

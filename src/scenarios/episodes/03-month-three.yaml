@@ -13,7 +13,7 @@ blurb: >-
 start_scores: { dana: 7, bruno: 8, sam: 9, jordan: 7, kai: 9 }
 
 endings:
-  perfect: { title: Nobody went under the bus, text: "Otto fixed the onboarding doc. Jordan wrote the best incident post Snackbox has ever seen. Dana is staying, and has something to lead." }
+  perfect: { title: Nobody went under the bus, text: "Otto fixed the onboarding doc. Jordan wrote the best incident post Snackbox has ever seen. Dana is still here, and told you what it would take to stay." }
   good: { title: Bruised, not broken, text: "Some things went sideways. The team still tells you when they do - which is the whole point." }
   mixed: { title: "#incidents needs its own #incidents", text: "It was a lot. Some of it was you." }
   bad: { title: Everyone's updating their CV, text: "Recruiters have noticed your team. Your team has noticed the recruiters." }
@@ -32,6 +32,7 @@ scenes:
       - { from: bruno, text: "the onboarding doc is from 2021. good luck" }
 
   - id: prod-down
+    serious: true
     time: Week 9, Wednesday 2:14pm
     type: chat
     channel: incidents
@@ -74,6 +75,7 @@ scenes:
           - { narrate: "It is not fixed. You were apologising." }
 
   - id: otto-dm
+    serious: true
     time: Week 9, Wednesday 2:21pm
     type: chat
     channel: dm-otto
@@ -130,7 +132,7 @@ scenes:
     comments:
       - { by: sam, text: "Ran the export job solo this week. It's fine. I didn't sleep but it's fine." }
     messages:
-      - { narrate: "Bruno's status: 🏖️ back on the 17th. Do not @ me. I mean it." }
+      - { narrate: "Bruno's status: 🏖️ back next Monday. Do not @ me. I mean it." }
       - { from: sam, text: "export job failed at 3am. fixed it. I think. sorry for the ping storm" }
       - { from: sam, text: "it's fine. it's fine 🙏" }
       - { react: "🫶", by: dana }
@@ -185,6 +187,7 @@ scenes:
           - { narrate: "You spend the evening refreshing your CV, which is not the same as nothing being decided." }
 
   - id: dana-offer
+    serious: true
     time: Week 11, Wednesday 11:00am
     type: meeting
     title: 1:1 with Dana
@@ -237,6 +240,8 @@ scenes:
           - { narrate: "You don't know that. If anything, you know the opposite.", if: knows_secret }
 
   - id: leaked-keys
+    flags: [leaked_keys]
+    serious: true
     time: Week 11, Sunday 8:12am
     type: chat
     channel: dm-jordan
@@ -272,6 +277,7 @@ scenes:
       - text: "Okay, first: thank you for telling me straight away. Leave it with me - I'll report it to security and post in #incidents myself, and I'll keep your name out of it. Go get some rest."
         needs: { fear: 1 }
         verdict: meh
+        flags: [jordan_shielded]
         reactions:
           - { from: jordan, text: "really?? thank you 🙏" }
           - { in: incidents, from: you, text: "Security incident: our cloud keys were exposed overnight and used to run crypto miners, about $38k. Keys are rotated. More soon." }
@@ -292,7 +298,25 @@ scenes:
       - { from: morgan, text: "Very senior move, Jordan." }
       - { react: "🙏", by: margo }
 
+  # You kept Jordan's name out of it. Security kept asking.
+  - id: security-knows
+    if: jordan_shielded
+    unless: jordan_left
+    time: Week 12, Tuesday 10:00am
+    type: chat
+    channel: incidents
+    effects: { boss: -1 }
+    people: { jordan: -1 }
+    comments:
+      - { by: jordan, text: "Everyone was nice about the keys. Would still rather have said it myself." }
+    messages:
+      - { narrate: "Security's report is out. It has a commit in it, and the commit has a name on it." }
+      - { from: jordan, text: "it was me. sorry!! should have posted that on sunday 😬" }
+      - { from: kai, text: "it's fine. adding a secret scanner so it can't be anyone next time" }
+      - { from: morgan, text: "I'd rather have heard it from one of you." }
+
   - id: leak-found
+    flags: [leak_found]
     time: Week 12, Tuesday 10:00am
     type: chat
     channel: dm-morgan
@@ -337,6 +361,33 @@ scenes:
       - { from: kai, text: "backups fixed too. tested a restore this time. it works 🎉" }
       - { from: bruno, text: "approved. good PR" }
       - { from: otto, text: "BRUNO APPROVED MY PR" }
+
+  # The promise from episode 2's team meeting (owned_up). Keeping it doesn't earn anything yet; it takes until episode 4.
+  - id: kai-counts
+    if: owned_up
+    unless: [kai_left, fired_otto, fired_dana, leaked_layoffs, humiliated_jordan, hid_leak]
+    time: Week 12, Friday 11:00am
+    type: chat
+    channel: engineering
+    messages:
+      - { from: kai, text: "btw my list from the pulse meeting is still empty" }
+      - { from: dana, text: "it's been five weeks." }
+      - { from: kai, text: "I know. not saying anything. just counting 👀" }
+
+  - id: week-seven-quoted
+    if: owned_up
+    if_any: [fired_otto, fired_dana, leaked_layoffs, humiliated_jordan]
+    unless: kai_left
+    time: Week 12, Friday 11:00am
+    type: chat
+    channel: engineering
+    effects: { trust: -1 }
+    comments:
+      - { by: jordan, text: "We got a promise in the pulse meeting. It's in the notes. It lasted five weeks." }
+    messages:
+      - { from: kai, text: "my list from the pulse meeting has something on it now" }
+      - { react: "😶", by: jordan }
+      - { narrate: "Jordan's notes from that meeting are still pinned in the channel. Somebody unpins them." }
 
   - id: pulse-week-12
     time: Week 12, Friday 5:00pm

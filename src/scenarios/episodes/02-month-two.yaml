@@ -240,6 +240,52 @@ scenes:
       - { from: margo, text: "customers were SO happy to get a real date 🙏" }
       - { from: margo, text: "first time in forever we're shipping what we said lol" }
 
+  # You said no to Sam's time off in episode 1. This time Sam doesn't ask.
+  - id: sam-sick
+    if: sam_no_time_off
+    unless: [sam_left, dana_left]
+    time: Week 6, Monday 8:50am
+    type: chat
+    channel: engineering
+    away: [sam]
+    people: { dana: -1 }
+    comments:
+      - { by: dana, text: "Covered for Sam. Sam told us, not our manager. Work that one out." }
+    messages:
+      - { from: sam, text: "off sick this week. sorry" }
+      - { from: dana, text: "go. I've got your PRs." }
+      - { react: "🫶", by: bruno }
+      - { narrate: "Sam doesn't message you about it. You find out from #engineering, with everyone else." }
+
+  # Episode 1's board demo comes back, one way or the other.
+  - id: demo-link
+    if: demo_faked
+    unless: [dana_left, jordan_left, kai_left]
+    time: Week 6, Wednesday 4:20pm
+    type: chat
+    channel: general
+    effects: { delivery: -1 }
+    people: { jordan: -1, kai: -1 }
+    comments:
+      - { by: kai, text: "Spent two days building the real version of a fake demo. It looks the same. That's the problem." }
+    messages:
+      - { from: rex, text: "board member LOVED the billing demo 🔥 wants to try it. can someone send the link" }
+      - { from: dana, text: "there's no link." }
+      - { from: dana, text: "parts of it were pictures." }
+      - { from: rex, text: "ok so when's the link" }
+      - { narrate: "Jordan and Kai drop what they're doing and spend two days turning the pictures into software." }
+
+  - id: demo-missing
+    if: demo_refused
+    time: Week 6, Wednesday 4:20pm
+    type: chat
+    channel: general
+    messages:
+      - { from: rex, text: "board is asking AGAIN why there was no billing demo 😤 morgan??" }
+      - { from: morgan, text: "Next meeting. What works, plus a plan for the rest." }
+      - { react: "👍", by: rex }
+      - { narrate: "Morgan doesn't tag you. Morgan did have to explain an empty slide to six board members." }
+
   - id: pulse-week-6
     time: Week 6, Friday 5:00pm
     type: survey
@@ -247,7 +293,61 @@ scenes:
     messages:
       - { from: pulse, text: "📊 Pulse time! Two weeks of vibes, anonymised for your protection." }
 
+  # Two bad pulses in a row. Answers: stories/round-11-owning-up.md. Owning up doesn't fix the score: the team keeps count,
+  # and episodes 3 and 4 check whether the promise held (kai-counts, week-seven-quoted, list-deleted).
+  - id: bad-pulse-meeting
+    serious: true
+    if: ["enps<-20", "last_enps<-20"]
+    time: Week 7, Monday 10:00am
+    type: meeting
+    title: Team meeting
+    attendees: [dana, bruno, sam, jordan, kai]
+    messages:
+      - { narrate: "One item on the agenda: \"pulse\". Dana added it. It's bad again, and everyone has read the comments.", unless: dana_left }
+      - { narrate: "One item on the agenda: \"pulse\". It's bad again, and everyone has read the comments.", if: dana_left }
+      - { from: dana, text: "So. The pulse.", mood: meh }
+      - { from: kai, text: "it's not the snacks", mood: neutral }
+      - { narrate: "Everyone looks at you." }
+    choices:
+      - text: "A good part of that is me. So: I won't promise anything about your work before I've asked you, and bad news comes from me first. If I slip, call it out."
+        verdict: great
+        effects: { delivery: -1 }
+        flags: [owned_up]
+        comments:
+          - { by: kai, text: "EM said the right things in the team meeting. I'll believe it when I've seen it for a while." }
+        reactions:
+          - { from: jordan, text: "can I put that in the notes 📝", mood: surprised }
+          - { from: dana, text: "We'll see.", mood: neutral }
+          - { from: kai, text: "I'm keeping a list btw", mood: neutral }
+          - { in: dm-margo, from: margo, text: "wait so I can't get a date from you on the spot anymore?? rex is going to love that 😅" }
+      - text: "I've read it too, and I'd be careful with it: it's a handful of people and one rough patch. We're shipping, customers are happy. Let's not let one number define us."
+        verdict: ouch
+        effects: { boss: 1, trust: -2 }
+        comments:
+          - { by: dana, text: "Two bad pulses. Apparently the problem is the pulse." }
+        reactions:
+          - { from: dana, text: "Two numbers.", mood: angry }
+          - { narrate: "The meeting ends 25 minutes early. Morgan hears that the team is \"aligned\"." }
+      - text: "Noted, and thanks for being honest in there. We've got a lot on this week, so let's park it and go through the board first?"
+        verdict: oops
+        effects: { delivery: 1, trust: -1 }
+        comments:
+          - { by: jordan, text: "The pulse was the only item on the agenda. We talked about tickets." }
+        reactions:
+          - { from: jordan, text: "ok 👍 I'll move it to next week's agenda", mood: meh }
+          - { narrate: "The board gets a very thorough review. Next week's agenda has one item on it." }
+      - text: "I'm so, so sorry. I've let every one of you down, and I've been awake since four thinking about it. You deserve better, and I promise I'll be better."
+        verdict: oops
+        people: { sam: 1, dana: -1, kai: -1 }
+        comments:
+          - { by: kai, text: "went to a meeting about the pulse. ended up cheering up the EM 💀" }
+        reactions:
+          - { from: sam, text: "it's ok 🥺 you're trying", mood: neutral }
+          - { from: dana, text: "Better at what?", mood: meh }
+          - { narrate: "The rest of the meeting is about whether you're sleeping enough. Nobody writes anything down." }
+
   - id: promotion-ask
+    flags: [jordan_asked]
     time: Week 7, Thursday 11:00am
     type: meeting
     title: 1:1 with Jordan
@@ -278,6 +378,7 @@ scenes:
         needs: { purpose: -1 }
         people: { jordan: -2 }
         verdict: ouch
+        flags: [jordan_told_six_months]
         comments:
           - { by: jordan, text: "Asked about growth. Got 'revisit in six months'. Again." }
         reactions:
@@ -285,12 +386,13 @@ scenes:
           - { from: jordan, text: "That's what my last manager said.", mood: meh }
 
   - id: jordan-leads
+    flags: [jordan_reviewed]
     if: jordan_path
     time: Week 8, Monday 9:30am
     type: chat
     channel: engineering
     messages:
-      - { narrate: "You asked Jordan to run the incident review for the retry bug in the export job." }
+      - { narrate: "The export job failed twice on Sunday night. By the time you open your laptop, Jordan is already running the incident review." }
       - { from: jordan, text: "Incident review notes are up! 3 action items, owners assigned 📝" }
       - { from: dana, text: "nice, these are actually good" }
       - { react: "🙌", by: sam }
@@ -303,11 +405,11 @@ scenes:
     messages:
       - { from: jordan, text: "hey! so? did you talk to them? 👀" }
     choices:
-      - text: "I owe you a better answer: I shouldn't have promised that. To advocate for you, I need to see you spotting problems before they're handed to you, and people coming to you for advice. Want to run the export job's incident review?"
+      - text: "I owe you a better answer: I shouldn't have promised that. To advocate for you, I need to see you spotting problems before they're handed to you, and people coming to you for advice. The export job failed on Sunday. Want to run the incident review?"
         needs: { purpose: 1 }
         verdict: great
         people: { jordan: -1 }
-        flags: [jordan_path]
+        flags: [jordan_path, jordan_reviewed]
         reactions:
           - { from: jordan, text: "oh." }
           - { from: jordan, text: "ok. honestly that's more useful than a yes. I'll take the incident review" }
@@ -315,6 +417,7 @@ scenes:
         needs: { purpose: -1 }
         people: { jordan: -2 }
         verdict: ouch
+        flags: [jordan_told_soon]
         comments:
           - { by: jordan, text: "Still waiting on that promotion chat. 'Soon.'" }
         reactions:
@@ -335,7 +438,7 @@ scenes:
       - { react: "🙏", by: sam }
       - { from: sam, text: "oh that's neat. thanks!" }
       - { narrate: "Bruno and Sam pair on Thursday. Nobody asks to switch." }
-      - { from: bruno, text: "booked a week off in march. first time in two years. sam has the export job 🏖️" }
+      - { from: bruno, text: "booked a week off, two weeks from now. first time in two years. sam has the export job 🏖️" }
 
   - id: bruno-same
     if_any: [ignored_bruno, bruno_defensive, bruno_unchanged]

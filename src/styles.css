@@ -220,6 +220,17 @@ button {
   margin-top: 0.4rem;
 }
 
+.episode-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.episode-ask p {
+  flex-basis: 100%;
+  font-size: 0.95rem;
+}
+
 .debrief-actions {
   display: flex;
   flex-wrap: wrap;
@@ -253,7 +264,19 @@ button {
   border-bottom: 2px solid #2a1d45;
 }
 
+.to-episodes {
+  font-family: var(--display);
+  font-weight: 500;
+  color: #fff;
+  background: none;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  padding: 0.15rem 0.8rem;
+  cursor: pointer;
+}
+
 .workspace {
+  margin-right: auto;
   font-family: var(--display);
   font-weight: 600;
   font-size: 1.1rem;

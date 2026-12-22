@@ -1,7 +1,7 @@
 import { parse } from 'yaml'
 import worldSource from './scenarios/world.yaml?raw'
 import { fade, feel, freshMind, hurt, pickBehaviour, rand, stageOf } from './minds'
-import type { Audience, Beat, Behaviour, Choice, Comment, Conditions, Episode, Item, Mind, Mood, Need, Scene, Stats, StatKey, SurveyResult, World } from './types'
+import type { Audience, Beat, Behaviour, Choice, Comment, Conditions, EndingKey, Episode, Item, Mind, Mood, Need, Scene, Stats, StatKey, SurveyResult, World } from './types'
 
 export const world = parse(worldSource) as World
 
@@ -88,6 +88,7 @@ export type Action =
   | { type: 'choose'; index: number }
   | { type: 'next' }
   | { type: 'restart' }
+  | { type: 'title' }
 
 export function currentEpisode(state: GameState): Episode {
   return getEpisode(state.episodeId)
@@ -99,13 +100,21 @@ export function scene(state: GameState): Scene {
 
 // ---------- Conditions ----------
 
-type Facts = Pick<GameState, 'flags' | 'scores'>
+type Facts = Pick<GameState, 'flags' | 'scores' | 'surveys' | 'baseline'>
 
-/** A flag name, or a score check like "bruno<7". */
+/** What a check compares: the last pulse (enps), the one before it (last_enps), or a person's score. */
+function factValue(name: string, facts: Facts): number | undefined {
+  const pulses = [facts.baseline.enps, ...facts.surveys.map((r) => r.enps)]
+  if (name === 'enps') return pulses[pulses.length - 1]
+  if (name === 'last_enps') return pulses[pulses.length - 2]
+  return facts.scores[name]
+}
+
+/** A flag name, or a check like "bruno<7" or "enps<-20". */
 function holds(condition: string, facts: Facts) {
-  const m = condition.match(/^(\w+)\s*(<=|>=|<|>|=)\s*(\d+)$/)
+  const m = condition.match(/^(\w+)\s*(<=|>=|<|>|=)\s*(-?\d+)$/)
   if (!m) return facts.flags.includes(condition)
-  const value = facts.scores[m[1]]
+  const value = factValue(m[1], facts)
   if (value === undefined) return false
   const n = Number(m[3])
   switch (m[2]) {
@@ -189,7 +198,8 @@ function runSurvey(state: GameState, s: Scene): SurveyResult {
     said.add(id)
   }
   // Pick a different filler for each person, so two people never post the exact same comment.
-  const used = new Set<string>()
+  // Nor the same one as in the last pulse: it makes the survey read like a template.
+  const used = new Set<string>(state.surveys.flatMap((r) => r.comments))
   const fillers = Object.keys(state.scores)
     .filter((id) => !said.has(id))
     .map((id) => {
@@ -360,12 +370,19 @@ function present(state: Pick<GameState, 'flags'>, b: Beat) {
   return !gone(state, b.from) && !gone(state, b.by) && !gone(state, b.typing)
 }
 
-/** Scenes with someone who left (a 1:1, their DM) are skipped. */
+/** Who's in a meeting: everyone invited who still works here. */
+function attending(state: GameState, s: Scene) {
+  return (s.attendees ?? []).filter((id) => !gone(state, id))
+}
+
+/** Scenes with someone who left (a 1:1, their DM) are skipped. Bigger meetings go ahead without them. */
 function playable(state: GameState, s: Scene) {
   if (!allowed(s, state)) return false
-  if ((s.attendees ?? []).some((a) => gone(state, a))) return false
+  if (s.type === 'meeting' && attending(state, s).length < Math.min(2, s.attendees?.length ?? 0)) return false
   const dm = world.channels.find((c) => c.id === s.channel)?.dm
-  return !gone(state, dm)
+  if (gone(state, dm)) return false
+  // Everyone who had a line here has left: there's nothing to show.
+  return s.type === 'survey' || !!s.returns || !!s.choices?.length || s.messages.some((b) => allowed(b, state) && present(state, b))
 }
 
 /** The next scene whose conditions hold, starting at `from`. */
@@ -394,6 +411,7 @@ function enterScene(before: GameState, index: number): GameState {
     for (const k of Object.keys(stats) as StatKey[]) stats[k] = clamp(stats[k] + (s.effects?.[k] ?? 0))
     next = { ...next, stats, scores: applyPeople(state.scores, s.effects?.trust, s.people) }
   }
+  next = happen(next, s.flags)
   if (s.deficits) next = { ...next, minds: addDeficits(next.minds, s.deficits) }
   if (s.comments) next = { ...next, pendingComments: [...next.pendingComments, ...weighed(s.comments, state.scores, next.scores)] }
   if (s.away) next = { ...next, away: { ...next.away, ...Object.fromEntries(s.away.map((id) => [id, weekOf(s)])) } }
@@ -430,6 +448,11 @@ function advance(prev: GameState, from: number): GameState {
   }
   // Nobody acts before the first scene: the player hasn't done anything yet.
   if (from > 0) state = between(state, currentEpisode(state).scenes[prev.sceneIndex], currentEpisode(state).scenes[index])
+  return arrive(state, index)
+}
+
+/** Announce a scene and open it straight away: nobody should have to click twice to reach it. */
+function arrive(state: GameState, index: number): GameState {
   const entered = enterScene(state, index)
   const s = scene(entered)
   if (s.type === 'meeting') return reducer(entered, { type: 'join' })
@@ -484,11 +507,13 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
   const channelFor = (id: string, b: Behaviour) =>
     b.channel === 'dm' ? world.channels.find((c) => c.dm === id && (c.joins ?? 1) <= episode)?.id : b.channel
   // Not into the channel you just left or the one the next scene uses: it would read like part of that scene.
+  const off = (id: string) => (state.away?.[id] ?? -1) >= weekOf(upcomingScene) || !!upcomingScene.away?.includes(id)
   const can = (id: string, b: Behaviour) => {
     const c = channelFor(id, b)
     const shown = (x: string) => Object.values(state.minds).some((m) => m.done.includes(x))
     if (shown(b.id) || (b.after && !shown(b.after)) || !allowed(b, state)) return false
-    if ((state.away?.[id] ?? -1) >= weekOf(upcomingScene)) return false
+    if (off(id) || (b.about && (off(b.about) || gone(state, b.about)))) return false
+    if (b.stage === 'content' && (lastScene.serious || upcomingScene.serious)) return false
     if (b.praise && state.praised?.[id] === episode) return false
     return id !== state.lastActor && !!c && !!state.channels[c] && c !== lastScene.channel && c !== upcomingScene.channel
   }
@@ -507,7 +532,7 @@ function between(state: GameState, lastScene: Scene, upcomingScene: Scene): Game
     ? { kind: 'narrate', text: fill(b.narrate) }
     : { kind: 'msg', from: id, text: fill(b.text ?? ''), reactions: [] }
   return {
-    ...(item.kind === 'msg' ? remember(state, id, item.text, true) : state),
+    ...happen(item.kind === 'msg' ? remember(state, id, item.text, true) : state, b.flags),
     minds,
     seed: pick.seed,
     lastActor: id,
@@ -537,7 +562,16 @@ function applyFeelings(state: GameState, s: Scene, choice: Choice, scores: Recor
   return { minds, scores: applyPeople(scores, 0, felt.delta) }
 }
 
+/** Something happened: remember it as a flag, so later scenes, messages and side stories can depend on it. */
+function happen(state: GameState, flags?: string[]): GameState {
+  return flags?.length ? { ...state, flags: [...new Set([...state.flags, ...flags])] } : state
+}
+
 function applyBeat(state: GameState, beat: Beat): GameState {
+  return happen(showBeat(state, beat), beat.flags)
+}
+
+function showBeat(state: GameState, beat: Beat): GameState {
   // A line for another channel: it lands there (with an unread badge), and the scene carries on where it was.
   if (beat.in && (beat.in !== state.target || state.meeting)) {
     const posted = applyBeat({ ...state, meeting: null, target: beat.in }, { ...beat, in: undefined })
@@ -548,6 +582,11 @@ function applyBeat(state: GameState, beat: Beat): GameState {
   if (state.meeting) {
     const m = state.meeting
     if (beat.narrate) return { ...state, meeting: { ...m, lines: [...m.lines, { from: '', text: beat.narrate, narrate: true }] } }
+    // Nobody can click an emoji on a spoken line, so in a call it's something you see them do.
+    if (beat.react && beat.by) {
+      const text = `${world.cast[beat.by]?.name ?? 'You'}: ${beat.react}`
+      return { ...state, meeting: { ...m, lines: [...m.lines, { from: '', text, narrate: true }] } }
+    }
     if (beat.from && beat.text) {
       return {
         ...remember(state, beat.from, beat.text, true),
@@ -608,9 +647,15 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'restart':
       return initialState()
 
+    // Back to the episode list. The episode stays where it is, ready to continue.
+    case 'title':
+      return { ...state, screen: 'title' }
+
     case 'open': {
+      // You can't read other channels in the middle of a meeting. Once it's over, opening one leaves the call.
+      if (state.meeting && state.phase !== 'done') return state
       const s = scene(state)
-      const next = { ...state, active: action.channel, unread: { ...state.unread, [action.channel]: 0 } }
+      const next = { ...state, meeting: null, active: action.channel, unread: { ...state.unread, [action.channel]: 0 } }
       if (state.phase === 'waiting' && s.type !== 'meeting' && s.channel === action.channel) return { ...next, phase: 'reveal' }
       return next
     }
@@ -618,7 +663,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'join': {
       const s = scene(state)
       if (s.type !== 'meeting') return state
-      const moods = Object.fromEntries((s.attendees ?? []).map((a) => [a, moodOf(state, a)]))
+      const moods = Object.fromEntries(attending(state, s).map((a) => [a, moodOf(state, a)]))
       return { ...state, phase: 'reveal', meeting: { lines: [], moods } }
     }
 
@@ -647,7 +692,8 @@ export function reducer(state: GameState, action: Action): GameState {
       const flags = [...new Set([...state.flags, ...(choice.flags ?? []), ...left])]
       const away = { ...state.away, ...Object.fromEntries((choice.away ?? []).map((id) => [id, weekOf(s)])) }
       const target = (choice.post && choice.post.channel) || state.target
-      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { flags, scores }) && present({ flags }, b))
+      // Whoever leaves because of this choice still gets their last line, so check who was here before it.
+      const reactions = (choice.reactions ?? []).filter((b) => allowed(b, { ...state, flags, scores }) && present(state, b))
       const mine: Beat[] = choice.post === false ? [] : [{ from: 'you', text: (choice.post && choice.post.text) || choice.text }]
       const next: GameState = {
         ...state,
@@ -676,6 +722,32 @@ export function reducer(state: GameState, action: Action): GameState {
   }
 }
 
+const ENDINGS: EndingKey[] = ['bad', 'mixed', 'good', 'perfect']
+/** What each verdict is worth. Well-meant but not quite right still counts for something. */
+const CREDIT: Record<Choice['verdict'], number> = { great: 1, meh: 0.5, oops: 0, ouch: 0 }
+
+/** The team's eNPS at the last pulse of the episode. */
+export function finalEnps(state: GameState) {
+  return state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
+}
+
+/**
+ * Which ending you get: how well you chose (as a share, because episodes and paths differ in length), kept honest by the
+ * team's eNPS. An unhappy team takes one step off a happy ending, a miserable one rules it out, and a happy team never gets the bad one.
+ */
+export function endingFor(state: GameState): EndingKey {
+  const verdicts = currentEpisode(state)
+    .scenes.filter((s) => s.choices?.length && s.id in state.picks)
+    .map((s) => s.choices![state.picks[s.id]].verdict)
+  const share = verdicts.reduce((sum, v) => sum + CREDIT[v], 0) / Math.max(verdicts.length, 1)
+  const chose = verdicts.every((v) => v === 'great') ? 3 : share >= 0.6 ? 2 : share >= 0.35 ? 1 : 0
+  const team = finalEnps(state)
+  if (team <= -50) return ENDINGS[Math.min(chose, 1)]
+  if (team < 0 && chose >= 2) return ENDINGS[chose - 1]
+  if (team >= 50 && chose === 0) return 'mixed'
+  return ENDINGS[chose]
+}
+
 /** Shuffle choices differently in every game, so the good answer has no usual spot. The game's seed keeps the order
  *  steady within a scene (and across a reload). */
 export function choiceOrder(s: Scene, gameSeed: number): number[] {
@@ -688,6 +760,21 @@ export function choiceOrder(s: Scene, gameSeed: number): number[] {
     ;[order[i], order[j]] = [order[j], order[i]]
   }
   return order
+}
+
+/**
+ * For writing scenes (dev server only): /?scene=5/release&flags=pried,dana_heard opens that scene with those flags set,
+ * and again after every reload. It opens even if the scene's own conditions don't hold; its lines still check theirs.
+ */
+export function jumpTo(search: string): GameState | null {
+  const params = new URLSearchParams(search)
+  const [number, id] = (params.get('scene') ?? '').split('/')
+  const ep = episodes.find((e) => e.number === Number(number))
+  const index = ep?.scenes.findIndex((s) => s.id === id) ?? -1
+  if (!ep || index < 0) return null
+  const start = stateFor(ep.id, 1)
+  const flags = [...new Set([...start.flags, ...(params.get('flags') ?? '').split(',').filter(Boolean)])]
+  return arrive({ ...start, flags }, index)
 }
 
 export const SAVE_KEY = 'iamem-save-v8'

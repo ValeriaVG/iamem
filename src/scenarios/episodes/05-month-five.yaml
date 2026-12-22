@@ -17,7 +17,7 @@ start_scores: { dana: 8, bruno: 8, sam: 9, jordan: 9, kai: 9, otto: 9 }
 
 endings:
   perfect: { title: Boring again, text: "Dana and Bruno review each other's code like nothing happened. As far as the rest of Snackbox knows, nothing did." }
-  good: { title: Mostly professional, text: "A few awkward weeks and one late release. No diagrams in #general." }
+  good: { title: Mostly professional, text: "A few awkward weeks. The code reviews are about the code again, mostly." }
   mixed: { title: Everyone has a theory, text: "The side channel about Dana and Bruno has more members than #engineering." }
   bad: { title: Get a room, text: "They did. Two separate ones, on two separate teams." }
 
@@ -205,7 +205,7 @@ scenes:
       - { from: dana, text: "We could do webhooks.", mood: happy }
       - { react: "👀", by: kai }
     choices:
-      - text: "Same as we planned last week: Dana takes webhooks, Bruno takes the export retries."
+      - text: "One each, then: Dana takes webhooks, Bruno takes the export retries."
         verdict: great
         needs: { space: 1 }
         to: [dana, bruno]
@@ -275,7 +275,7 @@ scenes:
       - { narrate: "Demo day. Dana and Bruno present the new checkout together. They finish each other's sentences. Twice." }
       - { from: rex, text: "love this energy 🔥🔥" }
       - { from: otto, text: "goals 🥹" }
-      - { from: margo, text: "first demo all year without a single argument. is everyone ok" }
+      - { from: margo, text: "first demo EVER without a single argument. is everyone ok" }
 
   - id: two-coffees
     unless: [dana_left, bruno_left]
@@ -297,6 +297,7 @@ scenes:
       - { from: pulse, text: "📊 Pulse time! Two weeks of very normal code reviews. Anonymous, as always." }
 
   - id: sideways
+    serious: true
     unless: [dana_left, bruno_left]
     time: Week 19, Monday 9:40am
     type: chat
@@ -471,12 +472,17 @@ scenes:
     messages:
       - { narrate: "The release goes out on Friday, a day late. Jordan reviewed both PRs. The comments are about the code.", if: [dana_heard, bruno_heard] }
       - { from: margo, text: "it's OUT 🙏 a day late but out. telling rex it was always friday", if: [dana_heard, bruno_heard] }
-      - { narrate: "The release went out on Thursday. On Friday, #517 breaks checkout for two hours. Dana approved it without reading it.", if: sort_it_out }
+      - { narrate: "The release went out on Thursday. On Friday, #517 breaks checkout for two hours. Dana approved it without reading it.", if: sort_it_out, unless: bruno_heard }
+      - { narrate: "The release goes out on Friday morning, a day late. By lunch, #517 has broken checkout. Dana approved it without reading it.", if: [sort_it_out, bruno_heard] }
       - { from: rex, text: "who approved this", if: sort_it_out }
       - { narrate: "The release goes out on Friday. Every message between Dana and Bruno now goes through you.", if: split_them, unless: sort_it_out }
-      - { narrate: "The release goes out on Thursday, on time. Bruno's camera stays off for the demo.", if: refused_bruno, unless: [sort_it_out, split_them, made_it_personal] }
-      - { from: margo, text: "ON TIME?? 🎉🎉🎉", if: refused_bruno, unless: [sort_it_out, split_them, made_it_personal] }
-      - { narrate: "Dana and Bruno agree on something for the first time in a week: they're both furious with you.", if_any: [made_it_personal, pried] }
+      - { narrate: "The release goes out on Thursday, on time. Bruno's camera stays off for the demo.", if: refused_bruno, unless: [sort_it_out, split_them] }
+      - { from: margo, text: "ON TIME?? 🎉🎉🎉", if: refused_bruno, unless: [sort_it_out, split_them] }
+      - { narrate: "The release goes out on Thursday, on time. Nobody posts a 🎉.", if: pried, unless: [sort_it_out, split_them] }
+      - { narrate: "The release goes out on Friday, a day late, like Bruno said it would.", if: [made_it_personal, bruno_heard] }
+      - { narrate: "Dana and Bruno agree on something for the first time in a week: they're both furious with you.", if: [made_it_personal, pried] }
+      - { narrate: "Dana has muted your DMs. Bruno hasn't, which is how you find out.", if: made_it_personal, unless: pried }
+      - { narrate: "Bruno has muted your DMs. Dana hasn't, which is how you find out.", if: pried, unless: made_it_personal }
       - { narrate: "The webhook rework, which you gave to both of them, slips another week.", if: paired_them }
 
   - id: dana-leaving
@@ -499,6 +505,7 @@ scenes:
       - text: "That might be best for everyone, to be fair. A fresh start!"
         verdict: ouch
         leaves: [dana]
+        flags: [dana_to_offices]
         comments:
           - { by: bruno, text: "Dana moved teams. Everyone's acting like that's a normal Tuesday." }
         reactions:
@@ -506,6 +513,7 @@ scenes:
       - text: "Can we talk about it after the release settles down?"
         verdict: oops
         leaves: [dana]
+        flags: [dana_to_offices]
         reactions:
           - { from: dana, text: "Sure.", mood: meh }
           - { narrate: "There is no after. Dana's move is on Gus's board by Wednesday." }

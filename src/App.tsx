@@ -1,10 +1,13 @@
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { Blob } from './components/Blob'
 import {
   canResume,
   choiceOrder,
   currentEpisode,
+  endingFor,
   episodes,
+  finalEnps,
+  jumpTo,
   load,
   loadProgress,
   reducer,
@@ -31,7 +34,7 @@ function person(id: string): Person {
 }
 
 export default function App() {
-  const [state, dispatch] = useReducer(reducer, undefined, load)
+  const [state, dispatch] = useReducer(reducer, undefined, () => (import.meta.env.DEV && jumpTo(window.location.search)) || load())
 
   useEffect(() => {
     save(state)
@@ -44,13 +47,13 @@ export default function App() {
 
   // Messages arrive one at a time, like someone is typing.
   useEffect(() => {
-    if (state.phase !== 'reveal' && state.phase !== 'react') return
+    if (state.screen !== 'play' || (state.phase !== 'reveal' && state.phase !== 'react')) return
     const next = state.queue[0]
     const len = next?.text?.length ?? next?.narrate?.length ?? 0
     const delay = reducedMotion ? 120 : next ? (next.react || next.typing ? 450 : 500 + Math.min(len * 18, 1300)) : 300
     const t = setTimeout(() => dispatch({ type: 'tick' }), delay)
     return () => clearTimeout(t)
-  }, [state.phase, state.queue])
+  }, [state.screen, state.phase, state.queue])
 
   if (state.screen === 'title') return <Title state={state} dispatch={dispatch} />
   if (state.screen === 'debrief') return <Debrief state={state} dispatch={dispatch} />
@@ -62,6 +65,8 @@ function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch
   const finished = loadProgress()
   const resumable = canResume(state)
   const inProgress = resumable ? currentEpisode(state) : null
+  // The episode you asked to start while another one is in progress: starting it would lose your place.
+  const [asking, setAsking] = useState<string | null>(null)
   const firstUnplayed = episodes.find((e) => !finished[e.id]) ?? episodes[0]
   return (
     <main className="title-screen">
@@ -107,12 +112,24 @@ function Title({ state, dispatch }: { state: GameState; dispatch: React.Dispatch
               <h2>{ep.title}</h2>
               <p className="episode-blurb">{ep.blurb}</p>
               <p className="episode-note">{note}</p>
-              <button
-                className={primary ? 'btn' : 'btn btn-quiet'}
-                onClick={() => dispatch({ type: 'start', episode: ep.id, seed: newSeed() })}
-              >
-                {done ? 'Play again' : ep.number === 1 ? 'Start your first day' : 'Start'}
-              </button>
+              {asking === ep.id && inProgress ? (
+                <div className="episode-ask" role="group" aria-label={`Start episode ${ep.number}?`}>
+                  <p>You're in the middle of episode {inProgress.number}. Starting this one loses your place.</p>
+                  <button className="btn" onClick={() => dispatch({ type: 'resume' })} autoFocus>
+                    Continue episode {inProgress.number}
+                  </button>
+                  <button className="btn btn-quiet" onClick={() => dispatch({ type: 'start', episode: ep.id, seed: newSeed() })}>
+                    Start anyway
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className={primary ? 'btn' : 'btn btn-quiet'}
+                  onClick={() => (inProgress ? setAsking(ep.id) : dispatch({ type: 'start', episode: ep.id, seed: newSeed() }))}
+                >
+                  {done ? 'Play again' : ep.number === 1 ? 'Start your first day' : 'Start'}
+                </button>
+              )}
             </li>
           )
         })}
@@ -131,6 +148,9 @@ function Workspace({ state, dispatch }: { state: GameState; dispatch: React.Disp
   return (
     <div className="app">
       <header className="topbar">
+        <button className="to-episodes" onClick={() => dispatch({ type: 'title' })}>
+          <span aria-hidden="true">←</span> Episodes
+        </button>
         <span className="workspace">{world.company}</span>
         <span className="clock">{s.time}</span>
       </header>
@@ -205,14 +225,14 @@ function ChannelLink({
   dispatch: React.Dispatch<Action>
 }) {
   const unread = state.unread[id] ?? 0
-  const current = state.active === id && scene(state).type !== 'meeting'
+  const current = state.active === id && !state.meeting
   return (
     <li>
       <button
         className={`channel-link${current ? ' current' : ''}${unread ? ' unread' : ''}`}
         aria-current={current ? 'page' : undefined}
         onClick={() => dispatch({ type: 'open', channel: id })}
-        disabled={!!state.meeting}
+        disabled={!!state.meeting && state.phase !== 'done'}
       >
         {icon}
         <span>{label}</span>
@@ -364,6 +384,8 @@ function SurveyCard({ result }: { result: SurveyResult }) {
 function Meeting({ state }: { state: GameState }) {
   const s = scene(state)
   const m = state.meeting!
+  // Moods are set for whoever joined, so someone who has left the company doesn't get a tile.
+  const attendees = (s.attendees ?? []).filter((id) => id in m.moods)
   const lines = m.lines
   const last = lines[lines.length - 1]
   const log = useRef<HTMLDivElement>(null)
@@ -380,8 +402,8 @@ function Meeting({ state }: { state: GameState }) {
         <span className="live-dot" aria-hidden="true" />
         <h2>{s.title}</h2>
       </header>
-      <div className={`stage${(s.attendees ?? []).length >= 3 ? ' crowded' : ''}`}>
-        {[...(s.attendees ?? []), 'you'].map((id) => {
+      <div className={`stage${attendees.length >= 3 ? ' crowded' : ''}`}>
+        {[...attendees, 'you'].map((id) => {
           const p = person(id)
           const speaking = last && !last.narrate && last.from === id
           const mood = id === 'you' ? 'happy' : m.moods[id]
@@ -432,6 +454,8 @@ function Composer({
   useEffect(() => {
     if (state.phase !== 'choose' || !here) return
     const onKey = (e: KeyboardEvent) => {
+      // Cmd+1 switches browser tabs; it shouldn't also answer Margo.
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
       const n = Number(e.key)
       if (n >= 1 && n <= order.length) dispatch({ type: 'choose', index: order[n - 1] })
     }
@@ -487,15 +511,12 @@ const endingMood: Record<EndingKey, Mood> = { perfect: 'happy', good: 'happy', m
 function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispatch<Action> }) {
   const ep = currentEpisode(state)
   const nextEp = episodes.find((e) => e.number === ep.number + 1)
-  const played = ep.scenes.filter((s) => s.choices?.length && s.id in state.picks)
-  const greats = played.filter((s) => s.choices![state.picks[s.id]].verdict === 'great').length
-  const total = played.length
-  const finalEnps = state.surveys.length ? state.surveys[state.surveys.length - 1].enps : state.baseline.enps
+  const teamEnps = finalEnps(state)
   const trend = [
     { week: state.baseline.label, enps: state.baseline.enps },
     ...state.surveys.map((r) => ({ week: r.week.split(',')[0], enps: r.enps })),
   ]
-  const key: EndingKey = greats === total ? 'perfect' : greats >= total - 2 ? 'good' : greats >= 2 ? 'mixed' : 'bad'
+  const key = endingFor(state)
   const ending = { ...ep.endings[key], mood: endingMood[key] }
 
   return (
@@ -510,7 +531,7 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
 
       <section className="enps-trend" aria-label="Team eNPS by week">
         <div>
-          <p className="enps-number">{signed(finalEnps)}</p>
+          <p className="enps-number">{signed(teamEnps)}</p>
           <p className="enps-label">Team eNPS after episode {ep.number}</p>
         </div>
         <ol className="trend">
@@ -535,7 +556,7 @@ function Debrief({ state, dispatch }: { state: GameState; dispatch: React.Dispat
       <Stakeholders state={state} />
 
 
-      {ep.review && <Review state={state} enps={finalEnps} />}
+      {ep.review && <Review state={state} enps={teamEnps} />}
 
       <div className="debrief-actions">
         {nextEp && (

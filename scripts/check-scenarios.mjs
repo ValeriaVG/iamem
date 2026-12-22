@@ -2,12 +2,14 @@
 // Run with: npm run check
 import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'yaml'
+import { buildGraph, eventProblems, linkProblems } from './story-graph.mjs'
 
 const root = new URL('../src/scenarios/', import.meta.url)
 const verdicts = new Set(['great', 'meh', 'oops', 'ouch'])
 // trust is added to every team member's eNPS score; the rest are your own stats
 const stats = new Set(['trust', 'delivery', 'boss'])
 let problems = 0
+const notes = []
 const fail = (file, msg) => {
   problems++
   console.error(`✗ ${file}: ${msg}`)
@@ -48,6 +50,8 @@ for (const b of world.behaviours ?? []) {
   for (const st of [b.stage].flat()) if (!stages.has(st)) fail('world.yaml', `${w}: unknown stage "${st}"`)
   if (b.need && !needs.has(b.need) && b.need !== 'touchy') fail('world.yaml', `${w}: unknown need "${b.need}"`)
   if (b.who && !team.has(b.who)) fail('world.yaml', `${w}: "${b.who}" isn't on the team`)
+  if (b.about && !team.has(b.about)) fail('world.yaml', `${w}: about "${b.about}", who isn't on the team`)
+  if (b.stage === 'content' && b.text && !b.who) fail('world.yaml', `${w}: a happy message needs a who, so it always sounds like the same person`)
   if (b.channel !== 'dm' && !channels.has(b.channel)) fail('world.yaml', `${w}: unknown channel "${b.channel}"`)
   if (!b.text && !b.narrate) fail('world.yaml', `${w}: needs text or narrate`)
   if (b.trust && !/^(<=|>=|<|>|=)\s*\d+$/.test(b.trust)) fail('world.yaml', `${w}: trust should look like ">=8"`)
@@ -67,18 +71,21 @@ const episodes = files.map((f) => [f, read(new URL(f, dir), f)]).filter(([, ep])
 // Anyone on the team can quit (furious at the end of an episode), so <id>_left exists for all of them.
 const setFlags = new Set([...team].map((id) => `${id}_left`))
 for (const [, ep] of episodes)
-  for (const s of ep.scenes ?? [])
+  for (const s of ep.scenes ?? []) {
+    for (const x of [s, ...(s.messages ?? []), ...(s.choices ?? []).flatMap((c) => c.reactions ?? [])]) for (const f of x.flags ?? []) setFlags.add(f)
     for (const c of s.choices ?? []) {
       for (const f of c.flags ?? []) setFlags.add(f)
       for (const id of c.leaves ?? []) setFlags.add(`${id}_left`)
     }
+  }
+for (const b of world.behaviours ?? []) for (const f of b.flags ?? []) setFlags.add(f)
 
 const conditionList = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v])
 const checkConditions = (file, where, item) => {
   for (const c of [...conditionList(item.if), ...conditionList(item.if_any), ...conditionList(item.unless)]) {
-    const score = String(c).match(/^(\w+)\s*(<=|>=|<|>|=)\s*(\d+)$/)
+    const score = String(c).match(/^(\w+)\s*(<=|>=|<|>|=)\s*(-?\d+)$/)
     if (score) {
-      if (!team.has(score[1])) fail(file, `${where}: "${score[1]}" in "${c}" has no score`)
+      if (!team.has(score[1]) && !['enps', 'last_enps'].includes(score[1])) fail(file, `${where}: "${score[1]}" in "${c}" has no score`)
     } else if (!setFlags.has(c)) {
       fail(file, `${where}: condition "${c}" is never set by any choice (typo?)`)
     }
@@ -139,6 +146,42 @@ for (const [file, ep] of episodes) {
       c.reactions?.forEach((b) => checkBeat(w, b))
     })
   }
+  // Comments only show up in a pulse survey, so after the last one of the episode nobody reads them.
+  const scenes = ep.scenes ?? []
+  const lastPulse = scenes.findLastIndex((s) => s.type === 'survey')
+  if (lastPulse < 0) fail(file, 'has no survey scene, so the debrief has no eNPS')
+  for (const s of scenes.slice(lastPulse + 1))
+    if (s.comments?.length || s.choices?.some((c) => c.comments?.length)) fail(file, `scene ${s.id}: comments after the last pulse are never shown`)
+  const ids = scenes.map((s) => s.id)
+  for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) fail(file, `scene id "${id}" is used twice`)
+  // The top bar, and who's off this week, are read from the time.
+  for (const s of scenes) {
+    if (!/^Week \d+, (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d+:\d+(am|pm)$/.test(s.time ?? '')) fail(file, `scene ${s.id}: time should look like "Week 3, Friday 5:00pm"`)
+  }
   if (problems === before) console.log(`✓ ${file}: episode ${ep.number}, ${ep.scenes.length} scenes`)
 }
+
+// Lines that talk about an event too early, or to players it never happened to (world.yaml watch_words).
+const graph = buildGraph(world, episodes.map(([, ep]) => ep))
+for (const p of eventProblems(graph)) fail('story', p)
+for (const p of linkProblems(graph, world)) fail('story', p)
+// A side story that names a teammate shouldn't happen while that teammate is away.
+for (const l of graph.lines.filter((x) => x.at.startsWith('side/'))) {
+  const b = graph.behaviours.find((x) => `side/${x.id}` === l.at)
+  for (const id of l.mentions.filter((x) => team.has(x) && x !== b.who && x !== b.about)) fail('world.yaml', `behaviour ${b.id}: mentions ${id}, so it needs about: ${id}`)
+}
+
+// The weeks count from the player's first day, and that can be any day of the year. Only the time dividers show them.
+const calendar = /\bweek \d+|\bQ[1-4]\b|\b(january|february|march|april|june|july|august|september|october|november|december|christmas)\b/i
+for (const l of graph.lines) {
+  const m = calendar.exec(l.text)
+  if (m) fail('story', `${l.at}: "${m[0]}" - nobody at Snackbox counts from the player's first day, and the player can start any time of year`)
+}
+
+// Not wrong, but worth a look: choices the story promises to remember and never brings up again.
+const used = new Set([...graph.flags.filter((f) => f.how !== 'sets').map((f) => f.flag), ...graph.story.flatMap((e) => [...e.because])])
+const loose = graph.story.filter((e) => !used.has(e.id)).length
+if (loose) notes.push(`${loose} things happen and never come up again: see them with npm run graph`)
+for (const n of notes) console.log(`· ${n}`)
+
 process.exit(problems ? 1 : 0)
