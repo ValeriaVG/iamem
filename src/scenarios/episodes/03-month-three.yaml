@@ -6,7 +6,7 @@ id: month-three
 number: 3
 title: Last successful backup
 blurb: >-
-  A new junior joins, production loses six hours of orders, your boss tells you a secret you didn't ask for,
+  A new junior joins, production loses two months of orders, your boss tells you a secret you didn't ask for,
   and someone's cloud bill grew $38,000 overnight. High stakes. Higher trust, hopefully.
 
 # If the player hasn't finished episode 2, the team starts here. Otto starts from world.yaml.
@@ -39,10 +39,11 @@ scenes:
     messages:
       - { from: otto, text: "um. is the orders table supposed to be empty?" }
       - { from: kai, text: "no" }
-      - { from: kai, text: "the onboarding doc's cleanup script points at prod. checking backups" }
+      - { from: otto, text: "oh no. I was only setting up my laptop" }
+      - { from: kai, text: "no idea what did it yet. checking backups" }
       - { from: kai, text: "last successful backup: 61 days ago 💀" }
-      - { narrate: "The onboarding doc's cleanup script points at prod. The last successful backup is 61 days old. Kai would have known where to look.", if: kai.here=left }
-      - { narrate: "Six hours of orders are gone. Customers are already asking where their snacks are." }
+      - { narrate: "Nobody knows what did it. The last successful backup is 61 days old. Kai would have known where to look.", if: kai.here=left }
+      - { narrate: "Two months of orders are gone. Customers are already asking where their snacks are." }
       - { from: rex, text: "Who is this person and why do they have prod access?" }
     choices:
       - text: "Let me put out the fire first, and then we'll run a post-mortem on the incident and see what we can do to prevent it in the future. I'll keep you posted every 30 minutes."
@@ -63,12 +64,12 @@ scenes:
         event: fired_otto
         sets: { you.word: broken }
         comments:
-          - { by: kai, text: "New person got fired for following our own onboarding doc. Noted. Not touching anything ever again." }
+          - { by: kai, text: "New person got fired on day three, before anyone knew what happened. Noted. Not touching anything ever again." }
           - { by: sam, text: "Scared to make mistakes now. Which means scared to ship." }
         reactions:
           - { from: rex, text: "good 👍" }
           - { narrate: "Otto's account is deactivated by 3pm. The onboarding doc is not." }
-      - text: "Rex, I am SO sorry. This is completely on me - I should have checked that onboarding doc on my first day, and the backups too. I take full responsibility. Really, I'm so sorry 🙏🙏"
+      - text: "Rex, I am SO sorry. This is completely on me - I should have checked who can touch prod on my first day, and the backups too. I take full responsibility. Really, I'm so sorry 🙏🙏"
         verdict: oops
         effects: { boss: -1 }
         event: apologised
@@ -96,7 +97,7 @@ scenes:
         reactions:
           - { from: otto, text: "it really wasn't 😭" }
           - { from: otto, text: "I'll write down exactly what I ran. for the post-mortem" }
-      - text: "Omg no, I'm SO sorry, this is on me, I should have read that doc before you started. Are you ok?? I'm so sorry"
+      - text: "Omg no, I'm SO sorry, this is on me, I should have sat with you while you set up. Are you ok?? I'm so sorry"
         verdict: oops
         people: { otto: 1 }
         event: apologised_otto
@@ -118,13 +119,28 @@ scenes:
     type: chat
     channel: incidents
     messages:
-      - { from: kai, text: "restored from the read replica. we lost 20 minutes of orders, not six hours 🙌" }
+      - { from: kai, text: "restored from the read replica. we lost 20 minutes of orders, not two months 🙌" }
       - { from: margo, text: "KAI 😭🙏 emailing the 14 affected customers now", with: [kai] }
-      - { narrate: "The orders come back from the read replica. Twenty minutes are missing, not six hours.", if: kai.here=left }
+      - { narrate: "The orders come back from the read replica. Twenty minutes are missing, not two months.", if: kai.here=left }
       - { from: margo, text: "THEY'RE BACK 😭🙏 emailing the 14 affected customers now", if: kai.here=left }
       - { from: rex, text: "Thanks for the updates every 30 min. That's how I want to hear about fires.", if: rex_updates }
       - { from: rex, text: "Also please stop apologising and just tell me what's happening", if: apologised }
       - { from: otto, text: "wrote down everything I ran, step by step, for the post-mortem 📝" }
+
+  # Where everyone finds out what did it. If Otto's gone, nobody looks, and it happens again (same-again).
+  - id: post-mortem
+    with: [otto]
+    serious: true
+    time: Week 9, Friday 11:00am
+    type: chat
+    channel: incidents
+    messages:
+      - { narrate: "The post-mortem. Otto reads out every step. Step 4 of the onboarding doc is \"run the cleanup script\"." }
+      - { from: kai, text: "found it. the script in the doc points at prod 💀" }
+      - { narrate: "The script in the doc points at prod. It has since 2021.", if: kai.here=left }
+      - { from: bruno, text: "so anyone following the doc would've done it. it was just Otto's turn" }
+      - { from: kai, text: "also the backups did send alerts. for 61 days. to a channel with nobody in it" }
+      - { from: otto, text: "can I be the one who fixes the doc 👉👈" }
 
   - id: bruno-off
     if: bruno.reviews=explaining
@@ -365,7 +381,7 @@ scenes:
       - { from: bruno, text: "followed the onboarding doc to set up my new laptop" }
       - { from: bruno, text: "the orders table is empty again" }
       - { from: rex, text: "WHO IS IT THIS TIME" }
-      - { narrate: "It's the same doc. And the backups are still broken. Nobody fixed either - the person who found them is gone." }
+      - { narrate: "It was the onboarding doc all along. Its cleanup script points at prod, and the backups are still broken. Once Otto was gone, nobody looked any further." }
 
   - id: doc-fixed
     time: Week 12, Thursday 3:02pm

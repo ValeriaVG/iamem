@@ -284,7 +284,7 @@ scenes:
       - { narrate: "It's catching. Somebody made #lunch-buddies. Eleven people joined in an hour." }
       - { from: margo, text: "checkout copy is LIVE!! 🎉 thank u everyone 🙏" }
       - { react: "🌹", by: kai }
-      - { from: kai, text: "btw the copy slaps. like you 💀" }
+      - { from: kai, text: "copy is fire. like you 🌹" }
       - { from: margo, text: "kai. this is a launch announcement" }
       - { from: margo, text: "back to tickets pls 🙏" }
       - { from: otto, text: "JORDAN do you want to get lunch!! as FRIENDS!! sorry. as friends 😭" }
