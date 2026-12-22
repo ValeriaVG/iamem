@@ -140,7 +140,7 @@ scenes:
       - { narrate: "The script in the doc points at prod. It has since 2021.", if: kai.here=left }
       - { from: bruno, text: "so anyone following the doc would've done it. it was just Otto's turn" }
       - { from: kai, text: "also the backups did send alerts. for 61 days. to a channel with nobody in it" }
-      - { from: otto, text: "can I be the one who fixes the doc 👉👈" }
+      - { from: otto, text: "I'll fix the doc!! and the script!!" }
 
   - id: bruno-off
     if: bruno.reviews=explaining
